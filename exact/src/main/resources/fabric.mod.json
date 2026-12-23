@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "exactmobs",
+  "version": "0.1.0",
+  "name": "Exact mobs",
+  "description": "Prototype: calculates the pushes of crowded mobs on several cores, with the results of vanilla to the last bit.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.lukas0923xcv.exactmobs.Engine"]
+  },
+  "mixins": ["exactmobs.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "${minecraft}"
+  }
+}

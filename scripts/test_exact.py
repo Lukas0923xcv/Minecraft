@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Check that the exactmobs prototype (exact/) gives the same mobs as vanilla, bit for bit.
+
+    python scripts/test_exact.py [--minimal] [--part 1/2] [--only packed,chaos]
+
+Like test_crowd.py: every scenario runs twice without the engine, to show that it is repeatable, and then with it,
+once without worker threads and once with workers that are held up at random moments. After every 60 ticks
+the position, motion, rotation, health and random state of every mob goes into a hash, and all hashes have to
+be equal. The engine also counts what it did, so a run in which it never took part fails too.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import os
+import re
+import shutil
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_dashboard  # noqa: E402
+import modrinth as mr  # noqa: E402
+import test_crowd as tc  # noqa: E402
+
+SCENARIOS = tc.SCENARIOS | {
+    # more than 24 neighbours hurt: mobs die and slimes split in the middle of a tick
+    "cramming": ("zombified_piglin,slime,cow", 900, 9, 24, []),
+    # Snow golems put snow at the feet of others and melt, TNT throws, hurts, kills and breaks blocks, water spreads
+    "chaos": ("zombified_piglin,snow_golem,zombie,sheep,zombified_piglin,creeper", 900, 11, 0, [
+        "gamerule mob_griefing true", "fill 0 -60 0 10 -60 10 grass_block",
+        "summon tnt 3 -58 3 {fuse:25}", "summon tnt 8 -58 7 {fuse:45}", "setblock 5 -57 5 water",
+        "later: summon tnt 5 -58 8 {fuse:20}", "later: summon lightning_bolt 2 -59 8",
+        "later: effect give @e[type=cow] levitation 5"]),
+    # Sixteen sections meet here, so mobs change their sections and the section keys are negative too
+    "border": ("zombified_piglin,zombie", 1000, 11, 0, ["execute as @e[type=!player] at @s run tp @s ~-5.5 ~ ~-5.5"]),
+}
+# border needs a cage around the origin instead of the usual one
+BORDER_CAGE = ["fill -7 -60 -7 6 -55 6 air", "fill -7 -60 -7 6 -55 6 glass hollow"]
+SCENARIOS["border"][4][:0] = BORDER_CAGE
+
+COMMON = ["-Dexact.stats=true", "-Dexact.min=16", "-Dexact.max-odd=100000"]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
+    ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
+    ap.add_argument("--minimal", action="store_true", help="against vanilla: only Fabric API, and mobcrowd switched off")
+    ap.add_argument("--part", default="1/1", metavar="N/M", help="only every Mth scenario, starting with the Nth")
+    ap.add_argument("--only", help="names of scenarios, with commas")
+    ap.add_argument("--jittered", type=int, default=1, help="runs with random delays")
+    args = ap.parse_args()
+    part, parts = map(int, args.part.split("/"))
+    names = args.only.split(",") if args.only else list(SCENARIOS)[part - 1::parts]
+
+    tmp = Path(tempfile.mkdtemp(prefix="mc-exact-"))
+    tc.prepare(tmp / "base", args.cache, args.minimal)
+    build_dashboard.build(mr.load_modpack(), args.cache, tmp / "base" / "mods" / "exactmobs.jar", "exact")
+    crowd = "-Dmobcrowd.enabled=" + ("false" if args.minimal else "true")
+    setups = {
+        "vanilla": ["-Dexact.enabled=false", "-Dmobcrowd.enabled=false"],
+        "again": ["-Dexact.enabled=false", "-Dmobcrowd.enabled=false"],
+        "1 core": [*COMMON, "-Dexact.threads=0", crowd],
+    }
+    for i in range(args.jittered):
+        setups[f"cores {i + 1}"] = [*COMMON, "-Dexact.threads=3", "-Dexact.jitter=true", crowd]
+    failed = False
+    results = []
+    with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
+        jobs = {}
+        for name in names:
+            for setup, flags in setups.items():
+                work = tmp / f"{name}-{setup.replace(' ', '-')}"
+                options = tmp / f"{work.name}.args"
+                options.write_text("\n".join(flags))
+                jobs[name, setup] = pool.submit(tc.run, tmp / "base", work, args.java, SCENARIOS[name], f"@{options}", args.rounds)
+        for name in names:
+            runs = {}
+            for setup in setups:
+                try:
+                    runs[setup] = jobs[name, setup].result()
+                except (Exception, SystemExit) as e:
+                    runs[setup] = ([f"FAILED: {e}"], "")
+            expected = runs["vanilla"][0]
+            result = "same"
+            if expected != runs["again"][0]:
+                result = "FAIL: not repeatable even in vanilla"
+            elif any(hashes != expected for hashes, _ in runs.values()):
+                result = "FAIL: the engine changes the result"
+            details = []
+            for setup, (hashes, log) in runs.items():
+                details.append(f"  {setup:8} " + " | ".join(hashes))
+                if setup not in ("vanilla", "again"):
+                    m = re.search(r"exactmobs stats: \d+ phases, \d+ restarts, (\d+) mobs pushed.*", log)
+                    details.append("           " + (m.group(0) if m else "no statistics"))
+                    if result == "same" and (not m or int(m.group(1)) == 0):
+                        result = "FAIL: the engine did nothing"
+            failed |= result != "same"
+            results += [f"{name}: {result}", *details]
+    print("\n".join(results))
+    if failed:
+        print(f"server folders kept at {tmp}")
+        return 1
+    shutil.rmtree(tmp, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
