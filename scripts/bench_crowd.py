@@ -89,7 +89,7 @@ def report(record: Path, java: str) -> None:
             samples += 1
             own[frames[0]] += 1
             total.update(set(frames[:root + 1]))
-    for method, count in total.most_common(60):
+    for method, count in total.most_common(110):
         print(f"{100 * count / samples:5.1f}% {100 * own[method] / samples:5.1f}% {method}")
 
 

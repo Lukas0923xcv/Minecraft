@@ -9,8 +9,10 @@
     "EntitySectionMixin",
     "EntityTickListAccessor",
     "LevelChunkMixin",
+    "LevelChunkSectionMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
+    "MovementAccessor",
     "ScoreboardMixin",
     "ServerLevelMixin",
     "SynchedEntityDataMixin"

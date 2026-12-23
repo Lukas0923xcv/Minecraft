@@ -32,6 +32,8 @@ public final class Engine implements ModInitializer {
     private static final int THREADS = Integer.getInteger("exact.threads", Runtime.getRuntime().availableProcessors() - 1);
     /** For the tests: random delays in the worker threads. */
     static final boolean JITTER = Boolean.getBoolean("exact.jitter");
+    /** Also does what the shortcuts leave out, and compares. */
+    static final boolean VERIFY = Boolean.getBoolean("exact.verify");
     static final boolean STATS = Boolean.getBoolean("exact.stats");
     /** A phase that has to start over more often than this is left to vanilla. */
     private static final int MAX_RESTARTS = 8;
@@ -56,6 +58,11 @@ public final class Engine implements ModInitializer {
     @Override
     public void onInitialize() {
         LOG.info("exactmobs ready (enabled={}, threads={})", ENABLED, THREADS);
+        if (VERIFY) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() ->
+                new PrintStream(new FileOutputStream(FileDescriptor.out), true).println("exactmobs verify: " + Collisions.CHECKED
+                    + " collisions, " + Collisions.WRONG + " wrong, " + Collisions.LEFT + " left to vanilla")));
+        }
         if (STATS) {
             Runtime.getRuntime().addShutdownHook(new Thread(() ->
                 new PrintStream(new FileOutputStream(FileDescriptor.out), true).println("exactmobs stats: " + phases
