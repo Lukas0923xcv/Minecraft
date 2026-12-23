@@ -52,6 +52,11 @@ public final class ProbeCommand {
                 return say(c.getSource(), "watch");
             })))
             .then(literal("ready").executes(c -> say(c.getSource(), Probe.chunksReady(c.getSource().getServer()) ? "ready" : "loading")))
+            // unlike /kill: at once, and nothing drops
+            .then(literal("clear").executes(c -> {
+                Probe.clear(c.getSource().getServer());
+                return say(c.getSource(), "clear");
+            }))
             .then(literal("leave").executes(c -> {
                 Probe.leave(c.getSource().getServer());
                 return say(c.getSource(), "leave");

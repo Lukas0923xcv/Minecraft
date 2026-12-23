@@ -16,6 +16,8 @@ Sides
   pack         every mod of the pack with the pack's settings
   +lithium     vanilla plus one mod (any mod id)
   pack-async   the pack without one mod (any mod id)
+  pack-async~world.explosions~math.sine_lut
+               the same with parts of Lithium switched off (names from Lithium's configuration file wiki, without "mixin.")
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,7 +50,7 @@ MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", 
            "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
 OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
 BAD_ANSWER = re.compile(r"<--\[HERE\]|Unknown or incomplete|Incorrect argument|Expected |Invalid |That position is not loaded|"
-                        r"unexpected error|Unable to |No entity was found|out of this world|Unknown ")
+                        r"unexpected error|Too many |Unable to |No entity was found|out of this world|Unknown ")
 SETTINGS = ["gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule random_tick_speed 0",
             "gamerule max_entity_cramming 24", "gamerule spawn_patrols false", "gamerule spawn_wandering_traders false",
             "gamerule spawn_phantoms false", "time set noon", "weather clear", "difficulty normal"]
@@ -82,6 +85,7 @@ def prepare(base: Path, cache: Path) -> None:
 
 
 def mods_of(side: str, base: Path) -> list[str]:
+    side = side.split("~")[0]
     everything = sorted(p.stem for p in (base / "mods").glob("*.jar") if p.stem != "parityprobe")
     if side == "vanilla" or re.fullmatch(r"again\d*", side):
         chosen = []
@@ -112,6 +116,8 @@ class Side:
             shutil.copy2(base / "mods" / f"{mod}.jar", work / "mods")
         if mods != ["parityprobe"]:
             shutil.copytree(mr.ROOT / "server" / "config", work / "config")
+            with (work / "config" / "lithium.properties").open("a") as f:
+                f.writelines(f"\nmixin.{option}=false" for option in side.split("~")[1:])
         st.set_property(work / "server.properties", "server-port", str(st.free_port()))
         # hashCode=2: identity hashes are otherwise random too
         self.srv = st.Server([java, "-Xms1500M", "-Xmx1500M", "-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2",
@@ -123,7 +129,9 @@ class Side:
             self.srv.send(cmd)
 
     def ask(self, cmd: str, expect: str, timeout: float = 600) -> str:
-        m = self.srv.command(cmd, expect, timeout)
+        m = self.srv.command(cmd, f"{expect}|{BAD_ANSWER.pattern}", timeout)
+        if m and not re.search(expect, m.group(0)):
+            raise RuntimeError(f"{self.side}: '{cmd}' was refused: {m.string.strip()}")
         if not m:
             raise RuntimeError(f"{self.side}: no answer to '{cmd}', see {self.work / 'console.log'}")
         return m.group(0)
@@ -136,12 +144,14 @@ class Side:
         if scenario.nether:
             self.ask(f"execute in the_nether run forceload add {x // 8 - 48} -48 {x // 8 + 48} 48", r"(?i)force.?load|no chunks were marked", 300)
         self.ask("probe leave", "probe leave")
-        self.ask("kill @e[type=!player]", r"(?i)killed|no entity")
+        self.ask("probe clear", "probe clear")
         for cmd in SETTINGS:
             self.srv.send(cmd)
-        self.ask("tick sprint 2", "Sprint completed")  # lets the killed entities disappear and the chunks settle
-        self.ask(f"probe begin {seed}", "probe begin")
         mark = len(self.srv.lines)
+        self.commands(scenario.prepare, x)
+        self.ask(f"tick sprint {40 if scenario.prepare else 2}", "Sprint completed")
+        self.ask("probe clear", "probe clear")
+        self.ask(f"probe begin {seed}", "probe begin")
         # A player ticks even while the game is frozen, and nobody controls for how many ticks, so it joins in tick 0 of the run
         player = [cmd for cmd in scenario.build if cmd.startswith(("player: ", "probe join"))]
         self.commands([cmd for cmd in scenario.build if cmd not in player], x)
@@ -164,7 +174,7 @@ class Side:
             raise RuntimeError(f"{self.side} {name}: a command failed: {bad[0]}")
         self.ask(f"forceload remove {area}", r"(?i)force.?load|no chunks")
         out = {}
-        for kind in ("trace", "blocks", "state"):
+        for kind in ("trace", "blocks", "entities", "state"):
             path = self.work / "probe" / f"{files}.{kind}"
             out[kind] = path.read_text(encoding="utf-8")
         return out
@@ -193,6 +203,11 @@ def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
             what = [n for n, i in (("blocks", 3), ("containers", 5), ("entities", 8)) if fa[i] != fb[i]]
             parts.append(f"first at tick {fa[0]} in {', '.join(what)}")
             break
+    for one, two in zip(a["entities"].splitlines(), b["entities"].splitlines()):
+        if one != two:
+            tick, number, kind, _ = one.split()
+            parts.append(f"entity {kind} ({number}) at tick {tick}")
+            break
     for n, (one, two) in enumerate(zip(a["blocks"].splitlines(), b["blocks"].splitlines())):
         if one != two:
             parts.append(f"block change {n}: '{one}' / '{two}'")
@@ -203,7 +218,7 @@ def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
     return "; ".join(parts)
 
 
-def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seeds: list[int]) -> dict:
+def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seeds: list[int], ticks: int | None) -> dict:
     results = {}
     server = None
     order = list(SCENARIOS)
@@ -213,7 +228,7 @@ def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seed
                 if server is None:
                     server = Side(side, base, tmp / f"{side}-{len(list(tmp.iterdir()))}", java)
                 t0 = time.time()
-                results[name, seed] = server.run(name, SCENARIOS[name], seed, order.index(name) * 512)
+                results[name, seed] = server.run(name, replace(SCENARIOS[name], ticks=ticks or SCENARIOS[name].ticks), seed, order.index(name) * 512)
                 print(f"{side}: {name} seed {seed} done in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
             except (RuntimeError, OSError) as e:
                 results[name, seed] = e
@@ -232,6 +247,7 @@ def main() -> int:
     ap.add_argument("--all", action="store_true", help="all scenarios")
     ap.add_argument("--sides", nargs="+", default=["again", "pack-async", "pack"], help="compared with vanilla")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
+    ap.add_argument("--ticks", type=int, help="stop after this many ticks, to look at the first difference")
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
@@ -250,7 +266,7 @@ def main() -> int:
         mods_of(side, tmp / "base")  # stops here if a name is wrong
     # Server.send prints every command; with several servers at once that is only noise
     with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
-        jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds) for side in sides}
+        jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds, args.ticks) for side in sides}
         results = {side: job.result() for side, job in jobs.items()}
     if args.keep:
         for side, runs in results.items():

@@ -69,6 +69,7 @@ public final class Probe {
     private static BoundingBox box;
     private static PrintWriter trace;
     private static PrintWriter blocks;
+    private static PrintWriter mobs;
     private static int blockCount;
     private static long blockHash;
     private static Connection playerConnection;
@@ -109,6 +110,7 @@ public final class Probe {
         try {
             Files.createDirectories(DIR);
             trace = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".trace"), StandardCharsets.UTF_8));
+            mobs = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".entities"), StandardCharsets.UTF_8));
             blocks = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".blocks"), StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -174,12 +176,18 @@ public final class Probe {
             running = false;
             trace.close();
             blocks.close();
+            mobs.close();
             dump(server, DIR.resolve(name + ".state"));
         }
     }
 
     public static void blockSet(Level level, BlockPos pos, BlockState state) {
         if (!running || tick == 0 && !level.tickRateManager().runsNormally() || !(level instanceof ServerLevel)) {
+            return;
+        }
+        // Lava still flows somewhere in the freshly generated Nether; only the part that belongs to the scenario counts
+        if (level.dimension() == Level.NETHER && !new BoundingBox(box.minX() / 8 - 16, 0, box.minZ() / 8 - 16, box.maxX() / 8 + 16, 127,
+            box.maxZ() / 8 + 16).isInside(pos)) {
             return;
         }
         String line = tick + " " + dimension(level) + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + text(state);
@@ -209,6 +217,10 @@ public final class Probe {
         }
         SORTED.sort(Comparator.comparingInt(Entity::getId));
         return SORTED;
+    }
+
+    static void clear(MinecraftServer server) {
+        List.copyOf(entities(server)).forEach(Entity::discard);
     }
 
     private static CompoundTag nbt(Entity entity) {
@@ -242,11 +254,14 @@ public final class Probe {
         for (Entity entity : entities) {
             Vec3 pos = entity.position();
             Vec3 motion = entity.getDeltaMovement();
+            long hash = 7;
             for (double d : new double[] {pos.x, pos.y, pos.z, motion.x, motion.y, motion.z, entity.getYRot(), entity.getXRot(),
                 entity instanceof LivingEntity living ? living.getHealth() : 0}) {
-                entityHash = entityHash * 1099511628211L ^ Double.doubleToRawLongBits(d);
+                hash = hash * 1099511628211L ^ Double.doubleToRawLongBits(d);
             }
-            entityHash = entityHash * 31 + nbt(entity).hashCode();
+            hash = hash * 31 + nbt(entity).hashCode();
+            entityHash = entityHash * 1099511628211L ^ hash;
+            mobs.printf("%d %d %s %016x%n", tick, entity.getId(), BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath(), hash);
         }
         trace.printf("%d blocks %d %016x blockentities %016x entities %d %016x%n", tick, blockCount, blockHash, blockEntityHash,
             entities.size(), entityHash);

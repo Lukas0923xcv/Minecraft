@@ -45,6 +45,7 @@ class Scenario:
     measure: Callable[["State"], dict[str, float]] | None = None
     height: int = 30
     nether: bool = False
+    prepare: list[str] = field(default_factory=list)  # before the seeds are set; may cause drops, they are removed
     chunks: int = 2  # loaded chunks around the origin, in each direction
 
 
@@ -321,7 +322,7 @@ def mobs() -> list[str]:
 
 
 def breeding() -> list[str]:
-    out = [fill(0, 0, 0, 16, 4, 16, "oak_fence", "outline")]
+    out = [fill(0, -1, 0, 16, 4, 16, "glass", "outline")]
     for i in range(24):
         kind = ("cow", "sheep", "pig", "chicken")[i % 4]
         out.append(summon(kind, 2 + i % 6 * 2, 0, 2 + i // 6 * 3, "{InLove:600}"))
@@ -329,7 +330,7 @@ def breeding() -> list[str]:
 
 
 def villagers() -> list[str]:
-    out = [fill(0, 0, 0, 20, 6, 20, "glass", "outline")]
+    out = [fill(0, -1, 0, 20, 6, 20, "glass", "outline")]
     for i in range(12):
         out += [put(2 + i % 6 * 3, 0, 2 + i // 6 * 14, "white_bed[facing=south,part=foot]"), put(2 + i % 6 * 3, 0, 3 + i // 6 * 14, "white_bed[facing=south,part=head]")]
     for i, block in enumerate(("lectern", "composter", "fletching_table", "smithing_table", "barrel", "loom")):
@@ -342,7 +343,7 @@ def villagers() -> list[str]:
 def trading() -> list[str]:
     offers = ('{buy:{id:"emerald",count:1},sell:{id:"bread",count:6},maxUses:16,xp:2,priceMultiplier:0.05f},'
               '{buy:{id:"wheat",count:20},sell:{id:"emerald",count:1},maxUses:16,xp:10,priceMultiplier:0.05f}')
-    return [fill(-4, 0, -4, 4, 4, 4, "glass", "outline"), put(2, 0, 2, "composter"), "probe join ~0.5 ~ ~0.5",
+    return [fill(-4, -1, -4, 4, 4, 4, "glass", "outline"), put(2, 0, 2, "composter"), "probe join ~0.5 ~ ~0.5",
             "player: item replace entity @s inventory.0 with emerald 64", "player: item replace entity @s inventory.1 with wheat 64",
             "player: item replace entity @s inventory.2 with wheat 64",
             summon("villager", 1.5, 0, 1.5, f'{{VillagerData:{{profession:"farmer",level:1,type:"plains"}},Offers:{{Recipes:[{offers}]}},Xp:1}}')]
@@ -365,7 +366,7 @@ def spawning() -> list[str]:
 
 
 def piglins() -> list[str]:
-    out = [fill(-9, 0, -9, 9, 5, 9, "glass", "outline"), fill(-1, 0, -1, 1, 0, 1, "stone"), fill(-1, 1, -1, 1, 3, 1, "iron_bars", "outline"),
+    out = [fill(-9, -1, -9, 9, 5, 9, "glass", "outline"), fill(-1, 0, -1, 1, 0, 1, "stone"), fill(-1, 1, -1, 1, 3, 1, "iron_bars", "outline"),
            "probe join ~0.5 ~1 ~0.5", 'player: item replace entity @s weapon.mainhand with diamond_sword[enchantments={"minecraft:looting":3}]',
            "player: effect give @s regeneration infinite 4 true"]
     r = random.Random(24)
@@ -391,8 +392,15 @@ def portal(x: int, z: int) -> list[str]:
     return [fill(x, 0, z, x + 3, 4, z, "obsidian"), fill(x + 1, 1, z, x + 2, 3, z, "nether_portal[axis=x]")]
 
 
+def nether_cave() -> list[str]:
+    """A cave with a flat floor on the other side. The generated Nether differs a little from run to run, also in vanilla.
+    "positioned ~ 0 ~" comes after "execute in", which divides x and z by 8."""
+    nether = "execute in the_nether positioned ~ 0 ~ run "
+    return [nether + fill(-24, y, -24, 24, y + 11, 24, "netherrack") for y in range(0, 120, 12)] \
+        + [nether + fill(-20, y, -20, 20, y + 11, 20, "air") for y in range(36, 72, 12)]
+
+
 def portals() -> list[str]:
-    nether = "execute in the_nether run "
     out = portal(0, 0) + [fill(-3, 0, -4, 6, 0, -1, "stone")]
     out += [summon("item", 1.5, 1.5, 0.5, '{Item:{id:"stone",count:4}}'), summon("chicken", 2, 1, 0.5), summon("pig", 1.5, 1, 0.5),
             summon("minecart", 2, 1, 0.5), summon("arrow", 1.5, 2, -3, "{Motion:[0d,0.1d,0.6d]}")]
@@ -415,9 +423,9 @@ SCENARIOS: dict[str, Scenario] = {
     "trading": Scenario("Trading and restocking", trading(), 300, then=[
         (20, ["player: probe trade @e[type=villager,limit=1] 0"] * 3), (40, ["player: probe trade @e[type=villager,limit=1] 1"] * 4)], core=True),
     "iron_farm": Scenario("Iron farm with three villagers and a zombie", iron_farm(), 6000, every=20),
-    "spawning": Scenario("Natural spawning and despawning around a player", spawning(), 1200, every=5, chunks=8),
+    "spawning": Scenario("Natural spawning and despawning around a player", spawning(), 1200, every=5, chunks=7),
     "piglins": Scenario("Zombified piglins: group anger, fight, drops with Looting III", piglins(), 1000, every=2, then=[
         (20, ["player: probe hit @e[type=zombified_piglin,sort=nearest,limit=1]"])]
         + [(40 + i * 15, ["player: probe hit @e[type=zombified_piglin,sort=nearest,limit=1]"]) for i in range(50)]),
-    "portals": Scenario("Items, mobs, minecart and arrow through a Nether portal", portals(), 700, nether=True),
+    "portals": Scenario("Items, mobs, minecart and arrow through a Nether portal", portals(), 700, nether=True, prepare=nether_cave()),
 } | {f"heap{i}": Scenario(f"Random heap of redstone parts no. {i}", fuzz(i), 300, core=i <= 3) for i in range(1, 21)}
