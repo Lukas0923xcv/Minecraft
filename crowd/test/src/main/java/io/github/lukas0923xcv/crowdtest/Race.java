@@ -7,11 +7,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.SculkSpreader;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -60,6 +63,7 @@ final class Race {
             this.guests.add(mob);
         }
         this.addWhileLocked(create(level));
+        this.chargeTogether();
         long end = System.nanoTime() + NANOS;
         List<Thread> threads = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
@@ -95,6 +99,37 @@ final class Race {
             }
         }
         thread.join();
+    }
+
+    /** Mobs that die at the same moment near a sculk catalyst all add to its list of charges. */
+    private void chargeTogether() throws InterruptedException {
+        for (int round = 0; round < 500; round++) {
+            SculkSpreader spreader = SculkSpreader.createLevelSpreader();
+            CountDownLatch start = new CountDownLatch(1);
+            List<Thread> threads = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                threads.add(new Thread(() -> {
+                    try {
+                        start.await();
+                        for (int n = 0; n < 7; n++) {
+                            spreader.addCursors(BlockPos.ZERO, 5);
+                        }
+                    } catch (Throwable t) {
+                        this.fail(t);
+                    }
+                }, "race-charge-" + i));
+            }
+            threads.forEach(Thread::start);
+            start.countDown();
+            for (Thread thread : threads) {
+                thread.join();
+            }
+            // 28 fit, the limit is 32
+            if (spreader.getCursors().size() != 28 || spreader.getCursors().contains(null)) {
+                this.fail(new IllegalStateException("charges lost: " + spreader.getCursors().size() + " of 28"));
+                return;
+            }
+        }
     }
 
     private static Entity create(ServerLevel level) {

@@ -233,6 +233,9 @@ of others, every tick:
   does that for chunks on its main thread; C2ME and Async search again every time.
 * Searches take no lock. If another thread moves a mob meanwhile, only that mob is looked at again.
 
+It also fixes one problem of parallel ticking: mobs that die at the same moment near the same sculk catalyst no
+longer break its list of charges.
+
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
 rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla. It also searches
