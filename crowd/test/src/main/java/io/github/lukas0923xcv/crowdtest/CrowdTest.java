@@ -67,6 +67,9 @@ public final class CrowdTest implements ModInitializer {
         level.getRandom().setSeed(2);
         ((ServerLevelData) level.getLevelData()).setGameTime(100_000); // anger and mob memories store it
         SplittableRandom places = new SplittableRandom(3);
+        // Dropped items move every fourth tick by id, and how many ids are gone by now depends on the start.
+        while (level.getNextEntityId() < FIRST_ID / 2) {
+        }
         SPAWNED.clear();
         for (int i = 0; i < count; i++) {
             Entity mob = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(mobs[i % mobs.length]))

@@ -30,6 +30,7 @@ import test_crowd as tc  # noqa: E402
 
 # The light is calculated on other threads, and what zombies do depends on it. Every snow layer that a snow golem
 # puts down starts such a calculation, so vanilla isn't repeatable then. In a closed dark box the light is always 0.
+# The random numbers of the world itself (random ticks, blocks that break) also differ from run to run.
 DARK_BOX = "fill -1 -60 -1 11 -55 11 bedrock outline"
 
 SCENARIOS = tc.SCENARIOS | {
@@ -38,13 +39,13 @@ SCENARIOS = tc.SCENARIOS | {
     # Snow golems put snow at the feet of others and melt, sheep eat grass, plates open trapdoors.
     # No creepers: they would blow up the floor and let light in
     "blocks": ("zombified_piglin,snow_golem,zombie,sheep", 900, 11, 0, [
-        DARK_BOX, "fill 0 -60 0 10 -60 10 grass_block",
+        DARK_BOX, "gamerule random_tick_speed 0", "fill 0 -60 0 10 -60 10 grass_block",
         "fill 2 -59 2 8 -59 2 oak_pressure_plate", "fill 2 -59 3 8 -59 3 oak_trapdoor",
         "fill 2 -59 7 8 -59 7 oak_pressure_plate", "fill 2 -59 8 8 -59 8 oak_trapdoor",
         "later: summon lightning_bolt 2 -59 8", "later: effect give @e[type=sheep] levitation 5"]),
-    # TNT throws, hurts and kills, but can't break the box
+    # TNT throws, hurts and kills. Nothing may break, not even snow, which can't lie on barriers
     "blasts": ("zombified_piglin,snow_golem,zombie,sheep", 900, 11, 0, [
-        DARK_BOX, "summon tnt 3 -58 3 {fuse:25}", "summon tnt 8 -58 7 {fuse:45}",
+        "fill -1 -60 -1 11 -55 11 barrier outline", "summon tnt 3 -58 3 {fuse:25}", "summon tnt 8 -58 7 {fuse:45}",
         "later: summon tnt 5 -58 8 {fuse:20}"]),
     # Sixteen sections meet here, so mobs change their sections and the section keys are negative too
     "border": ("zombified_piglin,zombie", 1000, 11, 0, ["execute as @e[type=!player] at @s run tp @s ~-5.5 ~ ~-5.5"]),
