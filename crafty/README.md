@@ -40,8 +40,24 @@ The browser sends the lines, so keep the tab open until the script has finished.
 `scripts/` has two examples: `test-server-setup.txt` stops time, weather and mob spawning, and
 `normal-server-rules.txt` sets those rules back to Minecraft's defaults.
 
-The files are stored in the `scripts` folder of the server, so Crafty's backups include them. Users need the
-Commands and Files permissions for the server to see the tab.
+Users need the Commands and Files permissions for a server to see its Scripts tab.
+
+## Choosing the servers
+
+When you upload, write or edit a script, "Available on" sets where it shows up:
+
+- This server only (the default)
+- All servers, including new ones: servers you create later have the script too. Only a superuser can pick this.
+- Selected servers: tick them in the list
+
+A shared script is one file. An edit changes it on every server, and Delete removes it from every server. To switch
+an existing script, click Edit, change "Available on" and save.
+
+Everyone who can see the Scripts tab of a server can run the shared scripts there. Only users with access to all
+servers a script is on can edit or delete it.
+
+Scripts for one server are stored in that server's `scripts` folder, so Crafty's backups of the server include them.
+Shared scripts are stored in Crafty's `app/config/shared_scripts` folder, which those backups do not cover.
 
 ## Crafty updates
 
@@ -60,4 +76,4 @@ curl -fsSL https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty/
 sudo systemctl restart crafty
 ```
 
-The scripts themselves stay in each server's `scripts` folder.
+The scripts themselves stay where they are (see above).
