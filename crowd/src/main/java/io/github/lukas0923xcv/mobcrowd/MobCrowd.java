@@ -21,6 +21,8 @@ public final class MobCrowd implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("mobcrowd");
     /** {@code -Dmobcrowd.enabled=false} gives the unmodified behaviour back, to compare or to rule this mod out. */
     public static final boolean ENABLED = !"false".equals(System.getProperty("mobcrowd.enabled"));
+    /** {@code -Dmobcrowd.boats=false} leaves the pushes of boats to vanilla, for mods that keep track of them themselves. */
+    public static final boolean BOATS = ENABLED && !"false".equals(System.getProperty("mobcrowd.boats"));
     /** {@code -Dmobcrowd.verify=true} also runs the full scan for every query and compares. Only exact without Async. */
     public static final boolean VERIFY = Boolean.getBoolean("mobcrowd.verify");
 

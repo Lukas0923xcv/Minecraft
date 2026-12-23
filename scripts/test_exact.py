@@ -80,7 +80,8 @@ def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="mc-exact-"))
     tc.prepare(tmp / "base", args.cache, args.minimal)
     build_dashboard.build(mr.load_modpack(), args.cache, tmp / "base" / "mods" / "exactmobs.jar", "exact")
-    crowd = "-Dmobcrowd.enabled=" + ("false" if args.minimal else "true")
+    # The engine records pushes where vanilla makes them, and mobcrowd's shortcut for boats goes around that
+    crowd = "-Dmobcrowd.enabled=false" if args.minimal else "-Dmobcrowd.boats=false"
     setups = {
         "vanilla": ["-Dexact.enabled=false", "-Dmobcrowd.enabled=false"],
         "again": ["-Dexact.enabled=false", "-Dmobcrowd.enabled=false"],
