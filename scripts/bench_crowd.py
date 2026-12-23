@@ -1,83 +1,113 @@
 #!/usr/bin/env python3
-"""Measure ms per tick of a squeezed crowd with the pack's mods, Async included.
+"""Time a crowd on this machine in several set-ups of the pack (work in progress, not used by CI).
 
-    python scripts/bench_crowd.py --count 4500
-    python scripts/bench_crowd.py --count 1000 --mobs zombified_piglin,oak_boat --profile
-    python scripts/bench_crowd.py --jar /tmp/other-mobcrowd.jar      # compare with another build
-    python scripts/bench_crowd.py --race 4                           # only `crowdtest race`
+    python scripts/bench_crowd.py [--count 4000] [--ticks 200] [--profile] [async plain nopush exact]
 
-Each run starts a new server with 225 force-loaded chunks. With fewer, pushed mobs reach unloaded chunks and
-the worker threads wait for the main thread. Three sprints of 150 ticks are measured; the first one
-includes warm-up. Runs differ by about 10 %, so compare builds by alternating them.
+async   the pack with Async and mobcrowd
+plain   without the Async jar, with mobcrowd: every mob ticks on the server thread
+nopush  like plain, but a team rule switches pushing off: what is left cannot be sped up by faster pushes
+exact   like plain, with the exactmobs prototype (exact/)
+
+Unlike test_crowd.py this leaves out -XX:hashCode=2, which gives every object the same identity hash
+and so slows down hash maps that vanilla uses in every mob tick. Run one set-up at a time.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
-import time
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_dashboard  # noqa: E402
 import modrinth as mr  # noqa: E402
 import smoke_test as st  # noqa: E402
-import test_crowd  # noqa: E402
-from build import fetch_verified  # noqa: E402
+import test_crowd as tc  # noqa: E402
+
+NO_PUSH = ("team add b", "team modify b collisionRule never", "team join b @e[type=!player]")
+
+
+def bench(tmp: Path, setup: str, args: argparse.Namespace) -> None:
+    work = tmp / setup
+    tc.prepare(work, args.cache, False)
+    if setup == "async":
+        mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
+        shutil.copy2(args.cache / mod["filename"], work / "mods")
+    if setup.startswith("exact"):
+        build_dashboard.build(mr.load_modpack(), args.cache, work / "mods" / "exactmobs.jar", "exact")
+    st.set_property(work / "server.properties", "server-port", str(st.free_port()))
+    record = tmp / f"{setup}.jfr"
+    flags = ["-XX:FlightRecorderOptions:stackdepth=128",
+             f"-XX:StartFlightRecording:filename={record},settings=profile,dumponexit=true"] if args.profile else []
+    srv = st.Server([args.java, "-Xms4G", "-Xmx4G", *flags, *args.jvm, "-jar", "server.jar", "--nogui"], work, tmp / f"{setup}.log")
+
+    def need(cmd: str, expect: str) -> str:
+        m = srv.command(cmd, expect, 600)
+        if not m:
+            raise SystemExit(f"no answer to '{cmd}', see {tmp / setup}.log")
+        return m.group(0)
+
+    if not srv.wait_for(r"Done \(", 300):
+        raise SystemExit(f"server did not start, see {tmp / setup}.log")
+    for cmd in ("gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false",
+                "gamerule max_entity_cramming 0", "time set noon"):
+        srv.send(cmd)
+    need("forceload add -64 -64 79 79", r"(?i)force.?load")
+    need("tick freeze", r"(?i)frozen")
+    need("kill @e[type=!player]", r"(?i)killed|no entity")
+    need("fill -1 -60 -1 11 -55 11 minecraft:glass hollow", r"(?i)filled")
+    need(f"crowdtest corners {args.count} 11 zombified_piglin", r"crowdtest spawned")
+    for cmd in NO_PUSH if setup == "nopush" else ():
+        srv.send(cmd)
+    need(f"tick sprint {args.warmup}", r"Sprint completed")
+    print("RESULT", setup, need(f"tick sprint {args.ticks}", r"Sprint completed.*"), flush=True)
+    srv.send("stop")
+    srv.proc.wait(timeout=180)
+    for line in srv.lines:
+        if "exactmobs stats" in line:
+            print(line)
+    if args.profile:
+        report(record, args.java)
+
+
+def report(record: Path, java: str) -> None:
+    """Which methods the mob ticks spend their time in, with everything they call and on their own."""
+    jfr = str(Path(shutil.which(java) or java).resolve().with_name("jfr"))
+    text = subprocess.run([jfr, "print", "--events", "jdk.ExecutionSample", "--stack-depth", "128", str(record)],
+                          capture_output=True, text=True, check=True).stdout
+    total, own, samples = Counter(), Counter(), 0
+    for event in text.split("jdk.ExecutionSample")[1:]:
+        frames = [re.sub(r"\(.*", "", line.strip()) for line in event.splitlines() if "line:" in line]
+        root = next((i for i, f in enumerate(frames) if "tickNonPassenger" in f), None)
+        if root is not None:
+            samples += 1
+            own[frames[0]] += 1
+            total.update(set(frames[:root + 1]))
+    for method, count in total.most_common(60):
+        print(f"{100 * count / samples:5.1f}% {100 * own[method] / samples:5.1f}% {method}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("setups", nargs="*", default=["async", "plain", "nopush"])
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
-    ap.add_argument("--count", type=int, default=4500)
-    ap.add_argument("--mobs", default="zombified_piglin")
-    ap.add_argument("--spread", action="store_true", help="all over the cage instead of squeezed into the corners")
-    ap.add_argument("--jar", type=Path, help="this mobcrowd jar instead of a fresh build")
-    ap.add_argument("--profile", action="store_true", help="also record `dashboard profile`")
-    ap.add_argument("--race", type=int, default=0, metavar="N", help="run `crowdtest race` N times instead")
+    ap.add_argument("--count", type=int, default=4000)
+    ap.add_argument("--warmup", type=int, default=100)
+    ap.add_argument("--ticks", type=int, default=200)
+    ap.add_argument("--jvm", action="append", default=[], help="another JVM option, for example --jvm=-Dexact.threads=2")
+    ap.add_argument("--profile", action="store_true")
     args = ap.parse_args()
-
-    work = Path(tempfile.mkdtemp(prefix="mc-bench-"))
-    server = work / "server"
-    test_crowd.prepare(server, args.cache, False)
-    pack = mr.load_modpack()
-    for mod in pack["mods"]:
-        if mod["slug"] == "async":
-            (server / "mods" / mod["filename"]).write_bytes(
-                fetch_verified(mod["url"], "sha512", mod["sha512"], args.cache, mod["filename"]))
-    build_dashboard.build(pack, args.cache, server / "mods" / "perfdash.jar")
-    if args.jar:
-        shutil.copy(args.jar, server / "mods" / "mobcrowd.jar")
-    st.set_property(server / "server.properties", "server-port", str(st.free_port()))
-
-    srv = st.Server([args.java] + st.jvm_flags("3G") + ["-jar", "server.jar", "--nogui"], server, work / "console.log")
-    if not srv.wait_for(r"Done \(", 240):
-        raise SystemExit(f"server did not start, see {work / 'console.log'}")
-    if args.race:
-        for _ in range(args.race):
-            print("RESULT", srv.command("crowdtest race", r"crowdtest race: .*", 60).group(0), flush=True)
-    else:
-        for cmd in ("gamerule spawn_mobs false", "gamerule max_entity_cramming 0", "time set noon"):
-            srv.send(cmd)
-        srv.command("forceload add -112 -112 127 127", r"(?i)force.?load", 30)
-        srv.command("fill -1 -60 -1 11 -55 11 minecraft:glass hollow", r"(?i)filled", 30)
-        srv.command(f"crowdtest {'spawn' if args.spread else 'corners'} {args.count} 11 {args.mobs}", "crowdtest spawned", 60)
-        times = [srv.command("tick sprint 150", r"Sprint completed.*?([\d.]+) ms", 300).group(1) for _ in range(3)]
-        print("RESULT", args.count, args.mobs, "ms per tick:", " ".join(times), flush=True)
-        if args.profile:
-            srv.send("dashboard profile 10")
-            srv.send("tick sprint 400")
-            srv.wait_for(r"Profile written", 90)
-            time.sleep(1)
-            print("profile:", server / "config" / "perfdash-profile.txt")
-    srv.send("stop")
-    srv.proc.wait(120)
-    if not args.profile:
-        shutil.rmtree(work, ignore_errors=True)
+    tmp = Path(tempfile.mkdtemp(prefix="mc-bench-"))
+    for setup in args.setups:
+        bench(tmp, setup, args)
+    shutil.rmtree(tmp, ignore_errors=True)
     return 0
 
 

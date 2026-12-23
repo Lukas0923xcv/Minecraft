@@ -6,6 +6,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ClickEvent;
@@ -21,6 +23,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.action.CommandTemplate;
+import net.minecraft.server.dialog.action.ParsedTemplate;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.PlainMessage;
@@ -31,6 +35,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * /dashboard selftest: builds every packet the sidebar would send (show, an
@@ -46,7 +51,7 @@ final class SelfTest {
     private SelfTest() {
     }
 
-    static String run(MinecraftServer server, List<Sidebar.Line> panel, Component title, List<Page> pages) {
+    static String run(MinecraftServer server, List<Sidebar.Line> panel, Component title, List<Page> pages, List<Page> settings) {
         boolean inMenu = server.registryAccess().lookupOrThrow(Registries.DIALOG).get(DialogTags.QUICK_ACTIONS)
                 .map(tag -> tag.stream().anyMatch(d -> d.is(Identifier.fromNamespaceAndPath("perfdash", "quick_actions"))))
                 .orElse(false);
@@ -99,7 +104,9 @@ final class SelfTest {
         }
         int commands = 0;
         int largest = 0;
-        for (Page page : pages) {
+        List<Page> all = new ArrayList<>(pages);
+        all.addAll(settings);
+        for (Page page : all) {
             if (page.widest() > Page.WIDTH) throw new IllegalStateException("a line is too long: " + page.toText());
             RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
             Dialog dialog = page.toDialog();
@@ -107,14 +114,19 @@ final class SelfTest {
             largest = Math.max(largest, buf.readableBytes());
             Dialog back = ClientboundShowDialogPacket.STREAM_CODEC.decode(buf).dialog().value();
             buf.release();
-            if (!back.equals(dialog)) throw new IllegalStateException("page changed in round trip: " + dialog.common().title().getString());
+            // Compared as data, because a command template has no equals().
+            if (!data(server, back).equals(data(server, dialog))) throw new IllegalStateException("page changed in round trip: " + dialog.common().title().getString());
             for (String command : commands(back)) {
                 checkCommand(server, command);
                 commands++;
             }
         }
-        return "perfdash selftest OK: " + packets.size() + " sidebar packets (" + scores + " lines) and " + pages.size()
+        return "perfdash selftest OK: " + packets.size() + " sidebar packets (" + scores + " lines) and " + all.size()
                 + " pages (" + commands + " commands, largest " + largest / 1024 + " KiB) round-tripped, history OK";
+    }
+
+    private static Tag data(MinecraftServer server, Dialog dialog) {
+        return Dialog.DIRECT_CODEC.encodeStart(server.registryAccess().createSerializationContext(NbtOps.INSTANCE), dialog).getOrThrow();
     }
 
     private static List<String> commands(Dialog dialog) {
@@ -124,6 +136,8 @@ final class SelfTest {
             multi.exitAction().ifPresent(buttons::add);
             for (ActionButton button : buttons) {
                 if (button.action().orElse(null) instanceof StaticAction(ClickEvent.RunCommand(String command))) out.add(command);
+                // What the client makes of it when the slider stands at 5.
+                if (button.action().orElse(null) instanceof CommandTemplate(ParsedTemplate template)) out.add(template.instantiate(Map.of("value", "5")));
             }
         }
         for (DialogBody body : dialog.common().body()) {

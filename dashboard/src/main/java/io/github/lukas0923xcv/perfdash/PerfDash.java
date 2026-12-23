@@ -1,6 +1,7 @@
 package io.github.lukas0923xcv.perfdash;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -11,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.network.chat.Component;
@@ -21,13 +23,10 @@ import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Any player toggles the live panel with Sneak + Swap-offhand (Shift+F), /dashboard or the
  * button in the Quick Actions menu (G; data/perfdash/dialog/quick_actions.json). The same menu
- * and /dashboard menu open the pages ({@link Pages}, {@link LagFinder}): start page, history and lag finder.
+ * and /dashboard menu open the pages ({@link Pages}, {@link LagFinder}, {@link SettingsPages}).
  * The panel shows load per CPU core and CPU time per workload type (main tick,
  * Async entities, C2ME chunks + lighting, vanilla workers, network, GC/JIT).
  * Vanilla clients need nothing: the panel is drawn with scoreboard-sidebar packets, the pages are vanilla dialogs.
@@ -52,8 +51,6 @@ public final class PerfDash implements ModInitializer {
     private static Sampler sampler;
     private static Recorder recorder;
     private static Thread samplerThread;
-    private static int refreshTicks = 20;
-    private static boolean joinHint = true;
     private static String packVersion = "";
 
     private static long lastTickCount = -1;
@@ -62,7 +59,7 @@ public final class PerfDash implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        loadConfig();
+        Settings.load();
         packVersion = readPackVersion();
         MobTest.register();
 
@@ -102,7 +99,7 @@ public final class PerfDash implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(PerfDash::onTick);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (joinHint) {
+            if (Settings.joinHint()) {
                 handler.player.sendSystemMessage(Component.literal("[perfdash] ").withStyle(ChatFormatting.GOLD)
                         // keybind components show the player's own keys, also when they were rebound
                         .append(Component.empty().withStyle(ChatFormatting.GRAY)
@@ -139,6 +136,7 @@ public final class PerfDash implements ModInitializer {
                         .then(Commands.literal("menu").executes(ctx -> open(ctx.getSource(), startPage(ctx.getSource()))))
                         .then(historyCommand())
                         .then(lagCommand())
+                        .then(settingsCommand())
                         // Same panel as chat/console text (works from Crafty's console, used by CI).
                         .then(Commands.literal("print").executes(ctx -> {
                             ctx.getSource().sendSystemMessage(Sidebar.title(packVersion));
@@ -153,10 +151,18 @@ public final class PerfDash implements ModInitializer {
                                 .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 120))
                                         .executes(ctx -> profile(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
                         .then(Commands.literal("selftest").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
-                            String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
-                                    Sidebar.title(packVersion), List.of(startPage(ctx.getSource()),
-                                            historyPage(History.Range.TEN_MINUTES, false), historyPage(History.Range.DAY, true),
-                                            LagFinder.counts(pageTitle("Lag finder"), ctx.getSource().getServer(), true), lagTimePage(true)));
+                            String result;
+                            try {
+                                result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
+                                        Sidebar.title(packVersion), List.of(startPage(ctx.getSource()),
+                                                historyPage(History.Range.TEN_MINUTES, false), historyPage(History.Range.DAY, true),
+                                                LagFinder.counts(pageTitle("Lag finder"), ctx.getSource().getServer(), true), lagTimePage(true),
+                                                SettingsPages.list(pageTitle("Settings"), ctx.getSource().getServer())),
+                                        Settings.all().stream().map(s -> SettingsPages.one(pageTitle("Settings"), ctx.getSource().getServer(), s)).toList());
+                            } catch (RuntimeException e) {
+                                LOGGER.error("perfdash selftest failed", e); // the game itself would hide the reason
+                                return 0;
+                            }
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
                         }))));
@@ -214,6 +220,54 @@ public final class PerfDash implements ModInitializer {
         return 1;
     }
 
+    private static LiteralArgumentBuilder<CommandSourceStack> settingsCommand() {
+        return Commands.literal("settings")
+                .executes(ctx -> mayChangeSettings(ctx.getSource()) ? open(ctx.getSource(), settingsPage(ctx.getSource())) : operatorsOnly(ctx.getSource()))
+                .then(Commands.argument("setting", StringArgumentType.word())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Settings.all().stream().map(Settings.Setting::id), builder))
+                        .executes(ctx -> setting(ctx.getSource(), StringArgumentType.getString(ctx, "setting"), null))
+                        .then(Commands.argument("value", StringArgumentType.word())
+                                .executes(ctx -> setting(ctx.getSource(), StringArgumentType.getString(ctx, "setting"),
+                                        StringArgumentType.getString(ctx, "value")))));
+    }
+
+    /** value: null to only show the page. */
+    private static int setting(CommandSourceStack source, String id, String value) {
+        if (!mayChangeSettings(source)) return operatorsOnly(source);
+        Settings.Setting setting = Settings.byId(id);
+        if (setting == null) {
+            source.sendFailure(Component.literal("There is no setting " + id + "."));
+            return 0;
+        }
+        MinecraftServer server = source.getServer();
+        if (value != null) {
+            Integer wanted = SettingsPages.parse(setting, value);
+            if (wanted == null) {
+                source.sendFailure(Component.literal(setting.name() + " must be " + SettingsPages.allowed(setting) + "."));
+                return 0;
+            }
+            int before = setting.get().apply(server);
+            setting.set().accept(server, wanted);
+            int now = setting.get().apply(server);
+            if (now != wanted) {
+                source.sendFailure(Component.literal(setting.name() + " could not be changed, it is still " + setting.text(now) + "."));
+                return 0;
+            }
+            // Like vanilla commands: other operators and the log see it too.
+            if (now != before) source.sendSuccess(() -> Component.literal(setting.name() + ": " + setting.text(before) + " -> " + setting.text(now)), true);
+        }
+        return open(source, SettingsPages.one(pageTitle("Settings"), server, setting));
+    }
+
+    private static Page settingsPage(CommandSourceStack source) {
+        return SettingsPages.list(pageTitle("Settings"), source.getServer());
+    }
+
+    /** The same level that Async asks for in its own config command. */
+    private static boolean mayChangeSettings(CommandSourceStack source) {
+        return Commands.<CommandSourceStack>hasPermission(Commands.LEVEL_OWNERS).test(source);
+    }
+
     private static boolean isOperator(CommandSourceStack source) {
         return Commands.<CommandSourceStack>hasPermission(Commands.LEVEL_GAMEMASTERS).test(source);
     }
@@ -226,7 +280,7 @@ public final class PerfDash implements ModInitializer {
     private static Page startPage(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         return Pages.start(Sidebar.title(packVersion), now(source.getServer()), HISTORY,
-                player != null && VIEWERS.containsKey(player.getUUID()));
+                player != null && VIEWERS.containsKey(player.getUUID()), mayChangeSettings(source));
     }
 
     private static Page historyPage(History.Range range, boolean tests) {
@@ -293,7 +347,7 @@ public final class PerfDash implements ModInitializer {
     private static void onTick(MinecraftServer server) {
         if (recorder != null) recorder.onTick();
         LagTimer.onTick(server.getTickTimesNanos()[(server.getTickCount() + 99) % 100]);
-        if (server.getTickCount() % refreshTicks != 0) return;
+        if (server.getTickCount() % Settings.refreshTicks() != 0) return;
 
         long now = System.nanoTime();
         long ticks = server.getTickCount();
@@ -330,29 +384,6 @@ public final class PerfDash implements ModInitializer {
         } catch (IOException e) {
             LOGGER.warn("perfdash: could not read the pack version from {} ({})", path, e.toString());
             return "";
-        }
-    }
-
-    private static void loadConfig() {
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("perfdash.properties");
-        Properties p = new Properties();
-        try {
-            if (Files.isRegularFile(path)) {
-                try (InputStream in = Files.newInputStream(path)) {
-                    p.load(in);
-                }
-            }
-            refreshTicks = Math.max(5, Integer.parseInt(p.getProperty("refreshTicks", "20").trim()));
-            joinHint = Boolean.parseBoolean(p.getProperty("joinHint", "true").trim());
-            if (!Files.isRegularFile(path)) {
-                p.setProperty("refreshTicks", String.valueOf(refreshTicks));
-                p.setProperty("joinHint", String.valueOf(joinHint));
-                try (OutputStream out = Files.newOutputStream(path)) {
-                    p.store(out, "perfdash: refreshTicks = dashboard update interval in ticks (min 5); joinHint = tell players the key combo on join");
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.warn("perfdash: could not read {}, using defaults ({})", path, e.toString());
         }
     }
 }

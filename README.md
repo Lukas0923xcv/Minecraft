@@ -114,6 +114,16 @@ chunk loading are not in the list.
 
 Without a measurement, the lag finder costs one or two checks of a variable per mob and block entity.
 
+### Settings
+
+**G** > **Dashboard** > **Settings**, or `/dashboard settings`, lists the settings worth changing with their current
+value, the pack's default and vanilla's: simulation and view distance, how far mobs are visible, the pause when
+nobody is online, what Async runs on several cores, and the settings of the dashboard and `/mobtest`. A star marks
+values with which the game plays differently from vanilla. All changes apply at once and are saved.
+
+This is for operators of level 4 only, which is the default for `/op`. In the console:
+`dashboard settings simulation-distance 8`, or `reset` instead of a number for the pack's default.
+
 ### More about the live panel
 
 `dashboard print` has the same layout, plus the exact percentage per core.
@@ -134,8 +144,9 @@ host). The workload split comes from the JVM's per-thread CPU clocks, grouped by
 the process CPU time minus all Java threads. Sampling runs once a second on its own minimum-priority
 thread. The sidebar refreshes every second, and only for players who have it open.
 
-`config/perfdash.properties`: `refreshTicks` (default 20) and `joinHint` (default true: tells
-players about the key combination when they join).
+`config/perfdash.properties`: `refreshTicks` (default 20), `joinHint` (default true: tells players about the key
+combination when they join), `mobTestTps` (15) and `mobTestMaximum` (20000), which `/mobtest` uses if you leave the
+numbers out. They are on the settings page too.
 
 ### Mob capacity test (`/mobtest`)
 
@@ -206,11 +217,20 @@ Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster
 than the number of mobs.
 
-`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing.
+`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing. To use the mod without this
+pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
-and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
-behavior, set `disabled = true` in `config/async.toml`; mobcrowd works the same without it.
+and two threads that push the same mob at the same moment can lose one of the pushes. `disabled = true` in
+`config/async.toml` stops the parallel ticking, but four of its other changes stay active (tested with
+0.2.5+alpha-26.3): the same block event queued twice in a tick runs twice, mobs take no fall damage while their feet
+are in a climbable block such as a ladder, breeding does nothing if the animal with the higher entity id starts
+it, and a random source keeps its stored Gaussian number after it gets a new seed. For strict vanilla behavior, remove
+the Async jar; mobcrowd works the same without it.
+
+`exact/` holds a prototype that is not part of the pack: mobs tick in vanilla's order on the main thread, and
+other cores calculate their pushes. `scripts/test_exact.py` compares it with vanilla bit for bit. It switches itself off
+when Async is installed.
 
 ---
 
@@ -354,11 +374,12 @@ They are not errors, and the CI smoke test allows exactly these two.
 
 ## server.properties
 
-Only performance-related values differ from vanilla:
+Performance-related values, and why:
 
-* `simulation-distance=6`: entity, block and redstone ticking is the expensive per-chunk work
-  and, apart from entities, stays on the main thread. 6 gives 13×13 ticking chunks per player,
-  instead of 21×21 at 10.
+* `simulation-distance=10` (vanilla default, 6 in older versions of this pack): mobs, crops and redstone run
+  as far from a player as in vanilla. That is the expensive per-chunk work and, apart from entities, stays on the
+  main thread. A server with many players far apart can lower it on the settings page of the dashboard: 6 gives
+  13×13 ticking chunks per player, instead of 21×21. Updates keep the value of an existing server.
 * `view-distance=10`: chunks beyond the simulation distance are only loaded, lit and sent.
   That's C2ME and ScalableLux work on worker threads, so it's cheap for the main thread.
 * `sync-chunk-writes=true` (vanilla default) is kept for safety on crashes and power loss.
@@ -404,13 +425,16 @@ scripts/test_update.py    updates an old server folder through server.jar and ch
 scripts/build_dashboard.py compiles dashboard/ and crowd/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
 scripts/test_crowd.py     compares mob behavior with and without mobcrowd, bit for bit (used by CI)
+scripts/test_compat.py    runs mobcrowd together with other mods from Modrinth (by hand)
+scripts/build_crowd_release.py builds mobcrowd as its own jar and checks what a release needs
 crowd/                    source of the mobcrowd mod; crowd/test is its test helper and never shipped
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
 crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
-.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
+.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
+                          release-crowd.yml (mobcrowd as its own download, only starts by hand)
 ```
 
 ## Build locally

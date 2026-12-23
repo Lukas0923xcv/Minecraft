@@ -37,7 +37,7 @@ worker_threads = 0
 [dashboard]
 # perfdash: the in-game load dashboard built from dashboard/ by build_dashboard.py.
 # compile = jars it is compiled against (not shipped); sha256 pinned after a Maven .sha1 check.
-version = "1.7.0"
+version = "1.8.0"
 
 [crowd]
 # mobcrowd: neighbour index for crowded mobs, built from crowd/ by build_dashboard.py
