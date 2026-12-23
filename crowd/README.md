@@ -32,7 +32,7 @@ These tests have to pass before every release. You can read them and run them yo
 ## Install
 
 1. You need a Minecraft 26.3 server with Fabric Loader 0.18.0 or newer, Java 25 and [Fabric API](https://github.com/FabricMC/fabric-api/releases).
-2. Download `mobcrowd-<version>+mc26.3.jar` from the [releases](https://github.com/Lukas0923xcv/minecraft/releases). It is in the releases named `mobcrowd-<version>`; the first one isn't published yet. The releases named `v<version>` are a complete server pack that already contains the mod.
+2. Download `mobcrowd-<version>+mc26.3.jar` from the [releases](https://github.com/Lukas0923xcv/minecraft/releases). It is in the releases named `mobcrowd-<version>`. The releases named `v<version>` are a complete server pack that already contains the mod.
 3. Put the jar and Fabric API into the `mods` folder of the server and restart it. The log then says `mobcrowd ready (enabled=true, verify=false)`.
 
 Players don't need to install anything. There is no config file. The mod doesn't store anything in the world, so you can remove it at any time by deleting the jar.

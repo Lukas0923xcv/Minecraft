@@ -5,6 +5,10 @@ name: release mobcrowd
 # releases/latest, and that has to stay the server pack.
 on:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: Full hash of the commit on main to publish, if it isn't the newest one
+        default: ""
 
 permissions:
   contents: read
@@ -21,6 +25,8 @@ jobs:
         mods: ["", "--minimal"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
@@ -39,6 +45,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+      - name: Only publish what is on main
+        run: git merge-base --is-ancestor HEAD origin/main
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
@@ -60,4 +71,4 @@ jobs:
             echo "What it does, how to install it and which mods it works with: [README](https://github.com/$GITHUB_REPOSITORY/blob/$tag/crowd/README.md)"
           } > notes.md
           gh release create "$tag" "dist/$jar" "dist/$jar.sha512" --latest=false \
-            --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+            --target "$(git rev-parse HEAD)" --title "$tag" --notes-file notes.md
