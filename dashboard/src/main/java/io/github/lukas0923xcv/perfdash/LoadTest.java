@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import io.github.lukas0923xcv.perfdash.mixin.MinecraftServerAccess;
+import io.github.lukas0923xcv.perfdash.mixin.MinecraftServerAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -59,7 +59,7 @@ abstract class LoadTest {
     record Sample(int count, double mspt, double tps) {
     }
 
-    private static LoadTest current;
+    private static volatile LoadTest current; // PerfDash.testRunning() is also called from the sampler thread
     private static long tickStart;
 
     static LoadTest current() {
@@ -103,7 +103,7 @@ abstract class LoadTest {
      */
     private static void dropBacklog(MinecraftServer server) {
         long now = Util.getNanos();
-        if (now - server.getNextTickTime() > MAX_BACKLOG_NANOS) ((MinecraftServerAccess) server).perfdash$setNextTickTimeNanos(now);
+        if (now - server.getNextTickTime() > MAX_BACKLOG_NANOS) ((MinecraftServerAccessor) server).perfdash$setNextTickTimeNanos(now);
     }
 
     private static boolean isTagged(Entity entity) {
