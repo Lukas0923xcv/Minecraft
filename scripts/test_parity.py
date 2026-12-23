@@ -107,7 +107,7 @@ def mods_of(side: str, base: Path) -> list[str]:
 class Side:
     """One running server."""
 
-    def __init__(self, side: str, base: Path, work: Path, java: str):
+    def __init__(self, side: str, base: Path, work: Path, java: str, sort_chunks: bool = False):
         self.side, self.work = side, work
         shutil.copytree(base / "server", work)
         (work / "mods").mkdir()
@@ -121,6 +121,7 @@ class Side:
         st.set_property(work / "server.properties", "server-port", str(st.free_port()))
         # hashCode=2: identity hashes are otherwise random too
         self.srv = st.Server([java, "-Xms1500M", "-Xmx1500M", "-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2",
+                              f"-Dparityprobe.sortChunks={str(sort_chunks).lower()}",
                               f"--patch-module=java.base={base / 'jdk'}", "-jar", "server.jar", "--nogui"], work, work / "console.log")
         if not self.srv.wait_for(r"Done \(", 300):
             raise RuntimeError(f"{side}: server did not start, see {work / 'console.log'}")
@@ -162,6 +163,7 @@ class Side:
         while "ready" not in self.ask("probe ready", r"probe (ready|loading)"):
             if time.time() > deadline:
                 raise RuntimeError(f"{self.side} {name}: the chunks did not finish loading")
+        chunks = self.ask("probe chunks", r"probe chunks .*").removeprefix("probe chunks ")
         self.ask("seed", r"Seed")
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line)]:
             raise RuntimeError(f"{self.side} {name}: a build command failed: {bad[0]}")
@@ -173,7 +175,7 @@ class Side:
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line) and "No entity was found" not in line]:
             raise RuntimeError(f"{self.side} {name}: a command failed: {bad[0]}")
         self.ask(f"forceload remove {area}", r"(?i)force.?load|no chunks")
-        out = {}
+        out = {"chunks": chunks}
         for kind in ("trace", "blocks", "entities", "state"):
             path = self.work / "probe" / f"{files}.{kind}"
             out[kind] = path.read_text(encoding="utf-8")
@@ -197,6 +199,8 @@ def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
     if all(a[k] == b[k] for k in a):
         return None
     parts = []
+    if a["chunks"] != b["chunks"]:
+        parts.append(f"chunks: '{a['chunks']}' / '{b['chunks']}'")
     for one, two in zip(a["trace"].splitlines(), b["trace"].splitlines()):
         if one != two:
             fa, fb = one.split(), two.split()
@@ -218,7 +222,8 @@ def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
     return "; ".join(parts)
 
 
-def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seeds: list[int], ticks: int | None) -> dict:
+def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seeds: list[int], ticks: int | None,
+             sort_chunks: bool) -> dict:
     results = {}
     server = None
     order = list(SCENARIOS)
@@ -226,7 +231,7 @@ def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seed
         for seed in seeds:
             try:
                 if server is None:
-                    server = Side(side, base, tmp / f"{side}-{len(list(tmp.iterdir()))}", java)
+                    server = Side(side, base, tmp / f"{side}-{len(list(tmp.iterdir()))}", java, sort_chunks)
                 t0 = time.time()
                 results[name, seed] = server.run(name, replace(SCENARIOS[name], ticks=ticks or SCENARIOS[name].ticks), seed, order.index(name) * 512)
                 print(f"{side}: {name} seed {seed} done in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
@@ -247,6 +252,7 @@ def main() -> int:
     ap.add_argument("--all", action="store_true", help="all scenarios")
     ap.add_argument("--sides", nargs="+", default=["again", "pack-async", "pack"], help="compared with vanilla")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
+    ap.add_argument("--sort-chunks", action="store_true", help="tick chunks in the same order on all sides (C2ME changes it)")
     ap.add_argument("--ticks", type=int, help="stop after this many ticks, to look at the first difference")
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
@@ -266,7 +272,7 @@ def main() -> int:
         mods_of(side, tmp / "base")  # stops here if a name is wrong
     # Server.send prints every command; with several servers at once that is only noise
     with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
-        jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds, args.ticks) for side in sides}
+        jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds, args.ticks, args.sort_chunks) for side in sides}
         results = {side: job.result() for side, job in jobs.items()}
     if args.keep:
         for side, runs in results.items():
@@ -289,7 +295,7 @@ def main() -> int:
                 else:
                     difference = first_difference(vanilla, other)
                     text = "identical" if difference is None else f"DIFFERENT, {difference}"
-                print(f"  {side:14}{text}")
+                print(f"  {side:14} {text}")
     if failed:
         print(f"server folders kept at {tmp}")
     else:

@@ -51,6 +51,7 @@ public final class ProbeCommand {
                 Probe.join(c.getSource().getServer(), c.getSource().getLevel(), Vec3Argument.getVec3(c, "pos"), true);
                 return say(c.getSource(), "watch");
             })))
+            .then(literal("chunks").executes(c -> say(c.getSource(), "chunks " + Probe.chunks(c.getSource().getServer().overworld()))))
             .then(literal("ready").executes(c -> say(c.getSource(), Probe.chunksReady(c.getSource().getServer()) ? "ready" : "loading")))
             // unlike /kill: at once, and nothing drops
             .then(literal("clear").executes(c -> {

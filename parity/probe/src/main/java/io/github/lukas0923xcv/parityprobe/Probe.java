@@ -328,6 +328,22 @@ public final class Probe {
         return steadyTicks >= 20;
     }
 
+    /** How many chunks get mob spawning and random ticks, whether they are the same ones, and in which order. */
+    static String chunks(ServerLevel level) {
+        List<LevelChunk> spawning = new ArrayList<>();
+        List<LevelChunk> ticking = new ArrayList<>();
+        level.getChunkSource().chunkMap.collectSpawningChunks(spawning);
+        level.getChunkSource().chunkMap.forEachBlockTickingChunk(ticking::add);
+        StringBuilder text = new StringBuilder();
+        for (List<LevelChunk> chunks : List.of(spawning, ticking)) {
+            List<Long> keys = chunks.stream().map(chunk -> chunk.getPos().pack()).toList();
+            text.append(chunks == spawning ? "spawning " : " ticking ").append(keys.size())
+                .append(" set ").append(Integer.toHexString(keys.stream().sorted().toList().hashCode()))
+                .append(" order ").append(Integer.toHexString(keys.hashCode()));
+        }
+        return text.toString();
+    }
+
     private static void watchChunks(MinecraftServer server) {
         long state = 0;
         for (ServerLevel level : server.getAllLevels()) {

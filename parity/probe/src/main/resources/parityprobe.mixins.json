@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "io.github.lukas0923xcv.parityprobe.mixin",
   "compatibilityLevel": "JAVA_25",
-  "server": ["CommandsMixin", "LevelMixin", "MinecraftServerMixin", "RandomSourceMixin", "RandomSupportMixin"],
+  "server": ["ChunkMapMixin", "CommandsMixin", "LevelMixin", "MinecraftServerMixin", "RandomSourceMixin", "RandomSupportMixin"],
   "injectors": {"defaultRequire": 1}
 }
