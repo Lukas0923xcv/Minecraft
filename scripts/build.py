@@ -6,9 +6,14 @@
 Output in dist/:
     minecraft-server-<mc>-<tag>.zip   files at the zip ROOT (what Crafty's
                                       "Import from zip" expects):
-                                        server.jar  (Fabric server launcher)
+                                        server.jar  (pack launcher, see below)
                                         mods/ config/ server.properties eula.txt
-    SHA256SUMS                        sha256 of the zip and of every file in it
+    server.jar                        the same server.jar: Fabric server launcher
+                                      plus all files of the pack. Crafty's
+                                      "Update" button downloads only this file;
+                                      launcher/ unpacks it on the next start.
+    server.jar.sha256                 its bare hash, for Crafty's update check
+    SHA256SUMS                        sha256 of the zip, server.jar and every file in the zip
     release-notes.md                  MC / loader / mod versions
 
 Reproducibility: every download is checked against the hash pinned in
@@ -114,6 +119,10 @@ def release_notes(pack: dict, tag: str, zip_name: str) -> str:
         "",
         f"Worker threads: {'auto (C2ME: cpus - 1, Async: ~cpus / 1.3)' if threads == 0 else threads}",
         "",
+        "## Update an existing server",
+        "",
+        "Crafty: *Update Center* -> *Update*. One-time setup: see UPDATING.md.",
+        "",
         "## Install",
         "",
         f"Crafty Controller 4: *Create server* -> *Import from zip* -> upload `{zip_name}`, "
@@ -151,7 +160,7 @@ def main() -> int:
     url = mr.fabric_launcher_url(mc["version"], fab["loader"], fab["installer"])
     launcher_name = f"fabric-server-mc.{mc['version']}-loader.{fab['loader']}-launcher.{fab['installer']}.jar"
     print(f"launcher  {launcher_name}")
-    (stage / "server.jar").write_bytes(fetch_verified(url, "sha256", fab["launcher_sha256"], args.cache, launcher_name))
+    fetch_verified(url, "sha256", fab["launcher_sha256"], args.cache, launcher_name)
 
     for mod in pack["mods"]:
         print(f"mod       {mod['filename']}")
@@ -169,10 +178,19 @@ def main() -> int:
     shutil.copy2(SERVER_DIR / "eula.txt", stage / "eula.txt")
     apply_tuning(stage / "config", threads)
 
+    # server.jar carries every other staged file, so it has to be built last
+    import build_launcher
+    server_jar = args.out / "server.jar"
+    build_launcher.build(pack, tag, stage, args.cache / launcher_name, server_jar)
+    shutil.copy2(server_jar, stage / "server.jar")
+    # Crafty compares this file's text with its own hash: no file name, no newline
+    (args.out / "server.jar.sha256").write_text(mr.sha256(server_jar.read_bytes()))
+
     zip_path = args.out / f"{base}.zip"
     write_zip(stage, zip_path)
 
-    sums = [f"{mr.sha256(zip_path.read_bytes())}  {zip_path.name}"]
+    sums = [f"{mr.sha256(zip_path.read_bytes())}  {zip_path.name}",
+            f"{mr.sha256(server_jar.read_bytes())}  {server_jar.name}"]
     for p in sorted(x for x in stage.rglob("*") if x.is_file()):
         sums.append(f"{mr.sha256(p.read_bytes())}  {base}/{p.relative_to(stage).as_posix()}")
     (args.out / "SHA256SUMS").write_text("\n".join(sums) + "\n")

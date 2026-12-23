@@ -141,9 +141,16 @@ A huge redstone/hopper build still costs main-thread time. Check it with `/spark
    `[ScalableLux] Lighting scaling is enabled in externally managed mode`.
 7. Optional: pre-generate the world with `chunky radius 3000` and then `chunky start`.
 
-To update an existing server to a new release, stop it, back it up, replace `mods/` and
-`server.jar` with the ones from the new zip, and compare `config/` (keep your own edits).
-Don't overwrite the world.
+### Update an existing server with one button
+
+Crafty → server → **Update Center** → **Update Server** installs the newest release: it stops the server, makes
+a backup, replaces `server.jar` and starts it again. The new `server.jar` brings the mods and
+default configs with it. The world, `server.properties` and configs you edited are kept. A server installed
+from v1.0.0 can be updated this way too, no new server needed.
+
+Set it up once: in the Update Center, choose **Advanced**, set the update URL to
+`https://github.com/Lukas0923xcv/minecraft/releases/latest/download/server.jar` and click **Submit**.
+Details, rollback and what is kept: [`UPDATING.md`](UPDATING.md).
 
 ---
 
@@ -257,11 +264,15 @@ smoke test (below).
 ```
 modpack.toml              single source of truth: MC/Java/Fabric versions, mods + pins + sha512, thread knob
 server/                   copied into the zip: config/, server.properties, eula.txt (eula=false)
-scripts/build.py          modpack.toml -> dist/<zip>, SHA256SUMS, release-notes.md (fails on any hash mismatch)
+scripts/build.py          modpack.toml -> dist/<zip>, server.jar, SHA256SUMS, release-notes.md (fails on any hash mismatch)
 scripts/update.py         finds newer compatible builds on Modrinth/Fabric and rewrites modpack.toml
+scripts/build_launcher.py builds server.jar: Fabric launcher + all pack files + launcher/
+scripts/test_update.py    updates an old server folder through server.jar and checks what is kept (used by CI)
 scripts/build_dashboard.py compiles dashboard/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
 dashboard/                source of the perfdash in-game dashboard mod
+launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
+UPDATING.md               one-button updates in Crafty
 jvm-flags.txt             JVM flags + Crafty command
 .github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
 ```
@@ -301,7 +312,7 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
 
 1. **build**: downloads every file and verifies it against `modpack.toml` (sha512 for mods, sha256
    for the Fabric launcher), builds the zip, and checks `SHA256SUMS`.
-2. **smoke-test** (Java 25): starts the server headless in a temp dir with `eula=true` and the flags from
+2. **smoke-test** (Java 25): updates an old server folder through `server.jar` (`test_update.py`), then starts the server headless in a temp dir with `eula=true` and the flags from
    `jvm-flags.txt`, waits for `Done`, runs `async stats` and `spark tps` over stdin, then runs a
    **load test**: summons 3000 mobs into 64 force-loaded chunks, then pre-generates about 3700 chunks
    with Chunky. MSPT and chunks/s go to the job summary. It then sends `stop`. The job fails on a crash,
@@ -310,4 +321,4 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
    Shift+F hook was applied, renders the panel with `dashboard print` (idle and under load, shown
    in the job summary), and runs `dashboard selftest`, which round-trips every sidebar packet through
    the game's network codecs.
-3. **release** (tags `v*` only): attaches the zip and `SHA256SUMS` and uses the version table as release notes.
+3. **release** (tags `v*` only): attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes.

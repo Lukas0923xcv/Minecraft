@@ -41,6 +41,8 @@ jobs:
           name: dist
           path: |
             dist/*.zip
+            dist/server.jar
+            dist/server.jar.sha256
             dist/SHA256SUMS
             dist/release-notes.md
           if-no-files-found: error
@@ -62,6 +64,8 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Update an existing server through server.jar (mods, configs, world kept)
+        run: python scripts/test_update.py dist/server.jar --prefetch-vanilla
       - name: Boot server, run /async stats + /spark tps, load test, stop
         run: python scripts/smoke_test.py dist/*.zip --prefetch-vanilla --load-test --heap 4G
       - name: Upload server logs
@@ -90,10 +94,10 @@ jobs:
           # Works both for `git push --tags` and for a release drafted in the
           # GitHub UI (which creates the tag and the release before CI runs).
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/server.jar dist/server.jar.sha256 dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file dist/release-notes.md
           else
-            gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS \
+            gh release create "$GITHUB_REF_NAME" dist/*.zip dist/server.jar dist/server.jar.sha256 dist/SHA256SUMS \
               --repo "$GITHUB_REPOSITORY" \
               --title "$GITHUB_REF_NAME" \
               --notes-file dist/release-notes.md
