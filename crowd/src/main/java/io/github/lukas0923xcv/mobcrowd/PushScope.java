@@ -216,29 +216,36 @@ public final class PushScope {
         }
         Hits hits = this.hits;
         int size = hits.accepted;
-        int plain = 0;
+        int plain = (hits.commonFlags & Body.PLAIN) != 0 ? size : 0;
         while (plain < size && (hits.tags[hits.sequence[plain]] & Body.PLAIN) != 0) {
             plain++;
         }
         if (MobCrowd.VERIFY) {
             this.verifyPlain(plain);
         }
-        this.calculatePushes(pusher.getX(), pusher.getZ(), plain);
+        this.calculatePushes(pusher.getX(), pusher.getZ());
         Vec3 before = pusher.getDeltaMovement();
         double motionX = before.x;
         double motionY = before.y;
         double motionZ = before.z;
         boolean pushed = false;
         boolean movable = !pusher.isVehicle() && this.isPusherPushable();
+        // local copies, because the compiler reads fields again after every push
+        double[] pushX = this.pushX;
+        double[] pushZ = this.pushZ;
+        double[] distance = this.distance;
+        int[] sequence = hits.sequence;
+        int[] tags = hits.tags;
+        Body[] bodies = hits.bodies;
         for (int i = 0; i < plain; i++) {
-            double xa = this.pushX[i];
-            double za = this.pushZ[i];
-            if (!(this.distance[i] >= 0.01F) || !Double.isFinite(xa) || !Double.isFinite(za)) {
+            int hit = sequence[i];
+            double xa = pushX[hit];
+            double za = pushZ[hit];
+            if (!(distance[hit] >= 0.01F) || !Double.isFinite(xa) || !Double.isFinite(za)) {
                 continue;
             }
-            int hit = hits.sequence[i];
-            if ((hits.tags[hit] & Body.UNRIDDEN) != 0) {
-                hits.bodies[hit].push(-xa, -za);
+            if ((tags[hit] & Body.UNRIDDEN) != 0) {
+                bodies[hit].push(-xa, -za);
             }
             if (movable) {
                 double sumX = motionX + xa;
@@ -264,10 +271,12 @@ public final class PushScope {
     }
 
     /**
-     * The arithmetic of {@code Entity.push(Entity)}. The second loop has no branches, so that the compiler
-     * can do four neighbours at once; the results are the same as one by one.
+     * The arithmetic of {@code Entity.push(Entity)} for every hit, in the order they were found. The loop
+     * has no branches, so that the compiler can do four neighbours at once; the results are the same as one
+     * by one.
      */
-    private void calculatePushes(double x, double z, int count) {
+    private void calculatePushes(double x, double z) {
+        int count = this.hits.count();
         if (count > this.distance.length) {
             int length = Math.max(count, this.distance.length * 2);
             this.pushX = new double[length];
@@ -277,17 +286,11 @@ public final class PushScope {
         double[] pushX = this.pushX;
         double[] pushZ = this.pushZ;
         double[] distance = this.distance;
-        int[] sequence = this.hits.sequence;
         double[] xs = this.hits.xs;
         double[] zs = this.hits.zs;
         for (int i = 0; i < count; i++) {
-            int hit = sequence[i];
-            pushX[i] = x - xs[hit];
-            pushZ[i] = z - zs[hit];
-        }
-        for (int i = 0; i < count; i++) {
-            double xa = pushX[i];
-            double za = pushZ[i];
+            double xa = x - xs[i];
+            double za = z - zs[i];
             double dd = Math.max(Math.abs(xa), Math.abs(za));
             distance[i] = dd;
             dd = Math.sqrt(dd);

@@ -143,12 +143,14 @@ of others, every tick:
 * The arithmetic of the pushes runs without branches, so the CPU does several neighbours at once.
 * "Does this chunk tick?" and "is this mob pushable?" are answered once instead of several times per push, and
   a server-wide lock that Async puts around every team lookup is gone.
-* Each thread remembers the last chunks and entity sections it looked up. Vanilla does that for chunks on its main thread; C2ME and Async
-  search again every time.
+* Each thread remembers the last chunks and entity sections it looked up. Vanilla does that for chunks on its
+  main thread; C2ME and Async search again every time.
+* Searches take no lock. If another thread moves a mob meanwhile, only that mob is looked at again.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
-rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla.
+rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla. It also searches
+on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order.
 
 Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms per tick after the first 60 ticks:
 
@@ -158,7 +160,7 @@ Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms p
 | 3,700 | 401 | 49 |
 
 With 4,600 piglins that start squeezed into the four corners, as in `/mobtest`, version 1.0.0 took about
-205 ms per tick on that machine and 1.1.0 takes about 95 ms. Version 1.2.0 isn't in these numbers yet.
+205 ms per tick on that machine and 1.1.0 takes about 95 ms. Later versions aren't in these numbers yet.
 
 Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps where each mob touches
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster

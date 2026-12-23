@@ -15,6 +15,8 @@ final class Hits {
 
     int accepted;
     int[] sequence = new int[64];
+    /** The flags that all accepted hits have. */
+    int commonFlags = -1;
 
     private long[] marks = new long[4];
     /** Where the hit with a given order is in the arrays above. */
@@ -24,6 +26,7 @@ final class Hits {
         Arrays.fill(this.bodies, 0, this.count, null);
         this.count = 0;
         this.accepted = 0;
+        this.commonFlags = -1;
     }
 
     int count() {
@@ -44,6 +47,12 @@ final class Hits {
             this.bodies = Arrays.copyOf(this.bodies, length);
             this.sequence = Arrays.copyOf(this.sequence, length);
         }
+    }
+
+    /** The mob with this order has left; any earlier hit of it no longer counts. */
+    void addGone(int order) {
+        this.ensureRoom(1);
+        this.add(null, order << Cell.FLAG_BITS | Cell.GONE, 0.0, 0.0);
     }
 
     void add(Body body, int tag, double x, double z) {
@@ -73,14 +82,19 @@ final class Hits {
         double[] xs = this.xs;
         double[] zs = this.zs;
         int count = this.count;
+        int common = this.commonFlags;
         for (int i = from; i < count; i++) {
             int tag = tags[i];
-            if (scope.accepts(this.bodies[i], tag, xs[i], zs[i])) {
-                int order = tag >>> Cell.FLAG_BITS;
+            int order = tag >>> Cell.FLAG_BITS;
+            if ((tag & Cell.GONE) == 0 && scope.accepts(this.bodies[i], tag, xs[i], zs[i])) {
+                common &= tag;
                 marks[order >> 6] |= 1L << order;
                 places[order] = i;
+            } else {
+                marks[order >> 6] &= ~(1L << order); // an earlier hit of a mob that moved meanwhile
             }
         }
+        this.commonFlags = common;
         int[] sequence = this.sequence;
         int accepted = this.accepted;
         for (int word = 0; word < words; word++) {
@@ -100,6 +114,7 @@ final class Hits {
     /** For a hit that already comes in the right order. */
     void addAccepted(Body body, int tag, double x, double z) {
         this.ensureRoom(1);
+        this.commonFlags &= tag;
         this.sequence[this.accepted++] = this.count;
         this.add(body, tag, x, z);
     }

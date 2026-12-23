@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.mobcrowd;
 
+import java.lang.invoke.VarHandle;
 import java.util.concurrent.locks.StampedLock;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -13,9 +14,10 @@ import net.minecraft.world.phys.AABB;
  * additions. Every entity therefore has a place in {@link #ordered}, which keeps the order of the
  * section list, and {@link Hits} sorts by it.
  *
- * <p>Async ticks entities on several threads. Changes from one cell to another take the write lock; queries
- * read optimistically and repeat if such a change came in between, so an entity that is just moving from
- * one cell to another is never missed. Entities that stay in their cell only lock that cell for an instant.
+ * <p>Async ticks entities on several threads. Changes from one cell to another take the write lock and are
+ * written down; queries take no lock and look again at the entities that changed meanwhile, so one that is
+ * just moving to another cell is never missed. Entities that stay in their cell only lock that cell for an
+ * instant.
  */
 public final class CrowdIndex {
     private static final int GRID = 32;
@@ -26,9 +28,18 @@ public final class CrowdIndex {
     private static final int WIDE = GRID * GRID;
     /** Covers the rounding of maxX - minX, also at the world border. */
     private static final double SLACK = 1.0e-4;
-    private static final int OPTIMISTIC_TRIES = 4;
+    private static final int READ_TRIES = 4;
+    private static final int REMEMBERED = 64;
+    private static final int EVERYTHING = -1;
 
+    /**
+     * Held for every change. Searches only take it when they can't keep up with the changes; normally
+     * they look at {@link #version} the same way as in {@link Cell}.
+     */
     private final StampedLock lock = new StampedLock();
+    private int version;
+    private final int[] writtenOrders = new int[REMEMBERED];
+    private final Body[] writtenBodies = new Body[REMEMBERED];
     /** Created when first used, and kept: crowds come back to the same places. */
     private final Cell[] cells = new Cell[WIDE + 1];
     private double maxWidth;
@@ -43,8 +54,12 @@ public final class CrowdIndex {
         long stamp = this.lock.writeLock();
         try {
             if (this.nextOrder == this.ordered.length) {
+                this.startWrite(EVERYTHING, null);
                 this.closeGaps();
+                this.endWrite();
             }
+            double maxWidth = this.maxWidth;
+            this.startWrite(this.nextOrder, body);
             this.ordered[this.nextOrder] = body;
             body.order = this.nextOrder++;
             this.count++;
@@ -53,6 +68,7 @@ public final class CrowdIndex {
             // before that, on another thread that did not see the index yet, the column has to follow.
             this.insert(body, this.columnOf(entity.getBoundingBox()));
             this.settle(body);
+            this.endWrite(maxWidth);
         } finally {
             this.lock.unlockWrite(stamp);
         }
@@ -63,10 +79,12 @@ public final class CrowdIndex {
         long stamp = this.lock.writeLock();
         try {
             if (body.index == this) {
+                this.startWrite(body.order, null);
                 body.cell.remove(body);
                 this.ordered[body.order] = null;
                 this.count--;
                 body.index = null;
+                this.endWrite();
             }
         } finally {
             this.lock.unlockWrite(stamp);
@@ -83,8 +101,11 @@ public final class CrowdIndex {
         long stamp = this.lock.writeLock();
         try {
             if (body.index == this) {
+                double maxWidth = this.maxWidth;
+                this.startWrite(body.order, body);
                 body.cell.update(body, Body.BOX);
                 this.settle(body);
+                this.endWrite(maxWidth);
             }
         } finally {
             this.lock.unlockWrite(stamp);
@@ -98,6 +119,7 @@ public final class CrowdIndex {
     public void dispose() {
         long stamp = this.lock.writeLock();
         try {
+            this.startWrite(EVERYTHING, null);
             for (Body body : this.ordered) {
                 if (body != null) {
                     body.cell.remove(body);
@@ -105,6 +127,7 @@ public final class CrowdIndex {
                 }
             }
             this.disposed = true;
+            this.endWrite();
         } finally {
             this.lock.unlockWrite(stamp);
         }
@@ -116,27 +139,23 @@ public final class CrowdIndex {
         Hits hits = scope.hits;
         int from = hits.count();
         boolean done = false;
-        boolean usable = false;
-        int orders = 0;
-        for (int i = 0; i < OPTIMISTIC_TRIES && !done; i++) {
-            long stamp = this.lock.tryOptimisticRead();
-            if (stamp != 0L) {
-                hits.setCount(from);
-                this.find(except, box, hits);
-                usable = !this.disposed;
-                orders = this.nextOrder;
-                done = this.lock.validate(stamp);
-            } else {
-                Thread.onSpinWait();
-            }
+        for (int i = 0; i < READ_TRIES && !done; i++) {
+            hits.setCount(from);
+            int writes = this.version >>> 1;
+            VarHandle.loadLoadFence();
+            this.find(except, box, hits);
+            VarHandle.loadLoadFence();
+            done = this.version == writes << 1 || this.catchUp(writes, except, box, hits);
         }
+        int orders = this.nextOrder;
+        boolean usable = !this.disposed;
         if (!done) {
             long stamp = this.lock.readLock();
             try {
                 hits.setCount(from);
                 this.find(except, box, hits);
-                usable = !this.disposed;
                 orders = this.nextOrder;
+                usable = !this.disposed;
             } finally {
                 this.lock.unlockRead(stamp);
             }
@@ -147,6 +166,84 @@ public final class CrowdIndex {
             hits.setCount(from);
         }
         return usable;
+    }
+
+    /**
+     * Looks again at the mobs that came, left or changed their cell after the first {@code seen} writes.
+     * The search may have missed them, or found them in both cells; the last hit of a mob counts.
+     *
+     * @return false if everything has to be read again
+     */
+    private boolean catchUp(int seen, Body except, AABB box, Hits hits) {
+        for (int i = 0; i < REMEMBERED; i++) {
+            int version = this.version;
+            VarHandle.loadLoadFence();
+            if (version == seen << 1) {
+                return true;
+            }
+            if ((version & 1) != 0) {
+                Thread.onSpinWait();
+                continue;
+            }
+            int writes = version >>> 1;
+            if (writes - seen >= REMEMBERED) {
+                return false;
+            }
+            for (int write = seen; write != writes; write++) {
+                int order = this.writtenOrders[write & REMEMBERED - 1];
+                Body body = this.writtenBodies[write & REMEMBERED - 1];
+                if (order == EVERYTHING) {
+                    return false;
+                }
+                if (body == null) {
+                    hits.addGone(order);
+                } else if (body != except) {
+                    Entity entity = body.entity;
+                    if (entity.getBoundingBox().intersects(box)) {
+                        hits.ensureRoom(1);
+                        hits.add(body, order << Cell.FLAG_BITS | body.readFlags(), entity.getX(), entity.getZ());
+                    } else {
+                        hits.addGone(order);
+                    }
+                }
+            }
+            VarHandle.loadLoadFence();
+            // a write that has started since may have replaced the oldest entry
+            if ((this.version >>> 1) - seen >= REMEMBERED) {
+                return false;
+            }
+            seen = writes;
+        }
+        return false;
+    }
+
+    /**
+     * Before every change, with the write lock held.
+     *
+     * @param order of the mob that changes, or {@link #EVERYTHING}
+     * @param body null if it leaves
+     */
+    private void startWrite(int order, Body body) {
+        int write = this.version >>> 1 & REMEMBERED - 1;
+        this.writtenOrders[write] = order;
+        this.writtenBodies[write] = body;
+        VarHandle.storeStoreFence();
+        this.version++;
+        VarHandle.storeStoreFence();
+    }
+
+    private void endWrite() {
+        VarHandle.storeStoreFence();
+        this.version++;
+    }
+
+    /** A wider mob than all before makes searches look further, so running ones have to start again. */
+    private void endWrite(double maxWidthBefore) {
+        this.endWrite();
+        if (this.maxWidth != maxWidthBefore) {
+            this.startWrite(EVERYTHING, null);
+            this.endWrite();
+        }
     }
 
     private void closeGaps() {
@@ -194,7 +291,9 @@ public final class CrowdIndex {
     private void insert(Body body, int column) {
         Cell cell = this.cells[column];
         if (cell == null) {
-            this.cells[column] = cell = new Cell();
+            cell = new Cell();
+            VarHandle.storeStoreFence(); // searches read it without a lock
+            this.cells[column] = cell;
         }
         body.column = column;
         cell.add(body);

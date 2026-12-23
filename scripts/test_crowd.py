@@ -12,6 +12,8 @@ Async is left out here: it ticks mobs on several threads, so two runs with it ar
 Villagers and hoglins are left out of the hashes too, because their AI iterates over sets whose order
 Java randomizes at every start. For them the last scenario compares the index with a full
 scan at every single query instead.
+
+What Async needs is checked on its own: `crowdtest race` searches on some threads while others move mobs.
 """
 
 from __future__ import annotations
@@ -52,6 +54,7 @@ SCENARIOS = {
         "execute as @e[type=sheep] at @s run ride @s mount @e[type=zombified_piglin,sort=nearest,limit=1]",
         "later: execute as @e[type=sheep] run ride @s dismount"]),
 }
+VERIFYING = "-Dmobcrowd.verify=true"
 VERIFY = ("villager,hoglin,piglin,frog,warden,creaking,shulker,allay", 900, 14, 24, [])
 
 
@@ -115,6 +118,8 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
                     srv.send(cmd.removeprefix("later: "))
         need("tick sprint 60", r"Sprint completed")
         hashes.append(need("crowdtest hash", r"crowdtest hash .*").removeprefix("crowdtest hash "))
+    if prop == VERIFYING:
+        need("crowdtest race", r"crowdtest race: .*")
     srv.send("stop")
     srv.proc.wait(timeout=180)
     return hashes, "\n".join(srv.lines)
@@ -131,7 +136,7 @@ def main() -> int:
 
     tmp = Path(tempfile.mkdtemp(prefix="mc-crowd-"))
     prepare(tmp / "base", args.cache, args.minimal)
-    off, on, verify = "-Dmobcrowd.enabled=false", "-Dmobcrowd.enabled=true", "-Dmobcrowd.verify=true"
+    off, on = "-Dmobcrowd.enabled=false", "-Dmobcrowd.enabled=true"
     failed = False
     results = []
     # Server.send prints every command; with three servers at once that is only noise
@@ -141,7 +146,7 @@ def main() -> int:
 
         jobs = {name: [start(f"{name}-{i}", scenario, prop) for i, prop in enumerate((off, off, on))]
                 for name, scenario in SCENARIOS.items()}
-        checked = start("verify", VERIFY, verify)
+        checked = start("verify", VERIFY, VERIFYING)
         for name, futures in jobs.items():
             without, again, with_mod = (f.result()[0] for f in futures)
             if without != again:
@@ -156,6 +161,9 @@ def main() -> int:
                 results.append(f"  {label:8}" + " | ".join(hashes))
         m = re.search(r"mobcrowd verify: (\d+) indexed queries, (\d+) neighbours, (\d+) mismatches", checked.result()[1])
         results.append(m.group(0) if m else "FAIL: no verify line")
+        failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
+        m = re.search(r"crowdtest race: (\d+) searches during (\d+) moves, (\d+) wrong", checked.result()[1])
+        results.append(m.group(0) if m else "FAIL: no race line")
         failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
     print("\n".join(results))
     if failed:
