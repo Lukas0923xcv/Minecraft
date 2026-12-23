@@ -193,6 +193,11 @@ def write_modpack(pack: dict, path: Path = MODPACK) -> None:
     out.append("# perfdash: the in-game load dashboard built from dashboard/ by build_dashboard.py.")
     out.append("# compile = jars it is compiled against (not shipped); sha256 pinned after a Maven .sha1 check.")
     out.append(f"version = {_q(pack['dashboard']['version'])}")
+    out.append("")
+    out.append("[crowd]")
+    out.append("# mobcrowd: neighbour index for crowded mobs, built from crowd/ by build_dashboard.py")
+    out.append("# against the same jars as the dashboard.")
+    out.append(f"version = {_q(pack['crowd']['version'])}")
     for dep in pack["dashboard"]["compile"]:
         out.append("")
         out.append("[[dashboard.compile]]")

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Compile the perfdash dashboard mod (dashboard/) into a Fabric mod jar.
+"""Compile the mods of this repo (dashboard/ and crowd/) into Fabric mod jars.
 
-No Gradle/Loom needed: Minecraft 26.x ships unobfuscated, so the mod is
+No Gradle/Loom needed: Minecraft 26.x ships unobfuscated, so the mods are
 compiled with plain `javac` (JDK 25) against the exact classes the server runs:
 
   * the vanilla server jar (sha1 pinned in modpack.toml) -> inner server jar +
     its bundled libraries
-  * Fabric Loader + Sponge Mixin jars (sha256 pinned in modpack.toml [dashboard])
-  * the Fabric API modules it uses, taken from the pinned Fabric API jar
+  * Fabric Loader (with the MixinExtras jar inside it) + Sponge Mixin jars
+    (sha256 pinned in modpack.toml [dashboard])
+  * the Fabric API modules they use, taken from the pinned Fabric API jar
 
 Called by build.py; can also be run alone:
-    python scripts/build_dashboard.py --out dist/perfdash.jar
+    python scripts/build_dashboard.py --mod crowd --out dist/mobcrowd.jar
 """
 
 from __future__ import annotations
@@ -52,10 +53,11 @@ def javac() -> str:
     raise SystemExit("javac (JDK 25) not found: install a JDK 25 or set JAVA_HOME")
 
 
-def build(pack: dict, cache: Path, out_jar: Path) -> Path:
+def build(pack: dict, cache: Path, out_jar: Path, mod: str = "dashboard") -> Path:
+    """mod is the source folder; its first part names the section of modpack.toml with the version."""
     mc = pack["minecraft"]
-    dash = pack["dashboard"]
-    work = Path(tempfile.mkdtemp(prefix="perfdash-build-"))
+    src = SRC if mod == "dashboard" else ROOT / mod / "src" / "main"
+    work = Path(tempfile.mkdtemp(prefix="mod-build-"))
     try:
         cp: list[Path] = []
 
@@ -77,9 +79,14 @@ def build(pack: dict, cache: Path, out_jar: Path) -> Path:
                     cp.append(target)
 
         # Fabric Loader + Mixin (pinned)
-        for dep in dash["compile"]:
+        for dep in pack["dashboard"]["compile"]:
             cp.append(fetch(maven_url(dep["repo"], dep["coord"]), "sha256", dep["sha256"], cache,
                             dep["coord"].replace(":", "-") + ".jar"))
+        with zipfile.ZipFile(next(p for p in cp if "fabric-loader" in p.name)) as zf:
+            name = next(n for n in zf.namelist() if n.startswith("META-INF/jars/mixinextras-fabric-"))
+            target = work / "cp" / name.rsplit("/", 1)[-1]
+            target.write_bytes(zf.read(name))
+            cp.append(target)
 
         # Fabric API modules, from the pinned (sha512-verified) Fabric API jar
         api = next(m for m in pack["mods"] if m["slug"] == "fabric-api")
@@ -92,7 +99,7 @@ def build(pack: dict, cache: Path, out_jar: Path) -> Path:
                     target.write_bytes(zf.read(n))
                     cp.append(target)
 
-        sources = sorted(str(p) for p in (SRC / "java").rglob("*.java"))
+        sources = sorted(str(p) for p in (src / "java").rglob("*.java"))
         classes = work / "classes"
         cmd = [javac(), "--release", str(mc["java"]), "-proc:none", "-encoding", "UTF-8", "-nowarn",
                "-cp", os.pathsep.join(str(p) for p in cp), "-d", str(classes)] + sources
@@ -102,13 +109,13 @@ def build(pack: dict, cache: Path, out_jar: Path) -> Path:
         entries: dict[str, bytes] = {}
         for p in classes.rglob("*.class"):
             entries[p.relative_to(classes).as_posix()] = p.read_bytes()
-        for p in (SRC / "resources").rglob("*"):
+        for p in (src / "resources").rglob("*"):
             if p.is_file():
                 data = p.read_bytes()
                 if p.name == "fabric.mod.json":
-                    data = (data.decode().replace("${version}", dash["version"])
+                    data = (data.decode().replace("${version}", pack[mod.split("/")[0]]["version"])
                             .replace("${minecraft}", f"~{mc['version']}").encode())
-                entries[p.relative_to(SRC / "resources").as_posix()] = data
+                entries[p.relative_to(src / "resources").as_posix()] = data
         entries["META-INF/MANIFEST.MF"] = b"Manifest-Version: 1.0\r\n\r\n"
         out_jar.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(out_jar, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -125,10 +132,11 @@ def build(pack: dict, cache: Path, out_jar: Path) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=ROOT / "dist" / "perfdash.jar")
+    ap.add_argument("--mod", choices=("dashboard", "crowd", "crowd/test"), default="dashboard")
+    ap.add_argument("--out", type=Path, help="default: dist/<mod>.jar")
     ap.add_argument("--cache", type=Path, default=ROOT / ".cache")
     args = ap.parse_args()
-    jar = build(mr.load_modpack(), args.cache, args.out)
+    jar = build(mr.load_modpack(), args.cache, args.out or ROOT / "dist" / f"{args.mod.replace('/', '-')}.jar", args.mod)
     print(f"built {jar} sha256={mr.sha256(jar.read_bytes())}")
     return 0
 

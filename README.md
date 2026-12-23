@@ -14,6 +14,7 @@ work over all CPU cores **by type of workload**, not by world region:
 | Profiling | spark | — |
 | Pre-generation | Chunky | drives C2ME |
 | Library | Fabric API | — |
+| Crowded mobs pushing each other | **mobcrowd** (built in this repo, `crowd/`) | wherever the mob ticks (makes it cheaper) |
 | **In-game load dashboard** | **perfdash** (built in this repo, `dashboard/`) | own low-priority sampler thread |
 
 Everything is **server-side only**, so vanilla 26.3 clients can join without installing anything.
@@ -114,6 +115,37 @@ It also stops and cleans up when you leave the server, when you leave the cage a
 when the server shuts down. A step whose ticks take more than 3 times the target time is cut short. If the
 server crashes during a test, the mobs are not loaded again, but the glass cage stays and has to be removed by hand.
 The most it spawns is 5,000 mobs.
+
+---
+
+## Crowded mobs (mobcrowd)
+
+Every tick, every mob looks for the mobs that touch it and pushes them. Vanilla does that by testing the
+bounding box of every entity in the 16x16x16 chunk section, so 4,000 mobs in one cage cost 16 million tests
+per tick. mobcrowd sorts the entities of a section into half-block columns and tests only the columns around
+the mob. It also stops asking the same question ("does this chunk tick?", "is this mob pushable?") several
+times per push, and removes a server-wide lock that Async puts around every team lookup.
+
+Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
+`scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
+rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla.
+
+Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms per tick after the first 60 ticks:
+
+| Piglins | without | with |
+|---|---|---|
+| 2,000 | 58 | 22 |
+| 3,700 | 401 | 127 |
+
+Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps where each mob touches
+hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster
+than the number of mobs.
+
+`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing.
+
+**Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
+and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
+behavior, set `disabled = true` in `config/async.toml`; mobcrowd works the same without it.
 
 ---
 
@@ -300,8 +332,10 @@ scripts/build.py          modpack.toml -> dist/<zip>, server.jar, SHA256SUMS, re
 scripts/update.py         finds newer compatible builds on Modrinth/Fabric and rewrites modpack.toml
 scripts/build_launcher.py builds server.jar: Fabric launcher + all pack files + launcher/
 scripts/test_update.py    updates an old server folder through server.jar and checks what is kept (used by CI)
-scripts/build_dashboard.py compiles dashboard/ with javac (no Gradle: MC 26.x is unobfuscated)
+scripts/build_dashboard.py compiles dashboard/ and crowd/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
+scripts/test_crowd.py     compares mob behavior with and without mobcrowd, bit for bit (used by CI)
+crowd/                    source of the mobcrowd mod; crowd/test is its test helper and never shipped
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
@@ -354,4 +388,5 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
    Shift+F hook was applied, renders the panel with `dashboard print` (idle and under load, shown
    in the job summary), and runs `dashboard selftest`, which round-trips every sidebar packet through
    the game's network codecs.
-3. **release** (tags `v*` only): attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes.
+3. **crowd-test**: `test_crowd.py`, once with the pack's mods except Async and once with plain vanilla.
+4. **release** (tags `v*` only): attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes.

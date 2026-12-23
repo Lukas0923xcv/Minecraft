@@ -38,7 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import modrinth as mr  # noqa: E402
 
-EXPECTED_MOD_IDS = ["fabric-api", "async", "c2me", "scalablelux", "lithium", "ferritecore", "vmp", "spark", "chunky", "perfdash"]
+EXPECTED_MOD_IDS = ["fabric-api", "async", "c2me", "scalablelux", "lithium", "ferritecore", "vmp", "spark", "chunky", "perfdash", "mobcrowd"]
 
 # Lines that mean "something is wrong" even at WARN level.
 BAD_PATTERNS = [
@@ -65,6 +65,7 @@ REQUIRED_LINES = {
     "Async thread pool started": r"Initialized Pool with \d+ threads",
     "ScalableLux runs on C2ME's executor": r"Lighting scaling is enabled in externally managed mode",
     "C2ME executor sized": r"Global Executor Parallelism: \d+ configured",
+    "crowd mod started": r"mobcrowd ready \(enabled=true, verify=false\)",
     "dashboard mod started": r"perfdash ready",
     "dashboard Shift+F hook applied": r"perfdash key combo hook active",
 }
