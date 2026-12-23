@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.mobcrowd;
 
+import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.locks.StampedLock;
@@ -48,6 +49,14 @@ public final class CrowdIndex {
             e.mobcrowd$setOrder(this.nextOrder++);
             this.insert(entity, this.cellOf(entity.getBoundingBox()));
             e.mobcrowd$setIndex(this);
+            // The mob may move on another thread right now. Either that thread sees the index (see
+            // EntityMixin), or this one sees the new box.
+            VarHandle.fullFence();
+            int cell = this.cellOf(entity.getBoundingBox());
+            if (cell != e.mobcrowd$cell()) {
+                this.takeOut(e);
+                this.insert(entity, cell);
+            }
         } finally {
             this.lock.unlockWrite(stamp);
         }
@@ -87,7 +96,10 @@ public final class CrowdIndex {
         }
     }
 
-    /** Forgets all entities, for when the section goes back to plain scans. */
+    /**
+     * Lets go of all entities, for when the section goes back to plain scans. The cells stay filled,
+     * because a query on another thread may still be reading them.
+     */
     public void dispose() {
         long stamp = this.lock.writeLock();
         try {
@@ -95,8 +107,6 @@ public final class CrowdIndex {
                 for (int i = 0; i < this.sizes[cell]; i++) {
                     ((IndexedEntity) this.cells[cell][i]).mobcrowd$setIndex(null);
                 }
-                this.cells[cell] = null;
-                this.sizes[cell] = 0;
             }
         } finally {
             this.lock.unlockWrite(stamp);

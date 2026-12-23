@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.lukas0923xcv.mobcrowd.CrowdIndex;
 import io.github.lukas0923xcv.mobcrowd.IndexedEntity;
 import io.github.lukas0923xcv.mobcrowd.PushScope;
+import java.lang.invoke.VarHandle;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,6 +29,11 @@ public abstract class EntityMixin implements IndexedEntity {
     @Inject(method = "setBoundingBox", at = @At("RETURN"))
     private void mobcrowd$onBoxChanged(AABB box, CallbackInfo ci) {
         CrowdIndex index = this.mobcrowd$index;
+        if (index == null) {
+            // pairs with the fence in CrowdIndex.add, which may be adding this mob right now
+            VarHandle.fullFence();
+            index = this.mobcrowd$index;
+        }
         if (index != null) {
             index.moved((Entity) (Object) this);
         }
