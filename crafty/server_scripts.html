@@ -1,0 +1,400 @@
+{% extends ../base.html %}
+
+{% block meta %}
+{% end %}
+
+{% block title %}Crafty Controller - Scripts{% end %}
+
+{% block content %}
+
+<div class="content-wrapper">
+
+  <div class="row page-title-header">
+    <div class="col-12">
+      <div class="page-header">
+        <h4 class="page-title">
+          {{ translate('serverDetails', 'serverDetails', data['lang']) }} - {{
+          data['server_stats']['server_id']['server_name'] }}
+          <br />
+          <small>UUID: {{ data['server_stats']['server_id']['server_id'] }}</small>
+        </h4>
+      </div>
+    </div>
+  </div>
+
+  {% include "parts/details_stats.html" %}
+
+  <div class="row">
+    <div class="col-sm-12 grid-margin">
+      <div class="card">
+        <div class="card-body pt-0">
+
+          <span class="d-none d-sm-block">
+            {% include "parts/server_controls_list.html" %}
+          </span>
+          <span class="d-block d-sm-none">
+            {% include "parts/m_server_controls_list.html" %}
+          </span>
+
+          <div id="scripts_page" data-server="{{ data['server_stats']['server_id']['server_id'] }}">
+            <div class="d-flex justify-content-between align-items-center flex-wrap mt-3 mb-3">
+              <h4 class="card-title mb-2"><i class="ph-bold ph-scroll"></i> Scripts</h4>
+              <div>
+                <button type="button" class="btn btn-info mb-2" id="new_script"><i class="ph-bold ph-plus"></i> New script</button>
+                <button type="button" class="btn btn-outline-info mb-2" id="upload_button"><i class="ph-bold ph-upload-simple"></i> Upload files</button>
+                <input type="file" id="upload_input" class="d-none" multiple>
+              </div>
+            </div>
+
+            <div id="message" class="alert d-none" role="status"></div>
+
+            <div id="editor" class="card mb-4 d-none">
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="script_name">Name</label>
+                  <input type="text" class="form-control" id="script_name" maxlength="60" placeholder="test-server-setup" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label for="script_text">Commands, one per line</label>
+                  <textarea class="form-control" id="script_text" rows="14" spellcheck="false" style="font-family: monospace;" placeholder="time set noon&#10;wait 2&#10;weather clear"></textarea>
+                  <small class="text-muted">Lines that start with # are skipped. "wait 5" pauses for 5 seconds.</small>
+                </div>
+                <button type="button" class="btn btn-success" id="save_script"><i class="ph-fill ph-floppy-disk"></i> Save</button>
+                <button type="button" class="btn btn-light" id="close_editor">Close</button>
+              </div>
+            </div>
+
+            <div id="drop_zone" style="border: 2px dashed transparent; border-radius: 6px; min-height: 160px;">
+              <div class="table-responsive">
+                <table class="table table-hover" aria-label="Scripts">
+                  <tbody id="script_list"></tbody>
+                </table>
+              </div>
+              <p class="text-center text-muted p-3" id="drop_hint">Drag script files here, or write one with New script.</p>
+            </div>
+
+            <div id="output_card" class="d-none mt-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong id="run_status" role="status"></strong>
+                <button type="button" class="btn btn-danger btn-sm d-none" id="stop_run">Stop script</button>
+              </div>
+              <pre id="output" class="p-3" style="height: 260px; overflow-y: auto; background: #111; color: #ddd; white-space: pre-wrap;"></pre>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% end %}
+
+{% block js %}
+<script>
+  // Global on purpose: details_stats.html reads it.
+  const serverId = document.getElementById("scripts_page").dataset.server;
+
+  (function () {
+    const FOLDER = "scripts";
+    const MAX_SIZE = 256 * 1024;
+    const el = (id) => document.getElementById(id);
+    let names = [];
+    let editing = null;
+    let savedText = "";
+    let running = false;
+    let stopRequested = false;
+
+    function xsrf() {
+      const match = document.cookie.match(/\b_xsrf=([^;]*)/);
+      return match ? match[1] : "";
+    }
+
+    async function api(method, path, body, raw) {
+      const res = await fetch(`/api/v2/servers/${serverId}/${path}`, {
+        method,
+        headers: { "X-XSRFToken": xsrf(), "Content-Type": raw ? "text/plain" : "application/json" },
+        body: raw ? body : JSON.stringify(body),
+      });
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(`Crafty answered with HTTP ${res.status}`);
+      }
+      if (data.status !== "ok") {
+        const detail = typeof data.error_data === "string" ? data.error_data : "";
+        throw new Error(detail || data.error || `HTTP ${res.status}`);
+      }
+      return data.data;
+    }
+
+    function show(text, kind) {
+      const box = el("message");
+      box.textContent = text;
+      box.className = `alert alert-${kind || "success"}`;
+    }
+
+    async function guarded(action) {
+      try {
+        await action();
+      } catch (why) {
+        show(why.message, "danger");
+      }
+    }
+
+    function confirmBox(title, message, danger) {
+      return new Promise((resolve) => {
+        // bootbox renders HTML and file names are user input
+        const text = document.createElement("div");
+        text.textContent = message;
+        bootbox.confirm({
+          title,
+          message: text.outerHTML,
+          buttons: { confirm: { label: title, className: danger ? "btn-danger" : "btn-success" } },
+          callback: resolve,
+        });
+      });
+    }
+
+    function cleanName(name) {
+      let clean = name.trim();
+      if (!/\.[A-Za-z0-9]+$/.test(clean)) clean += ".txt";
+      if (!/^[A-Za-z0-9_][A-Za-z0-9_ .-]*$/.test(clean) || clean === "root_path") {
+        throw new Error(`"${name}": use only letters, numbers, spaces, dots, - and _ in the name.`);
+      }
+      return clean;
+    }
+
+    async function folderExists() {
+      const root = await api("POST", "files", { path: "" });
+      return Boolean(root[FOLDER] && root[FOLDER].dir);
+    }
+
+    async function loadList() {
+      names = [];
+      if (await folderExists()) {
+        const listing = await api("POST", "files", { path: FOLDER });
+        names = Object.keys(listing).filter((n) => n !== "root_path" && !listing[n].dir);
+      }
+      const body = el("script_list");
+      body.replaceChildren();
+      for (const name of names) {
+        const row = body.insertRow();
+        const nameCell = row.insertCell();
+        nameCell.className = "align-middle";
+        nameCell.textContent = name;
+        const buttons = row.insertCell();
+        buttons.className = "text-right";
+        buttons.append(
+          button("Run", "ph-fill ph-play", "btn-success run-script", () => run(name)),
+          button("Edit", "ph-bold ph-pencil-simple", "btn-info", () => edit(name)),
+          button("Delete", "ph-bold ph-trash", "btn-outline-danger", () => remove(name)),
+        );
+      }
+      updateRunButtons();
+    }
+
+    function button(label, icon, style, action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `btn btn-sm ml-2 mb-1 ${style}`;
+      const i = document.createElement("i");
+      i.className = icon;
+      b.append(i, ` ${label}`);
+      b.addEventListener("click", () => guarded(action));
+      return b;
+    }
+
+    async function read(name) {
+      return (await api("POST", "files", { path: `${FOLDER}/${name}` })).content;
+    }
+
+    async function write(name, contents) {
+      if (!(await folderExists())) {
+        await api("PUT", "files/create", { parent: "", name: FOLDER, directory: true });
+      }
+      if (!names.includes(name)) {
+        await api("PUT", "files/create", { parent: FOLDER, name, directory: false });
+        names.push(name);
+      }
+      await api("PATCH", "files", { path: `${FOLDER}/${name}`, contents, overwrite: true });
+    }
+
+    function unsaved() {
+      return !el("editor").classList.contains("d-none") && el("script_text").value !== savedText;
+    }
+
+    async function openEditor(name, text) {
+      if (unsaved() && !(await confirmBox("Discard changes", "The open script has unsaved changes.", true))) return;
+      editing = name;
+      savedText = text;
+      el("script_name").value = name || "";
+      el("script_name").readOnly = Boolean(name);
+      el("script_text").value = text;
+      el("editor").classList.remove("d-none");
+      el(name ? "script_text" : "script_name").focus();
+    }
+
+    async function edit(name) {
+      await openEditor(name, await read(name));
+    }
+
+    async function save() {
+      const name = editing || cleanName(el("script_name").value);
+      if (!editing && names.includes(name) && !(await confirmBox("Overwrite", `${name} already exists.`, true))) return;
+      const text = el("script_text").value;
+      await write(name, text);
+      editing = name;
+      savedText = text;
+      el("script_name").value = name;
+      el("script_name").readOnly = true;
+      await loadList();
+      show(`${name} saved.`);
+    }
+
+    async function closeEditor() {
+      if (unsaved() && !(await confirmBox("Discard changes", "The open script has unsaved changes.", true))) return;
+      el("editor").classList.add("d-none");
+    }
+
+    async function remove(name) {
+      if (!(await confirmBox("Delete", `Delete ${name}?`, true))) return;
+      await api("DELETE", "files", { file_system_objects: [{ filename: `${FOLDER}/${name}` }] });
+      if (editing === name) el("editor").classList.add("d-none");
+      await loadList();
+      show(`${name} deleted.`);
+    }
+
+    async function upload(files) {
+      const done = [];
+      const problems = [];
+      for (const file of files) {
+        try {
+          const name = cleanName(file.name);
+          if (file.size > MAX_SIZE) throw new Error(`${name} is larger than 256 KB.`);
+          const text = await file.text();
+          if (text.includes("\u0000") || text.includes("\ufffd")) throw new Error(`${name} is not a text file.`);
+          if (names.includes(name) && !(await confirmBox("Overwrite", `${name} already exists.`, true))) continue;
+          await write(name, text.replace(/^\ufeff/, ""));
+          done.push(name);
+        } catch (why) {
+          problems.push(why.message);
+        }
+      }
+      await loadList();
+      const parts = done.length ? [`Uploaded: ${done.join(", ")}.`] : [];
+      if (parts.length || problems.length) show(parts.concat(problems).join(" "), problems.length ? "danger" : "success");
+    }
+
+    function updateRunButtons() {
+      document.querySelectorAll(".run-script").forEach((b) => { b.disabled = running; });
+      el("stop_run").classList.toggle("d-none", !running);
+    }
+
+    function print(text) {
+      const out = el("output");
+      out.append(`${text}\n`);
+      while (out.childNodes.length > 1000) out.firstChild.remove();
+      out.scrollTop = out.scrollHeight;
+    }
+
+    async function pause(seconds) {
+      const end = Date.now() + seconds * 1000;
+      while (Date.now() < end && !stopRequested) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(200, end - Date.now())));
+      }
+    }
+
+    async function run(name) {
+      if (running) return;
+      if (editing === name && unsaved()) throw new Error(`Save ${name} before you run it.`);
+      running = true;
+      stopRequested = false;
+      updateRunButtons();
+      el("output_card").classList.remove("d-none");
+      el("output").replaceChildren();
+      let sent = 0;
+      try {
+        const lines = (await read(name)).split(/\r?\n/);
+        for (let i = 0; i < lines.length && !stopRequested; i++) {
+          const line = lines[i].trim().replace(/^\//, "");
+          if (!line || line.startsWith("#")) continue;
+          const wait = line.match(/^wait\s+(\d+(?:\.\d+)?)$/i);
+          if (wait) {
+            el("run_status").textContent = `${name}: waiting ${wait[1]} s (line ${i + 1})`;
+            await pause(Number(wait[1]));
+            continue;
+          }
+          el("run_status").textContent = `${name}: line ${i + 1} of ${lines.length}`;
+          print(`> ${line}`);
+          try {
+            await api("POST", "stdin", line, true);
+          } catch (why) {
+            const reason = why.message === "SERVER NOT RUNNING" ? "the server is not running" : why.message;
+            throw new Error(`stopped at line ${i + 1}, ${reason}`);
+          }
+          sent += 1;
+        }
+        el("run_status").textContent = `${name}: ${stopRequested ? "stopped by you" : "finished"}, ${sent} commands sent`;
+      } catch (why) {
+        el("run_status").textContent = `${name}: ${why.message}`;
+      } finally {
+        running = false;
+        updateRunButtons();
+      }
+    }
+
+    el("new_script").addEventListener("click", () => guarded(() => openEditor(null, "")));
+    el("save_script").addEventListener("click", () => guarded(save));
+    el("close_editor").addEventListener("click", () => guarded(closeEditor));
+    el("stop_run").addEventListener("click", () => { stopRequested = true; });
+    el("upload_button").addEventListener("click", () => el("upload_input").click());
+    el("upload_input").addEventListener("change", async (event) => {
+      const files = [...event.target.files];
+      event.target.value = "";
+      await guarded(() => upload(files));
+    });
+
+    // The whole page takes the drop: a file that misses the list would
+    // otherwise be opened by the browser in place of Crafty.
+    const zone = el("drop_zone");
+    const highlight = (on) => { zone.style.borderColor = on ? "#17a2b8" : "transparent"; };
+    document.addEventListener("dragover", (event) => { event.preventDefault(); highlight(true); });
+    document.addEventListener("dragleave", (event) => { if (!event.relatedTarget) highlight(false); });
+    document.addEventListener("drop", (event) => {
+      event.preventDefault();
+      highlight(false);
+      const files = [...event.dataTransfer.files];
+      if (files.length) guarded(() => upload(files));
+    });
+
+    window.addEventListener("beforeunload", (event) => {
+      if (running || unsaved()) event.preventDefault();
+    });
+
+    if (typeof webSocket !== "undefined" && webSocket) {
+      webSocket.on("vterm_new_line", (data) => {
+        if (el("output_card").classList.contains("d-none")) return;
+        // One message can hold several terminal lines, separated by <br />.
+        for (const part of data.line.split(/<br\s*\/?>/)) {
+          const line = new DOMParser().parseFromString(part, "text/html").body.textContent.trim();
+          if (line) print(line);
+        }
+      });
+    }
+
+    // Crafty shows admins a pop-up for every command. A script would cover the
+    // page with them, and the output below already lists the commands.
+    const popups = document.querySelector(".notifications");
+    if (popups) {
+      new MutationObserver((changes) => {
+        for (const node of changes.flatMap((change) => [...change.addedNodes])) {
+          if (/ Sent command \(/.test(node.textContent)) node.style.display = "none";
+        }
+      }).observe(popups, { childList: true });
+    }
+
+    guarded(loadList);
+  })();
+</script>
+{% end %}

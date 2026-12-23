@@ -1,0 +1,20 @@
+# Turns the server into a test server: no weather, time or mob changes.
+gamerule advance_time false
+time set noon
+gamerule advance_weather false
+weather clear
+gamerule spawn_mobs false
+gamerule spawn_monsters false
+gamerule spawn_patrols false
+gamerule spawn_phantoms false
+gamerule spawn_wandering_traders false
+gamerule spawn_wardens false
+gamerule raids false
+gamerule max_entity_cramming 0
+gamerule mob_griefing false
+gamerule fire_spread_radius_around_player 0
+gamerule keep_inventory true
+gamerule immediate_respawn true
+difficulty normal
+defaultgamemode creative
+gamemode creative @a

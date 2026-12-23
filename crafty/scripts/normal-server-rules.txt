@@ -1,0 +1,16 @@
+# Undoes test-server-setup.txt: Minecraft's default rules.
+gamerule advance_time true
+gamerule advance_weather true
+gamerule spawn_mobs true
+gamerule spawn_monsters true
+gamerule spawn_patrols true
+gamerule spawn_phantoms true
+gamerule spawn_wandering_traders true
+gamerule spawn_wardens true
+gamerule raids true
+gamerule max_entity_cramming 24
+gamerule mob_griefing true
+gamerule fire_spread_radius_around_player 128
+gamerule keep_inventory false
+gamerule immediate_respawn false
+defaultgamemode survival

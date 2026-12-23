@@ -154,6 +154,10 @@ Details, rollback and what is kept: [`UPDATING.md`](UPDATING.md).
 
 ---
 
+### Run saved scripts from Crafty
+
+[crafty/](crafty/README.md) adds a Scripts tab to Crafty: drag in text files with commands, click Run.
+
 ## Thread tuning
 
 Target hosts have 4 to 8 cores. The goal is that **cores go where the load is**:
@@ -273,6 +277,7 @@ scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
+crafty/                   Scripts tab for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
 .github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
 ```
