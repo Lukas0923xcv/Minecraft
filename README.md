@@ -129,10 +129,18 @@ It spawns at most 20,000 mobs unless you give another maximum.
 Every tick, every mob looks for the mobs that touch it and pushes them. Vanilla does that by testing the
 bounding box of every entity in the 16x16x16 chunk section, so 4,000 mobs in one cage cost 16 million tests
 per tick. mobcrowd sorts the entities of a section into half-block columns and tests only the columns around
-the mob. It also stops asking the same question ("does this chunk tick?", "is this mob pushable?") several
-times per push, removes a server-wide lock that Async puts around every team lookup, keeps "is it alive?"
-and "is it asleep?" where a push can read them at once, and stores the motion of the pushing mob once instead
-of after every neighbour.
+the mob. The rest of the gain comes from memory, because in a dense crowd each mob reads the data of hundreds
+of others, every tick:
+
+* Bounding boxes, positions and "can it be pushed?" lie side by side per column instead of in several objects
+  per mob. They are copied whenever vanilla changes the original.
+* Pushes are added up in plain numbers, in the same order. Vanilla creates a new vector object per push; here
+  that happens once, when something reads the motion.
+* The arithmetic of the pushes runs without branches, so the CPU does several neighbours at once.
+* "Does this chunk tick?" and "is this mob pushable?" are answered once instead of several times per push, and
+  a server-wide lock that Async puts around every team lookup is gone.
+* Each thread remembers the last chunks it looked up. Vanilla does that on its main thread; C2ME and Async
+  search again every time.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
@@ -146,7 +154,7 @@ Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms p
 | 3,700 | 401 | 49 |
 
 With 4,600 piglins that start squeezed into the four corners, as in `/mobtest`, version 1.0.0 took about
-205 ms per tick on that machine and 1.1.0 takes about 95 ms.
+205 ms per tick on that machine and 1.1.0 takes about 95 ms. Version 1.2.0 isn't in these numbers yet.
 
 Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps where each mob touches
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster

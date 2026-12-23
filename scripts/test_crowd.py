@@ -37,6 +37,7 @@ MIXED = ("zombified_piglin,cow,sheep,chicken,zombie,slime,iron_golem,spider,bat,
          "parrot,horse,magma_cube")
 SCENARIOS = {
     # name: (mobs, count, cage size, max_entity_cramming, commands after spawning[, "corners"])
+    # A command with "later: " in front runs after the first round, when the mobs are already indexed.
     "packed": ("zombified_piglin", 1500, 11, 0, []),
     # squeezed into the corners, where a crowd ends up by itself after a few minutes
     "corners": ("zombified_piglin,zombified_piglin,zombified_piglin,husk", 1100, 11, 24, [], "corners"),
@@ -45,6 +46,11 @@ SCENARIOS = {
         "fill 3 -59 3 20 -57 12 ladder", "fill 5 -59 16 20 -59 20 water",
         "team add a", "team modify a collisionRule pushOwnTeam", "team join a @e[type=zombie]",
         "team add b", "team modify b collisionRule never", "team join b @e[type=cow]"]),
+    # a vehicle isn't pushed and a passenger doesn't push; the sheep get off again later
+    "riders": ("zombified_piglin,cow,zombie,sheep", 800, 11, 0, [
+        "execute as @e[type=zombie] at @s run ride @s mount @e[type=cow,sort=nearest,limit=1]",
+        "execute as @e[type=sheep] at @s run ride @s mount @e[type=zombified_piglin,sort=nearest,limit=1]",
+        "later: execute as @e[type=sheep] run ride @s dismount"]),
 }
 VERIFY = ("villager,hoglin,piglin,frog,warden,creaking,shulker,allay", 900, 14, 24, [])
 
@@ -99,9 +105,14 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
     need(f"fill -1 -60 -1 {size} -55 {size} minecraft:glass hollow", r"(?i)filled")
     need(f"crowdtest {where[0] if where else 'spawn'} {count} {size} {mobs}", r"crowdtest spawned")
     for cmd in commands:
-        srv.send(cmd)
+        if not cmd.startswith("later: "):
+            srv.send(cmd)
     hashes = []
-    for _ in range(rounds):
+    for i in range(rounds):
+        if i == 1:
+            for cmd in commands:
+                if cmd.startswith("later: "):
+                    srv.send(cmd.removeprefix("later: "))
         need("tick sprint 60", r"Sprint completed")
         hashes.append(need("crowdtest hash", r"crowdtest hash .*").removeprefix("crowdtest hash "))
     srv.send("stop")

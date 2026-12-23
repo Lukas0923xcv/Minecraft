@@ -8,13 +8,14 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -28,6 +29,9 @@ import net.minecraft.world.phys.Vec3;
 public final class PushScope {
     private static final ThreadLocal<PushScope> CURRENT = ThreadLocal.withInitial(PushScope::new);
 
+    /** Mobs that switch their physics on and off. The flags of {@link Body} would not notice that. */
+    private static final List<Class<?>> NO_PHYSICS = List.of(Vex.class, ArmorStand.class, Player.class, EnderDragon.class);
+
     /** True for classes that use the push code of LivingEntity and Entity unchanged. */
     private static final ClassValue<Boolean> PLAIN = new ClassValue<>() {
         @Override
@@ -39,6 +43,7 @@ public final class PushScope {
                 && declaredIn(type, "isPushable") == LivingEntity.class
                 && declaredIn(type, "setDeltaMovement", Vec3.class) == Entity.class
                 && declaredIn(type, "getDeltaMovement") == Entity.class
+                && !NO_PHYSICS.stream().anyMatch(c -> c.isAssignableFrom(type))
                 && declaredIn(type, "isVehicle") == Entity.class
                 && declaredIn(type, "isSleeping") == LivingEntity.class;
         }
@@ -69,63 +74,127 @@ public final class PushScope {
     private boolean pusherKnown;
     private boolean pusherPushable;
 
-    // The class seen last. Crowds are mostly one kind of mob, and this saves the ClassValue lookup.
-    private Class<?> lastClass;
-    private boolean lastPlain;
-    private boolean lastPlainTarget;
-    /** A block state seen in this scope that is neither climbable nor a trapdoor. */
-    private BlockState notClimbable;
+    final Hits hits = new Hits();
+    private Neighbours neighbours;
+
+    /** What {@link #accepts} asks, unless the flags of {@link Body} already have the answer. */
+    private Predicate<Entity> filter;
+    private boolean quick;
+    private ServerLevel level;
+    /** A chunk that is known to tick. Crowds are mostly inside one, which makes this the only question. */
+    private double tickingMinX;
+    private double tickingMaxX;
+    private double tickingMinZ;
+    private double tickingMaxZ;
+
+    private double[] pushX = new double[64];
+    private double[] pushZ = new double[64];
+    private double[] distance = new double[64];
 
     public static PushScope get() {
         return CURRENT.get();
     }
 
     public void begin(Entity pusher) {
+        this.release();
         this.forgetChunks();
         this.active = true;
         this.pusher = pusher;
         this.pusherKnown = false;
         this.trusted = false;
-        this.notClimbable = null; // block tags can change with /reload
     }
 
-    /** The same answers as {@code original}, but quicker for ordinary mobs while nobody is in a team. */
-    public Predicate<Entity> fastFilter(Entity pusher, Predicate<Entity> original) {
-        if (!this.active || this.pusher != pusher || !this.isPlainTarget(pusher)
-            || !((TeamLookup) pusher.level().getScoreboard()).mobcrowd$nobodyInTeam()) {
-            return original;
+    /**
+     * Starts a search. The answers are the same as those of {@code filter}, but quicker for ordinary mobs
+     * while nobody is in a team.
+     */
+    public void search(Entity pusher, Predicate<Entity> filter) {
+        this.release();
+        this.filter = filter;
+        this.quick = this.active && this.pusher == pusher && isPlainTarget(pusher.getClass())
+            && ((TeamLookup) pusher.level().getScoreboard()).mobcrowd$nobodyInTeam();
+        this.level = this.quick ? (ServerLevel) pusher.level() : null;
+    }
+
+    /** The same as if {@link CrowdIndex} had found the entity. */
+    public void offer(Entity entity) {
+        Body body = Body.of(entity);
+        int flags = body.readFlags();
+        if (this.accepts(body, flags, entity.getX(), entity.getZ())) {
+            this.hits.addAccepted(body, flags, entity.getX(), entity.getZ());
         }
-        ServerLevel level = (ServerLevel) pusher.level();
-        Predicate<Entity> fast = neighbour ->
-            this.isPlainTarget(neighbour) ? this.isPushable(level, (LivingEntity) neighbour) : original.test(neighbour);
-        return !MobCrowd.VERIFY ? fast : neighbour -> {
-            boolean expected = original.test(neighbour);
-            MobCrowd.verify(neighbour, fast.test(neighbour) == expected);
-            return expected;
-        };
     }
 
-    /** {@code LivingEntity.isPushable} for PLAIN_TARGET classes. */
-    private boolean isPushable(ServerLevel level, LivingEntity mob) {
-        int chunkX = Mth.floor(mob.getX()) >> 4;
-        int chunkZ = Mth.floor(mob.getZ()) >> 4;
+    /**
+     * Whether vanilla's search would return this neighbour, given that the boxes touch.
+     *
+     * @param x its position, like the flags as they were when the boxes were compared
+     */
+    boolean accepts(Body body, int flags, double x, double z) {
+        if (this.quick && (flags & Body.TARGET) != 0) {
+            boolean accepted = x >= this.tickingMinX && x < this.tickingMaxX && z >= this.tickingMinZ && z < this.tickingMaxZ
+                || this.isTicking(body.entity, x, z);
+            if (MobCrowd.VERIFY) {
+                MobCrowd.verify(body.entity, accepted == (!body.entity.isSpectator() && this.filter.test(body.entity)));
+            }
+            return accepted;
+        }
+        Entity neighbour = body.entity;
+        return !neighbour.isSpectator() && !(neighbour instanceof EnderDragon) && this.filter.test(neighbour);
+    }
+
+    public int found() {
+        return this.hits.accepted;
+    }
+
+    /** For the check: the neighbours found since {@code from}. */
+    public List<Entity> foundSince(int from) {
+        return List.copyOf(new Neighbours(this.hits).subList(from, this.hits.accepted));
+    }
+
+    /** Takes back what a second, checking search added. */
+    public void forgetSince(int from) {
+        this.hits.accepted = from;
+    }
+
+    /** The search is over, and every neighbour just answered "pushable". */
+    public List<Entity> finish() {
+        this.forgetChunks();
+        this.filter = null;
+        this.level = null;
+        this.trusted = this.active && PLAIN.get(this.pusher.getClass());
+        this.neighbours = new Neighbours(this.hits);
+        List<Entity> found = this.neighbours;
+        if (!this.active) {
+            this.release();
+        }
+        return found;
+    }
+
+    /** Lets the last list go its own way before the memory behind it is used again. */
+    private void release() {
+        if (this.neighbours != null) {
+            this.neighbours.detach();
+            this.neighbours = null;
+        }
+        this.hits.clear();
+    }
+
+    private boolean isTicking(Entity neighbour, double x, double z) {
+        int chunkX = Mth.floor(x) >> 4;
+        int chunkZ = Mth.floor(z) >> 4;
         int slot = chunkX & 1 | (chunkZ & 1) << 1;
         long chunk = ChunkPos.pack(chunkX, chunkZ);
         boolean ticking = this.knowsChunk(slot, chunk)
             ? this.ticking[slot]
-            : this.rememberChunk(slot, chunk, level.isPositionEntityTicking(mob.blockPosition()));
-        if (!ticking || mob.isRemoved() || !((LivingState) mob).mobcrowd$hasHealth()) {
-            return false;
+            : this.rememberChunk(slot, chunk, this.level.isPositionEntityTicking(neighbour.blockPosition()));
+        if (ticking) {
+            this.tickingMinX = chunkX * 16.0;
+            this.tickingMaxX = this.tickingMinX + 16.0;
+            this.tickingMinZ = chunkZ * 16.0;
+            this.tickingMaxZ = this.tickingMinZ + 16.0;
         }
-        BlockState state = mob.getInBlockState();
-        if (state == this.notClimbable) {
-            return true;
-        }
-        if (state.is(BlockTags.CLIMBABLE) || state.getBlock() instanceof TrapDoorBlock) {
-            return !mob.onClimbable();
-        }
-        this.notClimbable = state;
-        return true;
+        return ticking;
     }
 
     /**
@@ -137,60 +206,43 @@ public final class PushScope {
      */
     public Iterator<Entity> pushAll(List<Entity> neighbours) {
         LivingEntity pusher = (LivingEntity) this.pusher;
-        if (pusher.isPassenger() || pusher.noPhysics) {
+        if (neighbours != this.neighbours || this.neighbours.isDetached() || pusher.isPassenger() || pusher.noPhysics) {
             return neighbours.iterator();
         }
+        Hits hits = this.hits;
+        int size = hits.accepted;
+        int plain = 0;
+        while (plain < size && (hits.tags[hits.sequence[plain]] & Body.PLAIN) != 0) {
+            plain++;
+        }
+        if (MobCrowd.VERIFY) {
+            this.verifyPlain(plain);
+        }
+        this.calculatePushes(pusher.getX(), pusher.getZ(), plain);
         Vec3 before = pusher.getDeltaMovement();
         double motionX = before.x;
         double motionY = before.y;
         double motionZ = before.z;
         boolean pushed = false;
         boolean movable = !pusher.isVehicle() && this.isPusherPushable();
-        int size = neighbours.size();
-        int i = 0;
-        for (; i < size; i++) {
-            Entity neighbour = neighbours.get(i);
-            if (!this.isPlain(neighbour) || neighbour.isPassenger()) {
-                break;
-            }
-            boolean sleeping = ((LivingState) neighbour).mobcrowd$isSleeping();
-            if (MobCrowd.VERIFY) {
-                MobCrowd.verify(neighbour, sleeping == ((LivingEntity) neighbour).isSleeping());
-            }
-            if (sleeping || neighbour.noPhysics) {
+        for (int i = 0; i < plain; i++) {
+            double xa = this.pushX[i];
+            double za = this.pushZ[i];
+            if (!(this.distance[i] >= 0.01F) || !Double.isFinite(xa) || !Double.isFinite(za)) {
                 continue;
             }
-            double xa = pusher.getX() - neighbour.getX();
-            double za = pusher.getZ() - neighbour.getZ();
-            double dd = Mth.absMax(xa, za);
-            if (!(dd >= 0.01F)) {
-                continue;
-            }
-            dd = Math.sqrt(dd);
-            xa /= dd;
-            za /= dd;
-            double pow = 1.0 / dd;
-            if (pow > 1.0) {
-                pow = 1.0;
-            }
-            xa *= pow;
-            za *= pow;
-            xa *= 0.05F;
-            za *= 0.05F;
-            if (!Double.isFinite(xa) || !Double.isFinite(za)) {
-                continue;
-            }
-            if (!neighbour.isVehicle()) {
-                neighbour.push(-xa, 0.0, -za);
+            int hit = hits.sequence[i];
+            if ((hits.tags[hit] & Body.UNRIDDEN) != 0) {
+                hits.bodies[hit].push(-xa, -za);
             }
             if (movable) {
-                double x = motionX + xa;
-                double y = motionY + 0.0;
-                double z = motionZ + za;
-                if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)) {
-                    motionX = x;
-                    motionY = y;
-                    motionZ = z;
+                double sumX = motionX + xa;
+                double sumY = motionY + 0.0;
+                double sumZ = motionZ + za;
+                if (Double.isFinite(sumX) && Double.isFinite(sumY) && Double.isFinite(sumZ)) {
+                    motionX = sumX;
+                    motionY = sumY;
+                    motionZ = sumZ;
                 }
                 pushed = true;
             }
@@ -203,31 +255,63 @@ public final class PushScope {
                 : now.add(motionX - before.x, motionY - before.y, motionZ - before.z));
             pusher.needsSync = true;
         }
-        return i == size ? Collections.emptyIterator() : neighbours.listIterator(i);
+        return plain == size ? Collections.emptyIterator() : neighbours.listIterator(plain);
     }
 
-    private boolean isPlain(Entity entity) {
-        this.lookUp(entity.getClass());
-        return this.lastPlain;
-    }
-
-    private boolean isPlainTarget(Entity entity) {
-        this.lookUp(entity.getClass());
-        return this.lastPlainTarget;
-    }
-
-    private void lookUp(Class<?> type) {
-        if (type != this.lastClass) {
-            this.lastClass = type;
-            this.lastPlain = PLAIN.get(type);
-            this.lastPlainTarget = PLAIN_TARGET.get(type);
+    /**
+     * The arithmetic of {@code Entity.push(Entity)}. The second loop has no branches, so that the compiler
+     * can do four neighbours at once; the results are the same as one by one.
+     */
+    private void calculatePushes(double x, double z, int count) {
+        if (count > this.distance.length) {
+            int length = Math.max(count, this.distance.length * 2);
+            this.pushX = new double[length];
+            this.pushZ = new double[length];
+            this.distance = new double[length];
+        }
+        double[] pushX = this.pushX;
+        double[] pushZ = this.pushZ;
+        double[] distance = this.distance;
+        int[] sequence = this.hits.sequence;
+        double[] xs = this.hits.xs;
+        double[] zs = this.hits.zs;
+        for (int i = 0; i < count; i++) {
+            int hit = sequence[i];
+            pushX[i] = x - xs[hit];
+            pushZ[i] = z - zs[hit];
+        }
+        for (int i = 0; i < count; i++) {
+            double xa = pushX[i];
+            double za = pushZ[i];
+            double dd = Math.max(Math.abs(xa), Math.abs(za));
+            distance[i] = dd;
+            dd = Math.sqrt(dd);
+            xa /= dd;
+            za /= dd;
+            double pow = Math.min(1.0 / dd, 1.0);
+            xa *= pow;
+            za *= pow;
+            pushX[i] = xa * 0.05F;
+            pushZ[i] = za * 0.05F;
         }
     }
 
-    /** The neighbours are found, and every one of them just answered "pushable". */
-    public void neighboursFound() {
-        this.forgetChunks();
-        this.trusted = this.active && PLAIN.get(this.pusher.getClass());
+    private void verifyPlain(int count) {
+        for (int i = 0; i < count; i++) {
+            int hit = this.hits.sequence[i];
+            Entity neighbour = this.hits.bodies[hit].entity;
+            MobCrowd.verify(neighbour, this.hits.xs[hit] == neighbour.getX() && this.hits.zs[hit] == neighbour.getZ()
+                && !((LivingEntity) neighbour).isSleeping() && !neighbour.isPassenger() && !neighbour.noPhysics
+                && neighbour.isVehicle() == ((this.hits.tags[hit] & Body.UNRIDDEN) == 0));
+        }
+    }
+
+    static boolean isPlain(Class<?> type) {
+        return PLAIN.get(type);
+    }
+
+    static boolean isPlainTarget(Class<?> type) {
+        return PLAIN_TARGET.get(type);
     }
 
     public void beforePush(Entity neighbour) {
@@ -237,6 +321,9 @@ public final class PushScope {
     }
 
     public void distrust() {
+        if (this.neighbours != null) {
+            this.neighbours.detach();
+        }
         this.trusted = false;
         this.forgetChunks();
     }
@@ -245,6 +332,8 @@ public final class PushScope {
         this.active = false;
         this.trusted = false;
         this.pusher = null;
+        this.neighbours = null;
+        this.hits.clear();
     }
 
     /** Whether {@code pusher} is the mob of this scope and all answers are still valid. */
@@ -288,6 +377,7 @@ public final class PushScope {
     }
 
     private void forgetChunks() {
+        this.tickingMinX = Double.POSITIVE_INFINITY;
         for (int i = 0; i < this.known.length; i++) {
             this.known[i] = false;
         }

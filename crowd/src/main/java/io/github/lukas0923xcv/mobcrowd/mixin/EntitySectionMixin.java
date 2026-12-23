@@ -1,13 +1,14 @@
 package io.github.lukas0923xcv.mobcrowd.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import io.github.lukas0923xcv.mobcrowd.CrowdIndex;
 import io.github.lukas0923xcv.mobcrowd.IndexedSection;
 import io.github.lukas0923xcv.mobcrowd.MobCrowd;
-import java.util.ArrayList;
-import java.util.function.Predicate;
+import io.github.lukas0923xcv.mobcrowd.PushScope;
+import java.util.List;
 import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntitySection;
 import net.minecraft.world.phys.AABB;
@@ -37,9 +38,26 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
     private ClassInstanceMultiMap<T> storage;
     @Unique
     private volatile CrowdIndex mobcrowd$sectionIndex;
+    /**
+     * {@code storage.size()}. Async puts a lock around that, and every search asks for it first, so all
+     * threads would line up at the section of the crowd.
+     */
+    @Unique
+    private volatile int mobcrowd$size;
+
+    @WrapMethod(method = "size")
+    private int mobcrowd$getSize(Operation<Integer> original) {
+        return MobCrowd.ENABLED ? this.mobcrowd$size : original.call();
+    }
+
+    @WrapMethod(method = "isEmpty")
+    private boolean mobcrowd$checkEmpty(Operation<Boolean> original) {
+        return MobCrowd.ENABLED ? this.mobcrowd$size == 0 : original.call();
+    }
 
     @Inject(method = "add", at = @At("RETURN"))
     private void mobcrowd$onAdd(T entity, CallbackInfo ci) {
+        this.mobcrowd$size = this.storage.size();
         CrowdIndex index = this.mobcrowd$sectionIndex;
         if (index != null) {
             index.add((Entity) entity);
@@ -48,6 +66,7 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
 
     @Inject(method = "remove", at = @At("RETURN"))
     private void mobcrowd$onRemove(T entity, CallbackInfoReturnable<Boolean> cir) {
+        this.mobcrowd$size = this.storage.size();
         CrowdIndex index = this.mobcrowd$sectionIndex;
         if (index != null) {
             index.remove((Entity) entity);
@@ -59,32 +78,33 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
     }
 
     @Override
-    public void mobcrowd$collect(Entity except, AABB box, Predicate<? super Entity> filter, ArrayList<Entity> out) {
+    public void mobcrowd$collect(Entity except, AABB box, PushScope scope) {
         CrowdIndex index = this.mobcrowd$sectionIndex;
         if (index == null) {
             if (this.storage.size() < MOBCROWD_BUILD_AT) {
-                this.mobcrowd$scan(except, box, filter, out);
+                this.mobcrowd$scan(except, box, scope);
                 return;
             }
             index = this.mobcrowd$build();
         }
-        int from = out.size();
-        if (!index.collect(except, box, filter, out)) {
-            this.mobcrowd$scan(except, box, filter, out);
+        int before = scope.found();
+        if (!index.collect(except, box, scope)) {
+            this.mobcrowd$scan(except, box, scope);
         } else if (MobCrowd.VERIFY) {
-            ArrayList<Entity> scanned = new ArrayList<>();
-            this.mobcrowd$scan(except, box, filter, scanned);
-            MobCrowd.verify(except, out, from, scanned);
+            List<Entity> indexed = scope.foundSince(before);
+            int found = scope.found();
+            this.mobcrowd$scan(except, box, scope);
+            MobCrowd.verify(except, indexed, scope.foundSince(found));
+            scope.forgetSince(found);
         }
     }
 
     @Unique
-    private void mobcrowd$scan(Entity except, AABB box, Predicate<? super Entity> filter, ArrayList<Entity> out) {
+    private void mobcrowd$scan(Entity except, AABB box, PushScope scope) {
         for (T t : this.storage) {
             Entity entity = (Entity) t;
-            if (entity.getBoundingBox().intersects(box) && !entity.isSpectator() && entity != except
-                && !(entity instanceof EnderDragon) && filter.test(entity)) {
-                out.add(entity);
+            if (entity.getBoundingBox().intersects(box) && entity != except) {
+                scope.offer(entity);
             }
         }
     }

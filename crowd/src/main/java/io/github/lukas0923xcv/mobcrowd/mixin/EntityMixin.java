@@ -3,39 +3,102 @@ package io.github.lukas0923xcv.mobcrowd.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import io.github.lukas0923xcv.mobcrowd.CrowdIndex;
+import io.github.lukas0923xcv.mobcrowd.Body;
 import io.github.lukas0923xcv.mobcrowd.IndexedEntity;
 import io.github.lukas0923xcv.mobcrowd.PushScope;
-import java.lang.invoke.VarHandle;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements IndexedEntity {
+    /** The JVM instruction that stores a field (ASM isn't on the compiler's class path). */
     @Unique
-    private volatile CrowdIndex mobcrowd$index;
+    private static final int PUTFIELD = 181;
+
+    @Shadow
+    private BlockState inBlockState;
+    @Shadow
+    private Vec3 deltaMovement;
     @Unique
-    private int mobcrowd$cell;
-    @Unique
-    private int mobcrowd$slot;
-    @Unique
-    private int mobcrowd$order;
+    private volatile Body mobcrowd$body;
 
     @Inject(method = "setBoundingBox", at = @At("RETURN"))
     private void mobcrowd$onBoxChanged(AABB box, CallbackInfo ci) {
-        CrowdIndex index = this.mobcrowd$index;
-        if (index == null) {
-            // pairs with the fence in CrowdIndex.add, which may be adding this mob right now
-            VarHandle.fullFence();
-            index = this.mobcrowd$index;
+        Body.onBoxChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = "setPosRaw", at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/world/entity/Entity;position:Lnet/minecraft/world/phys/Vec3;"))
+    private void mobcrowd$onPositionChanged(double x, double y, double z, CallbackInfo ci) {
+        Body.onPositionChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = {"setPosRaw", "baseTick"}, at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/world/entity/Entity;inBlockState:Lnet/minecraft/world/level/block/state/BlockState;"),
+        require = 2)
+    private void mobcrowd$onBlockForgotten(CallbackInfo ci) {
+        Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = "getInBlockState", at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/world/entity/Entity;inBlockState:Lnet/minecraft/world/level/block/state/BlockState;"))
+    private void mobcrowd$onBlockLookedUp(CallbackInfoReturnable<BlockState> cir) {
+        Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = {"setRemoved", "unsetRemoved"}, at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/world/entity/Entity;removalReason:Lnet/minecraft/world/entity/Entity$RemovalReason;"), require = 2)
+    private void mobcrowd$onRemovedChanged(CallbackInfo ci) {
+        Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = {"addPassenger", "removePassenger"}, at = @At(value = "FIELD", opcode = PUTFIELD,
+        shift = At.Shift.AFTER, target = "Lnet/minecraft/world/entity/Entity;passengers:Lcom/google/common/collect/ImmutableList;"),
+        require = 4)
+    private void mobcrowd$onPassengersChanged(CallbackInfo ci) {
+        Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = "removeVehicle", at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/world/entity/Entity;vehicle:Lnet/minecraft/world/entity/Entity;"))
+    private void mobcrowd$onVehicleLeft(CallbackInfo ci) {
+        Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At(value = "FIELD", opcode = PUTFIELD,
+        shift = At.Shift.AFTER, target = "Lnet/minecraft/world/entity/Entity;vehicle:Lnet/minecraft/world/entity/Entity;"))
+    private void mobcrowd$onVehicleEntered(CallbackInfoReturnable<Boolean> cir) {
+        Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = "getDeltaMovement", at = @At("HEAD"))
+    private void mobcrowd$storePushes(CallbackInfoReturnable<Vec3> cir) {
+        Body body = this.mobcrowd$body;
+        if (body != null) {
+            Vec3 sum = body.motion();
+            if (sum != null) {
+                this.deltaMovement = sum;
+                body.onMotionStored();
+            }
         }
-        if (index != null) {
-            index.moved((Entity) (Object) this);
+    }
+
+    /** Vanilla ignores a motion that isn't finite, so the pushes are only dropped when it stores one. */
+    @Inject(method = "setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "FIELD", opcode = PUTFIELD,
+        shift = At.Shift.AFTER, target = "Lnet/minecraft/world/entity/Entity;deltaMovement:Lnet/minecraft/world/phys/Vec3;"))
+    private void mobcrowd$dropPushes(Vec3 motion, CallbackInfo ci) {
+        Body body = this.mobcrowd$body;
+        if (body != null) {
+            body.onMotionStored();
         }
     }
 
@@ -54,38 +117,22 @@ public abstract class EntityMixin implements IndexedEntity {
     }
 
     @Override
-    public CrowdIndex mobcrowd$index() {
-        return this.mobcrowd$index;
+    public BlockState mobcrowd$knownBlock() {
+        return this.inBlockState;
     }
 
     @Override
-    public void mobcrowd$setIndex(CrowdIndex index) {
-        this.mobcrowd$index = index;
+    public Vec3 mobcrowd$storedMotion() {
+        return this.deltaMovement;
     }
 
     @Override
-    public int mobcrowd$cell() {
-        return this.mobcrowd$cell;
+    public Body mobcrowd$body() {
+        return this.mobcrowd$body;
     }
 
     @Override
-    public int mobcrowd$slot() {
-        return this.mobcrowd$slot;
-    }
-
-    @Override
-    public void mobcrowd$setPlace(int cell, int slot) {
-        this.mobcrowd$cell = cell;
-        this.mobcrowd$slot = slot;
-    }
-
-    @Override
-    public int mobcrowd$order() {
-        return this.mobcrowd$order;
-    }
-
-    @Override
-    public void mobcrowd$setOrder(int order) {
-        this.mobcrowd$order = order;
+    public void mobcrowd$setBody(Body body) {
+        this.mobcrowd$body = body;
     }
 }

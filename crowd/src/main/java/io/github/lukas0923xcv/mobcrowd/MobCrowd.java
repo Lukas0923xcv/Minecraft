@@ -3,9 +3,11 @@ package io.github.lukas0923xcv.mobcrowd;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +31,14 @@ public final class MobCrowd implements ModInitializer {
     @Override
     public void onInitialize() {
         LOG.info("mobcrowd ready (enabled={}, verify={})", ENABLED, VERIFY);
+        // Bodies remember that a mob doesn't stand in something climbable, and a reload can change what is.
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+            for (ServerLevel level : server.getAllLevels()) {
+                for (Entity entity : level.getAllEntities()) {
+                    Body.onStateChanged(entity);
+                }
+            }
+        });
         if (VERIFY) {
             Runtime.getRuntime().addShutdownHook(new Thread(() ->
                 // System.out goes through the logger, which is already shut down by then
@@ -44,15 +54,15 @@ public final class MobCrowd implements ModInitializer {
         }
     }
 
-    public static void verify(Entity pusher, ArrayList<Entity> indexed, int from, ArrayList<Entity> scanned) {
+    public static void verify(Entity pusher, List<Entity> indexed, List<Entity> scanned) {
         CHECKED.incrementAndGet();
         NEIGHBOURS.addAndGet(scanned.size());
-        boolean same = indexed.size() - from == scanned.size();
+        boolean same = indexed.size() == scanned.size();
         for (int i = 0; same && i < scanned.size(); i++) {
-            same = indexed.get(from + i) == scanned.get(i);
+            same = indexed.get(i) == scanned.get(i);
         }
         if (!same && WRONG.incrementAndGet() <= 10) {
-            LOG.error("mobcrowd mismatch for {}: index {} vs scan {}", pusher, indexed.subList(from, indexed.size()), scanned);
+            LOG.error("mobcrowd mismatch for {}: index {} vs scan {}", pusher, indexed, scanned);
         }
     }
 }
