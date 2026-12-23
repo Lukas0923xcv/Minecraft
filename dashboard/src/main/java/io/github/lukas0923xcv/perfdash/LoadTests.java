@@ -23,7 +23,7 @@ final class LoadTests {
         VILLAGERS("villagers", 10, 2000, 5000, EntityTest.Villagers::new),
         ITEMS("items", 100, 20000, 50000, EntityTest.LyingItems::new),
         DROPS("drops", 200, 10000, 20000, EntityTest.Drops::new),
-        HOPPERS("hoppers", 160, 40000, 100000, BlockTest.Hoppers::new),
+        HOPPERS("hoppers", 160, 100000, 190000, BlockTest.Hoppers::new),
         REDSTONE("redstone", 10, 5000, 15000, BlockTest.Clocks::new),
         PLAYERS("players", 1, 200, 500, PlayerTest::new);
 

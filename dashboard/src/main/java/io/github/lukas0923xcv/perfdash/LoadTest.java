@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import io.github.lukas0923xcv.perfdash.mixin.MinecraftServerAccess;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 
@@ -50,6 +52,7 @@ abstract class LoadTest {
     private static final int GUARD_TICKS = 10;
     private static final double GUARD_FACTOR = 3;
     private static final int PREPARE_TICKS = 2400;
+    private static final long MAX_BACKLOG_NANOS = 20_000_000_000L;
 
     private enum Phase { PREPARE, FILL, SETTLE, MEASURE, HOLD }
 
@@ -72,6 +75,7 @@ abstract class LoadTest {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             long nanos = System.nanoTime() - tickStart;
             if (current != null) current.guarded(() -> current.tick(nanos));
+            if (current != null) dropBacklog(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(TestSite::clearAfterCrash);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -90,6 +94,16 @@ abstract class LoadTest {
             if (test == null) return !isTagged(entity);
             return fromDisk || level != test.level || test.entityAdded(entity, reason);
         });
+    }
+
+    /**
+     * The watchdog kills the server when it is 60 seconds behind its schedule, even if every single
+     * tick is short. Minecraft itself forgets the missed ticks only every 300 ticks, which is too
+     * late when a test with a low target keeps ticks above 250 ms.
+     */
+    private static void dropBacklog(MinecraftServer server) {
+        long now = Util.getNanos();
+        if (now - server.getNextTickTime() > MAX_BACKLOG_NANOS) ((MinecraftServerAccess) server).perfdash$setNextTickTimeNanos(now);
     }
 
     private static boolean isTagged(Entity entity) {
