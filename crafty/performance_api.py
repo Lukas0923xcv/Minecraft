@@ -12,6 +12,18 @@ from app.classes.web.base_api_handler import BaseApiHandler
 # with less than 20 a late line would look like a gap.
 RANGES = {1: 20, 6: 60, 24: 240, 168: 1680}
 
+KEEP_BACKUPS = 14
+BACKUP_TIME = "04:00"
+
+
+def planned_backups(schedules):
+    """IDs of the backup jobs that have a schedule."""
+    return {
+        str(item.action_id)
+        for item in schedules
+        if item.enabled and item.command == "backup_server"
+    }
+
 
 class PerformanceHandler(BaseApiHandler):
     def fail(self, status, error, text):
@@ -33,6 +45,9 @@ class PerformanceHandler(BaseApiHandler):
             permissions = self.controller.server_perms.get_permissions(mask)
         if EnumPermissionsServer.LOGS not in permissions:
             self.fail(403, "NOT_AUTHORIZED", "You need the Logs permission.")
+            return None
+        if performance_monitor.monitor is None:
+            self.fail(503, "STARTING", "Crafty is still starting. Try again in a moment.")
             return None
         watch = performance_monitor.monitor.watch(server_id)
         if watch is None:
@@ -74,11 +89,7 @@ class PerformanceStatus(PerformanceHandler):
         if EnumPermissionsServer.BACKUP in permissions:
             management = self.controller.management
             schedules = management.get_schedules_by_server(server_id)
-            planned = {
-                str(item.action_id)
-                for item in schedules
-                if item.enabled and item.action == "backup_server"
-            }
+            planned = planned_backups(schedules)
             jobs = management.get_backups_by_server(server_id, True)
             data["backups"] = [
                 {
@@ -92,6 +103,11 @@ class PerformanceStatus(PerformanceHandler):
                 for job in jobs
             ]
             data["can_schedule"] = EnumPermissionsServer.SCHEDULE in permissions
+            data["plan"] = {
+                "keep": KEEP_BACKUPS,
+                "time": BACKUP_TIME,
+                "zone": str(self.tasks_manager.tz),
+            }
         self.finish_json(200, {"status": "ok", "data": data})
 
 
@@ -104,8 +120,74 @@ class PerformanceSeen(PerformanceHandler):
         self.finish_json(200, {"status": "ok"})
 
 
+class PerformanceDailyBackup(PerformanceHandler):
+    async def post(self, server_id):
+        found = self.access(server_id)
+        if found is None:
+            return
+        if not {EnumPermissionsServer.BACKUP, EnumPermissionsServer.SCHEDULE} <= set(found[1]):
+            self.fail(403, "NOT_AUTHORIZED", "You need the Backup and Schedule permissions.")
+            return
+        # In a thread, which has its own database connection. Crafty's pages for editing
+        # a backup leave a query open on the shared one, and until Python cleans that up,
+        # every write on it can fail with "database is locked" (Crafty 4.11.2, Python 3.14).
+        problem = await asyncio.to_thread(self.set_up, server_id)
+        if problem:
+            self.fail(409, "NOT_POSSIBLE", problem)
+            return
+        self.controller.management.add_to_audit_log(
+            self.authenticate_user()[4]["user_id"],
+            "Set up daily backups",
+            server_id,
+            self.get_remote_ip(),
+        )
+        self.finish_json(200, {"status": "ok"})
+
+    def set_up(self, server_id):
+        """Give the default backup job a schedule. Returns what is in the way, or None."""
+        management = self.controller.management
+        jobs = [
+            job
+            for job in management.get_backups_by_server(server_id, True)
+            if job.default and job.backup_type == "zip_vault"
+        ]
+        if not jobs:
+            return "This server has no default zip backup."
+        job_id = str(jobs[0].backup_id)
+        if job_id in planned_backups(management.get_schedules_by_server(server_id)):
+            return "The default backup already has a schedule."
+        management.update_backup_config(
+            job_id,
+            {
+                "max_backups": KEEP_BACKUPS,
+                # Without its own saving the server changes no file during the copy.
+                "before": "save-off\nsave-all flush",
+                "after": "save-on",
+            },
+        )
+        self.tasks_manager.schedule_job(
+            {
+                "server_id": server_id,
+                "name": "Daily backup",
+                "enabled": True,
+                "action": "backup",
+                "action_id": job_id,
+                "interval": 1,
+                "interval_type": "days",
+                "start_time": BACKUP_TIME,
+                "command": "backup_server",
+                "one_time": False,
+                "cron_string": "",
+                "parent": None,
+                "delay": 0,
+            }
+        )
+        return None
+
+
 ROUTES = [
     (r"/api/v2/servers/([a-z0-9-]+)/performance/?", PerformanceHistory),
     (r"/api/v2/servers/([a-z0-9-]+)/performance/status/?", PerformanceStatus),
     (r"/api/v2/servers/([a-z0-9-]+)/performance/seen/?", PerformanceSeen),
+    (r"/api/v2/servers/([a-z0-9-]+)/performance/daily_backup/?", PerformanceDailyBackup),
 ]

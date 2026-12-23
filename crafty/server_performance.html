@@ -98,7 +98,6 @@
     const el = (id) => document.getElementById(id);
     const REFRESH = { 1: 10, 6: 30, 24: 120, 168: 600 }; // seconds
     const SHORT_LIST = 5;
-    const KEEP = 14;
     const number = (digits, unit) => (v) => `${v.toLocaleString(undefined, { maximumFractionDigits: digits })}${unit || ""}`;
     const gib = (mib) => mib / 1024;
     // One axis per chart. "of" turns the columns of the API into the shown value.
@@ -367,18 +366,18 @@
         facts.push(job.scheduled ? "has a schedule" : "has no schedule");
         box.append(node("p", "text-muted mb-2", facts.join(", ")));
         if (job.default && job.zip !== false && !job.scheduled && status.can_schedule) {
-          const setup = node("button", "btn btn-sm btn-info", `Back up daily at 04:00, keep ${KEEP}`);
+          const setup = node("button", "btn btn-sm btn-info", `Back up daily at ${status.plan.time}, keep ${status.plan.keep}`);
           setup.type = "button";
-          setup.addEventListener("click", () => planBackups(job));
+          setup.addEventListener("click", () => planBackups(job, status.plan));
           box.append(setup);
         }
         return box;
       }));
     }
 
-    function planBackups(job) {
-      const surplus = Math.max(0, (job.count || 0) + 1 - KEEP);
-      const text = node("div", "", `Crafty will back up this server every day at 04:00 and keep the newest ${KEEP} backups. `
+    function planBackups(job, plan) {
+      const surplus = Math.max(0, (job.count || 0) + 1 - plan.keep);
+      const text = node("div", "", `Crafty will back up this server every day at ${plan.time} (${plan.zone} time, the time zone of the machine) and keep the newest ${plan.keep} backups. `
         + (surplus ? `The next backup deletes the ${surplus} oldest. ` : "")
         + "During a backup the server keeps running and pauses its own saving, so that no file changes while it is copied.");
       bootbox.confirm({
@@ -388,11 +387,7 @@
         callback: async (yes) => {
           if (!yes) return;
           try {
-            await api("PATCH", `backups/backup/${job.id}`, { max_backups: KEEP, before: "save-off\nsave-all flush", after: "save-on" });
-            await api("POST", "tasks", {
-              name: "Daily backup", enabled: true, action: "backup_server", action_id: job.id, interval: 1, interval_type: "days",
-              start_time: "04:00", command: "", one_time: false, cron_string: "", parent: null, delay: 0,
-            });
+            await api("POST", "performance/daily_backup");
             show("Daily backups are set up. You can change them under Backup and Schedule.");
           } catch (why) {
             show(why.message, "danger");
