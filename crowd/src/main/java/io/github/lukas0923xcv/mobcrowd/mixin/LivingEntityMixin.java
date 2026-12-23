@@ -3,6 +3,7 @@ package io.github.lukas0923xcv.mobcrowd.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import io.github.lukas0923xcv.mobcrowd.Body;
 import io.github.lukas0923xcv.mobcrowd.LivingState;
 import io.github.lukas0923xcv.mobcrowd.MobCrowd;
 import io.github.lukas0923xcv.mobcrowd.PushScope;
@@ -11,7 +12,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -19,10 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin implements LivingState {
@@ -33,37 +30,22 @@ public abstract class LivingEntityMixin implements LivingState {
     @Final
     private static EntityDataAccessor<Optional<BlockPos>> SLEEPING_POS_ID;
 
-    @Unique
-    private boolean mobcrowd$hasHealth;
-    @Unique
-    private boolean mobcrowd$sleeping;
-
-    @Inject(method = "<init>", at = @At("RETURN"))
-    private void mobcrowd$onCreated(CallbackInfo ci) {
-        this.mobcrowd$onDataStored(null);
-    }
-
     @Override
     public void mobcrowd$onDataStored(EntityDataAccessor<?> accessor) {
         if (accessor != null && accessor.id() != DATA_HEALTH_ID.id() && accessor.id() != SLEEPING_POS_ID.id()) {
             return;
         }
-        // Two threads may store at the same time. Whoever copies last has to see the last value.
-        synchronized (this) {
-            SynchedEntityData data = ((Entity) (Object) this).getEntityData();
-            this.mobcrowd$hasHealth = data.get(DATA_HEALTH_ID) > 0.0F;
-            this.mobcrowd$sleeping = data.get(SLEEPING_POS_ID).isPresent();
-        }
+        Body.onStateChanged((Entity) (Object) this);
     }
 
     @Override
-    public boolean mobcrowd$hasHealth() {
-        return this.mobcrowd$hasHealth;
+    public boolean mobcrowd$readHasHealth() {
+        return ((Entity) (Object) this).getEntityData().get(DATA_HEALTH_ID) > 0.0F;
     }
 
     @Override
-    public boolean mobcrowd$isSleeping() {
-        return this.mobcrowd$sleeping;
+    public boolean mobcrowd$readSleeping() {
+        return ((Entity) (Object) this).getEntityData().get(SLEEPING_POS_ID).isPresent();
     }
 
     @WrapMethod(method = "pushEntities")

@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import io.github.lukas0923xcv.mobcrowd.IndexedSection;
 import io.github.lukas0923xcv.mobcrowd.MobCrowd;
 import io.github.lukas0923xcv.mobcrowd.PushScope;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.util.Continuation;
@@ -29,18 +28,17 @@ public abstract class LevelMixin {
             return original.call(pusher, box);
         }
         PushScope scope = PushScope.get();
-        Predicate<Entity> filter = scope.fastFilter(pusher, EntitySelector.pushableBy(pusher));
-        ArrayList<Entity> out = new ArrayList<>();
+        Predicate<Entity> filter = EntitySelector.pushableBy(pusher);
+        scope.search(pusher, filter);
         if (filter != Predicates.<Entity>alwaysFalse()) {
             @SuppressWarnings("unchecked")
             EntitySectionStorage<Entity> sections =
                 ((PersistentEntitySectionManagerAccessor<Entity>) level.mobcrowd$entityManager()).mobcrowd$sectionStorage();
             sections.forEachAccessibleNonEmptySection(box, section -> {
-                ((IndexedSection) section).mobcrowd$collect(pusher, box, filter, out);
+                ((IndexedSection) section).mobcrowd$collect(pusher, box, scope);
                 return Continuation.CONTINUE;
             });
         }
-        scope.neighboursFound();
-        return out;
+        return scope.finish();
     }
 }

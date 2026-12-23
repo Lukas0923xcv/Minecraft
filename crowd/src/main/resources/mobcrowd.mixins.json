@@ -10,6 +10,8 @@
     "LivingEntityMixin",
     "PersistentEntitySectionManagerAccessor",
     "ScoreboardMixin",
+    "ServerChunkCacheMixin",
+    "ServerEntityMixin",
     "ServerLevelAccessor",
     "SynchedEntityDataMixin"
   ],

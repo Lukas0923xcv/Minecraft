@@ -1,18 +1,17 @@
 package io.github.lukas0923xcv.mobcrowd;
 
-/** Per-entity bookkeeping of {@link CrowdIndex}. Only written under the index's write lock. */
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Every entity can have a {@link Body}; it gets one the first time it is part of a crowd. */
 public interface IndexedEntity {
-    CrowdIndex mobcrowd$index();
+    Body mobcrowd$body();
 
-    void mobcrowd$setIndex(CrowdIndex index);
+    void mobcrowd$setBody(Body body);
 
-    int mobcrowd$cell();
+    /** The field behind getDeltaMovement, without the pushes that {@link Body} still holds. */
+    Vec3 mobcrowd$storedMotion();
 
-    int mobcrowd$slot();
-
-    void mobcrowd$setPlace(int cell, int slot);
-
-    int mobcrowd$order();
-
-    void mobcrowd$setOrder(int order);
+    /** The field behind getInBlockState; null when vanilla would look the block up again. */
+    BlockState mobcrowd$knownBlock();
 }
