@@ -55,8 +55,7 @@ deleted on restarts and comes back with the next update.
 ## If something goes wrong
 
 * **The update failed and the server is stopped.** Crafty doesn't start the server again after a failed
-  backup or download. Press **Start** to run the old version, then try the update later. A new release
-  has no `server.jar` until its build has finished (about 10 minutes, if it was created in the GitHub UI).
+  backup or download. Press **Start** to run the old version, then try the update later.
 * **`Invalid or corrupt jarfile server.jar`**: the download was cut off. Click **Update Server** again.
 * **`[pack] Update failed, server NOT started`**: the line says why, usually a full disk or file permissions.
   Fix that and press **Start**; the update continues.

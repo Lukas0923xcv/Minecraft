@@ -12,6 +12,11 @@
 #   version_id / version_number / filename / url / sha512   the pinned build
 #   workload            what the mod does in this pack (used in release notes)
 
+[pack]
+# Release version of this pack. A new number on main makes build.yml test, build and
+# publish the release v<version>; without a new number nothing is published.
+version = "1.5.0"
+
 [minecraft]
 version = "26.3"
 java = 25

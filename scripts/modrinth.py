@@ -174,6 +174,11 @@ HEADER = """\
 
 def write_modpack(pack: dict, path: Path = MODPACK) -> None:
     out = [HEADER]
+    out.append("[pack]")
+    out.append("# Release version of this pack. A new number on main makes build.yml test, build and")
+    out.append("# publish the release v<version>; without a new number nothing is published.")
+    out.append(f"version = {_q(pack['pack']['version'])}")
+    out.append("")
     out.append("[minecraft]")
     for key in ("version", "java", "server_sha1"):
         out.append(f"{key} = {_q(pack['minecraft'][key])}")

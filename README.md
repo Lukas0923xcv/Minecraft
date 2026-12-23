@@ -334,6 +334,7 @@ smoke test (below).
 modpack.toml              single source of truth: MC/Java/Fabric versions, mods + pins + sha512, thread knob
 server/                   copied into the zip: config/, server.properties, eula.txt (eula=false)
 scripts/build.py          modpack.toml -> dist/<zip>, server.jar, SHA256SUMS, release-notes.md (fails on any hash mismatch)
+scripts/release_version.py decides in CI whether a run publishes a release
 scripts/update.py         finds newer compatible builds on Modrinth/Fabric and rewrites modpack.toml
 scripts/build_launcher.py builds server.jar: Fabric launcher + all pack files + launcher/
 scripts/test_update.py    updates an old server folder through server.jar and checks what is kept (used by CI)
@@ -369,14 +370,16 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
 
 * **Automatic:** `update-check.yml` runs every Monday. If any mod, Fabric Loader or installer has a newer build
   **for the pinned Minecraft version**, it rewrites `modpack.toml`, builds and boot-tests the result, and
-  opens a PR (`automation/mod-updates`) that lists every change. Read the mods' changelogs, merge, then tag a release.
+  opens a PR (`automation/mod-updates`) that lists every change. Read the mods' changelogs, raise `[pack] version` in the same PR, then merge.
 * **Manual:** `python scripts/update.py`, then review `git diff modpack.toml`.
 * **New Minecraft version:** never automatic. The weekly PR (or `update.py`) reports when a new
   release is out and which mods still lack a build for it. Once every mod has one, run
   `python scripts/update.py --mc-version <new>`. It refuses to change anything while a mod is
   missing, so there's no silent downgrade and no partial pack. Then check that the config keys still exist,
   and that `server/server.properties` still matches the defaults of the new version.
-* **Release:** `git tag v1.2.0 && git push --tags`. CI builds, runs the smoke test, and publishes the release.
+* **Release:** raise `[pack] version` in [`modpack.toml`](modpack.toml), usually in the pull request with the change.
+  Once that is on `main`, CI runs all tests, builds the files, creates the tag and publishes the release, about
+  10 minutes later. If a test fails, nothing is published. Without a new version number, nothing is released.
 
 ## CI checks
 
@@ -394,4 +397,4 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
    in the job summary), and runs `dashboard selftest`, which round-trips every sidebar packet through
    the game's network codecs.
 3. **crowd-test**: `test_crowd.py`, once with the pack's mods except Async and once with plain vanilla.
-4. **release** (tags `v*` only): attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes.
+4. **release** (only on `main` with a new `[pack] version`, and only if 1 to 3 passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.

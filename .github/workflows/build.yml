@@ -1,7 +1,10 @@
 name: build
 
 # Every push / PR: build the zip (hash-verified) and boot it on Java 25.
-# Tags v*: additionally publish a GitHub Release with the zip, SHA256SUMS and notes.
+# main with a new [pack] version in modpack.toml: once all tests pass, also create the
+# tag and publish the GitHub Release with its files. It is built and published in one
+# run because a release created with GITHUB_TOKEN does not start another workflow.
+# Tags v* made by hand still work: the files are attached to that release.
 on:
   push:
     branches: [main]
@@ -14,11 +17,15 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  # Runs on main may be publishing, so they queue instead
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -28,9 +35,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "25" # javac for the mods in this repo
+      - name: Is there a new version to release?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/release_version.py >> "$GITHUB_OUTPUT"
       - name: Build server zip (fails on any hash mismatch)
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="ci-${GITHUB_SHA::7}"; fi
           python scripts/build.py --tag "$TAG"
           cat dist/release-notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Verify SHA256SUMS
@@ -94,7 +107,7 @@ jobs:
         run: python scripts/test_crowd.py --minimal
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: needs.build.outputs.release == 'true'
     needs: [build, smoke-test, crowd-test]
     runs-on: ubuntu-latest
     permissions:
@@ -104,18 +117,19 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Create GitHub Release
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
-          # Works both for `git push --tags` and for a release drafted in the
-          # GitHub UI (which creates the tag and the release before CI runs).
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/server.jar dist/server.jar.sha256 dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file dist/release-notes.md
-          else
-            gh release create "$GITHUB_REF_NAME" dist/*.zip dist/server.jar dist/server.jar.sha256 dist/SHA256SUMS \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "$GITHUB_REF_NAME" \
-              --notes-file dist/release-notes.md
+          files=(dist/*.zip dist/server.jar dist/server.jar.sha256 dist/SHA256SUMS)
+          # The release exists already if it was made in the GitHub UI, or as a draft
+          # if an earlier run stopped halfway.
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file dist/release-notes.md
           fi
+          gh release upload "$TAG" "${files[@]}" --clobber
+          # Publishing comes last: releases/latest, which Crafty downloads from, never
+          # points to a release without server.jar.
+          gh release edit "$TAG" --draft=false --latest --target "$GITHUB_SHA" --notes-file dist/release-notes.md
