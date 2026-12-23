@@ -43,9 +43,15 @@ public final class ProbeCommand {
                     return say(c.getSource(), "at");
                 }))))
             .then(literal("join").then(argument("pos", Vec3Argument.vec3()).executes(c -> {
-                Probe.join(c.getSource().getServer(), c.getSource().getLevel(), Vec3Argument.getVec3(c, "pos"));
+                Probe.join(c.getSource().getServer(), c.getSource().getLevel(), Vec3Argument.getVec3(c, "pos"), false);
                 return say(c.getSource(), "join");
             })))
+            // loads the chunks for a later join. A spectator, because players tick and collect items while the game is frozen
+            .then(literal("watch").then(argument("pos", Vec3Argument.vec3()).executes(c -> {
+                Probe.join(c.getSource().getServer(), c.getSource().getLevel(), Vec3Argument.getVec3(c, "pos"), true);
+                return say(c.getSource(), "watch");
+            })))
+            .then(literal("ready").executes(c -> say(c.getSource(), Probe.chunksReady(c.getSource().getServer()) ? "ready" : "loading")))
             .then(literal("leave").executes(c -> {
                 Probe.leave(c.getSource().getServer());
                 return say(c.getSource(), "leave");

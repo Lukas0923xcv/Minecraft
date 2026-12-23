@@ -35,6 +35,8 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -70,6 +72,8 @@ public final class Probe {
     private static int blockCount;
     private static long blockHash;
     private static Connection playerConnection;
+    private static long chunkState;
+    private static int steadyTicks;
 
     private Probe() {
     }
@@ -89,6 +93,7 @@ public final class Probe {
     /** Called before the build commands of a scenario, so that the entities they summon get the same seeds and ids. */
     static void begin(MinecraftServer server, long newSeed) {
         seed = newSeed;
+        steadyTicks = 0;
         PLANNED.clear();
         reseed(server, 0);
     }
@@ -141,6 +146,9 @@ public final class Probe {
     public static void beforeTick(MinecraftServer server) {
         serverThread = Thread.currentThread();
         keepPlayerConnected();
+        if (!running) {
+            watchChunks(server);
+        }
         // The commands of a scenario may arrive in one tick or in several, so start again from fixed seeds here
         if (running && tick == 0 && server.tickRateManager().runsNormally()) {
             reseed(server, 1);
@@ -273,7 +281,8 @@ public final class Probe {
     }
 
     /** A survival player without a client: it stands still, but spawning, despawning, anger, trades and XP treat it as any other. */
-    static ServerPlayer join(MinecraftServer server, ServerLevel level, Vec3 pos) {
+    static ServerPlayer join(MinecraftServer server, ServerLevel level, Vec3 pos, boolean spectator) {
+        leave(server); // it joins twice: once so that the chunks load, and again in tick 0
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(new UUID(1, 2), "probe"), false);
         ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
         player.snapTo(pos.x, pos.y, pos.z, 0, 0);
@@ -286,10 +295,44 @@ public final class Probe {
             }
         };
         new EmbeddedChannel(sink, playerConnection);
+        steadyTicks = 0;
         server.getPlayerList().placeNewPlayer(playerConnection, player, cookie);
         server.getConnection().getConnections().add(playerConnection); // otherwise the player never ticks
         player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        if (spectator) {
+            player.setGameMode(GameType.SPECTATOR);
+        }
         return player;
+    }
+
+    /**
+     * Chunks load and unload in the background, and the tick takes random numbers for every loaded one, so a run has to wait:
+     * until everything near players ticks and the number of loaded chunks has not changed for a second.
+     */
+    static boolean chunksReady(MinecraftServer server) {
+        return steadyTicks >= 20;
+    }
+
+    private static void watchChunks(MinecraftServer server) {
+        long state = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            state = state * 1_000_003 + level.getChunkSource().getLoadedChunksCount();
+            int[] ticking = {0};
+            level.getChunkSource().chunkMap.forEachBlockTickingChunk(chunk -> ticking[0]++);
+            state = state * 1_000_003 + ticking[0];
+        }
+        boolean loaded = true;
+        int radius = server.getPlayerList().getSimulationDistance();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ChunkPos center = player.chunkPosition();
+            for (int x = center.x() - radius; x <= center.x() + radius; x++) {
+                for (int z = center.z() - radius; z <= center.z() + radius; z++) {
+                    loaded &= player.level().isPositionTickingWithEntitiesLoaded(ChunkPos.pack(x, z));
+                }
+            }
+        }
+        steadyTicks = loaded && state == chunkState ? steadyTicks + 1 : 0;
+        chunkState = state;
     }
 
     static void leave(MinecraftServer server) {

@@ -11,7 +11,8 @@ change in order, plus a hash of all containers and entities per tick. Two sides 
 
 Sides
   vanilla      Fabric Loader and the helper, nothing else
-  again        the same once more: shows that a scenario is repeatable, without that a comparison means nothing
+  again        the same once more (also again2, again3, ...): shows that a scenario is repeatable, without that a
+               comparison means nothing
   pack         every mod of the pack with the pack's settings
   +lithium     vanilla plus one mod (any mod id)
   pack-async   the pack without one mod (any mod id)
@@ -46,7 +47,7 @@ MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", 
            "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
 OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
 BAD_ANSWER = re.compile(r"<--\[HERE\]|Unknown or incomplete|Incorrect argument|Expected |Invalid |That position is not loaded|"
-                        r"Unable to |No entity was found|out of this world|Unknown ")
+                        r"unexpected error|Unable to |No entity was found|out of this world|Unknown ")
 SETTINGS = ["gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule random_tick_speed 0",
             "gamerule max_entity_cramming 24", "gamerule spawn_patrols false", "gamerule spawn_wandering_traders false",
             "gamerule spawn_phantoms false", "time set noon", "weather clear", "difficulty normal"]
@@ -82,7 +83,7 @@ def prepare(base: Path, cache: Path) -> None:
 
 def mods_of(side: str, base: Path) -> list[str]:
     everything = sorted(p.stem for p in (base / "mods").glob("*.jar") if p.stem != "parityprobe")
-    if side in ("vanilla", "again"):
+    if side == "vanilla" or re.fullmatch(r"again\d*", side):
         chosen = []
     elif side.startswith("+"):
         chosen = side[1:].split("+")
@@ -145,6 +146,12 @@ class Side:
         player = [cmd for cmd in scenario.build if cmd.startswith(("player: ", "probe join"))]
         self.commands([cmd for cmd in scenario.build if cmd not in player], x)
         self.commands(player, x, "probe at 0 ")
+        if player:
+            self.commands([cmd.replace("join", "watch") for cmd in player if cmd.startswith("probe join")], x)
+        deadline = time.time() + 120
+        while "ready" not in self.ask("probe ready", r"probe (ready|loading)"):
+            if time.time() > deadline:
+                raise RuntimeError(f"{self.side} {name}: the chunks did not finish loading")
         self.ask("seed", r"Seed")
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line)]:
             raise RuntimeError(f"{self.side} {name}: a build command failed: {bad[0]}")
@@ -239,6 +246,8 @@ def main() -> int:
     work = tmp / "work"
     work.mkdir()
     sides = ["vanilla"] + args.sides
+    for side in sides:
+        mods_of(side, tmp / "base")  # stops here if a name is wrong
     # Server.send prints every command; with several servers at once that is only noise
     with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
         jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds) for side in sides}
