@@ -1,6 +1,7 @@
 package io.github.lukas0923xcv.perfdash;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -12,7 +13,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,17 +32,20 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * perfdash: server-side, per-player performance dashboard.
  *
- * Any player toggles it with Sneak + Swap-offhand (Shift+F), /dashboard or the
- * button in the Quick Actions menu (G; data/perfdash/dialog/quick_actions.json).
- * It shows load per CPU core and CPU time per workload type (main tick,
+ * Any player toggles the live panel with Sneak + Swap-offhand (Shift+F), /dashboard or the
+ * button in the Quick Actions menu (G; data/perfdash/dialog/quick_actions.json). The same menu
+ * and /dashboard menu open the pages ({@link Pages}): start page and history.
+ * The panel shows load per CPU core and CPU time per workload type (main tick,
  * Async entities, C2ME chunks + lighting, vanilla workers, network, GC/JIT).
- * Vanilla clients need nothing: it is drawn with scoreboard-sidebar packets.
+ * Vanilla clients need nothing: the panel is drawn with scoreboard-sidebar packets, the pages are vanilla dialogs.
  */
 public final class PerfDash implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("perfdash");
 
     private static final Map<UUID, Integer> VIEWERS = new ConcurrentHashMap<>(); // player -> lines currently shown
+    private static final History HISTORY = new History();
     private static Sampler sampler;
+    private static Recorder recorder;
     private static Thread samplerThread;
     private static int refreshTicks = 20;
     private static boolean joinHint = true;
@@ -59,7 +62,9 @@ public final class PerfDash implements ModInitializer {
         MobTest.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            sampler = new Sampler(1000);
+            recorder = new Recorder(server, HISTORY,
+                    new HistoryFile(FabricLoader.getInstance().getGameDir().resolve("perfdash").resolve("history")));
+            sampler = new Sampler(1000, recorder);
             samplerThread = new Thread(sampler, "perfdash-sampler");
             samplerThread.setDaemon(true);
             samplerThread.setPriority(Thread.MIN_PRIORITY);
@@ -107,6 +112,15 @@ public final class PerfDash implements ModInitializer {
                             toggle(ctx.getSource().getPlayerOrException());
                             return 1;
                         })
+                        // For the pages: like /dashboard, but closes the page so the panel is visible.
+                        .then(Commands.literal("panel").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            toggle(player);
+                            Page.close(player);
+                            return 1;
+                        }))
+                        .then(Commands.literal("menu").executes(ctx -> open(ctx.getSource(), startPage(ctx.getSource()))))
+                        .then(historyCommand())
                         // Same panel as chat/console text (works from Crafty's console, used by CI).
                         .then(Commands.literal("print").executes(ctx -> {
                             ctx.getSource().sendSystemMessage(Sidebar.title(packVersion));
@@ -122,10 +136,52 @@ public final class PerfDash implements ModInitializer {
                                         .executes(ctx -> profile(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
                         .then(Commands.literal("selftest").executes(ctx -> {
                             String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
-                                    Sidebar.title(packVersion));
+                                    Sidebar.title(packVersion), List.of(startPage(ctx.getSource()),
+                                            historyPage(History.Range.TEN_MINUTES), historyPage(History.Range.DAY)));
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
                         }))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> historyCommand() {
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("history")
+                .executes(ctx -> open(ctx.getSource(), historyPage(History.Range.TEN_MINUTES)));
+        for (History.Range range : History.Range.values()) {
+            command.then(Commands.literal(range.id).executes(ctx -> open(ctx.getSource(), historyPage(range))));
+        }
+        return command;
+    }
+
+    private static Page startPage(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        return Pages.start(Sidebar.title(packVersion), now(source.getServer()), HISTORY,
+                player != null && VIEWERS.containsKey(player.getUUID()));
+    }
+
+    private static Page historyPage(History.Range range) {
+        return Pages.history(pageTitle("History"), HISTORY, range);
+    }
+
+    private static Component pageTitle(String name) {
+        return Component.literal(name).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+    }
+
+    /** Players get the page on screen, the console as text. */
+    private static int open(CommandSourceStack source, Page page) {
+        ServerPlayer player = source.getPlayer();
+        if (player != null) page.show(player);
+        else page.toText().forEach(line -> source.sendSystemMessage(Component.literal(line)));
+        return 1;
+    }
+
+    /** Version tag of the installed pack, such as v1.7.0. Empty if unknown. */
+    static String packVersion() {
+        return packVersion;
+    }
+
+    /** True while a load test runs, from any thread. The history marks these times, so nobody takes them for real lag. */
+    static boolean testRunning() {
+        return MobTest.running();
     }
 
     private static int profile(CommandSourceStack source, int seconds) {
@@ -138,16 +194,15 @@ public final class PerfDash implements ModInitializer {
         return 1;
     }
 
+    private static Pages.Now now(MinecraftServer server) {
+        Recorder.Counts counts = Recorder.count(server);
+        return new Pages.Now(tps, server.getAverageTickTimeNanos() / 1e6, sampler == null ? Sampler.Snapshot.EMPTY : sampler.latest(),
+                counts.mobs(), counts.entities(), counts.chunks(), server.getPlayerCount(), server.getMaxPlayers());
+    }
+
     private static List<Sidebar.Line> snapshotLines(MinecraftServer server, boolean corePercent) {
-        double mspt = server.getAverageTickTimeNanos() / 1e6;
-        int entities = 0;
-        int chunks = 0;
-        for (ServerLevel level : server.getAllLevels()) {
-            for (var ignored : level.getAllEntities()) entities++;
-            chunks += level.getChunkSource().getLoadedChunksCount();
-        }
-        return Sidebar.render(sampler == null ? Sampler.Snapshot.EMPTY : sampler.latest(), tps, mspt,
-                entities, chunks, server.getPlayerList().getPlayerCount(), corePercent);
+        Pages.Now now = now(server);
+        return Sidebar.render(now.load(), now.tps(), now.mspt(), now.entities(), now.chunks(), now.players(), corePercent);
     }
 
     /** Called on the server thread. */
@@ -163,6 +218,7 @@ public final class PerfDash implements ModInitializer {
     }
 
     private static void onTick(MinecraftServer server) {
+        if (recorder != null) recorder.onTick();
         if (server.getTickCount() % refreshTicks != 0) return;
 
         long now = System.nanoTime();

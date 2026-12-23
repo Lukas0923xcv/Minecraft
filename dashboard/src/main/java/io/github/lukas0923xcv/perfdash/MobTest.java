@@ -79,8 +79,12 @@ final class MobTest {
     private record Sample(int mobs, double mspt, double tps) {
     }
 
-    private static MobTest current;
+    private static volatile MobTest current; // running() is also called from the sampler thread
     private static long tickStart;
+
+    static boolean running() {
+        return current != null;
+    }
 
     static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
