@@ -39,7 +39,7 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           python scripts/build.py --tag update-check
-          python scripts/smoke_test.py dist/*.zip --prefetch-vanilla --load-test --heap 4G --summary "$RUNNER_TEMP/smoke.md"
+          python scripts/smoke_test.py dist/*.zip --prefetch-vanilla --load-test --mob-test --heap 4G --summary "$RUNNER_TEMP/smoke.md"
           { echo; echo "---"; echo "<details><summary>Smoke test on the new pins (passed)</summary>"; echo; cat "$RUNNER_TEMP/smoke.md"; echo "</details>"; } >> "$RUNNER_TEMP/update-summary.md"
           rm -rf dist
       - name: Open / update PR
