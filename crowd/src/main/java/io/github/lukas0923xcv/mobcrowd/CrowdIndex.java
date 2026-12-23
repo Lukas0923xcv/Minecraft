@@ -117,12 +117,14 @@ public final class CrowdIndex {
         int from = hits.count();
         boolean done = false;
         boolean usable = false;
+        int orders = 0;
         for (int i = 0; i < OPTIMISTIC_TRIES && !done; i++) {
             long stamp = this.lock.tryOptimisticRead();
             if (stamp != 0L) {
                 hits.setCount(from);
                 this.find(except, box, hits);
                 usable = !this.disposed;
+                orders = this.nextOrder;
                 done = this.lock.validate(stamp);
             } else {
                 Thread.onSpinWait();
@@ -134,12 +136,13 @@ public final class CrowdIndex {
                 hits.setCount(from);
                 this.find(except, box, hits);
                 usable = !this.disposed;
+                orders = this.nextOrder;
             } finally {
                 this.lock.unlockRead(stamp);
             }
         }
         if (usable) {
-            hits.accept(from, scope);
+            hits.accept(from, orders, scope);
         } else {
             hits.setCount(from);
         }

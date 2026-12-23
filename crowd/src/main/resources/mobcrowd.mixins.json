@@ -6,6 +6,7 @@
   "server": [
     "EntityMixin",
     "EntitySectionMixin",
+    "EntitySectionStorageMixin",
     "LevelMixin",
     "LivingEntityMixin",
     "PersistentEntitySectionManagerAccessor",

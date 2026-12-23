@@ -74,6 +74,7 @@ LOG_LINE = re.compile(r"^\[[\d:]+\] \[(?P<thread>[^/\]]+)/(?P<level>[A-Z]+)\]")
 
 class Server:
     def __init__(self, cmd: list[str], cwd: Path, log: Path):
+        self.cwd = cwd
         self.lines: list[str] = []
         self.q: queue.Queue[str] = queue.Queue()
         self.logf = log.open("w", encoding="utf-8")
@@ -225,6 +226,11 @@ def load_test(srv: Server, report: list[str], problems: list[str], entities: int
     if not any("Mobs" in l for l in panel):
         problems.append(f"/dashboard print shows no Mobs load under entity load: {panel}")
     report += ["", "In-game dashboard (`/dashboard print`) under entity load:", "", "```"] + panel + ["```"]
+    written = srv.command("dashboard profile 5", r"Profile (written to (.*)|failed.*)", 60)
+    if not written or not written.group(2):
+        problems.append(f"/dashboard profile failed: {written and written.group(0)}")
+    elif "== Async-Tick-Pool-Thread" not in (srv.cwd / written.group(2)).read_text():
+        problems.append("/dashboard profile has no samples of the mob threads")
 
     # Chunk generation throughput (C2ME + ScalableLux)
     srv.send("kill @e[type=!minecraft:player]")

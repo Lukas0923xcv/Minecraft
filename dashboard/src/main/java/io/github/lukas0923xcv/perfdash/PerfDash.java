@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.perfdash;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -7,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -113,12 +115,27 @@ public final class PerfDash implements ModInitializer {
                             }
                             return 1;
                         }))
+                        .then(Commands.literal("profile")
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .executes(ctx -> profile(ctx.getSource(), 20))
+                                .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 120))
+                                        .executes(ctx -> profile(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
                         .then(Commands.literal("selftest").executes(ctx -> {
                             String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
                                     Sidebar.title(packVersion));
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
                         }))));
+    }
+
+    private static int profile(CommandSourceStack source, int seconds) {
+        MinecraftServer server = source.getServer();
+        if (!Profile.start(seconds, result -> server.execute(() -> source.sendSystemMessage(Component.literal(result))))) {
+            source.sendFailure(Component.literal("A profile is being recorded already."));
+            return 0;
+        }
+        source.sendSystemMessage(Component.literal("Recording a profile for " + seconds + " seconds."));
+        return 1;
     }
 
     private static List<Sidebar.Line> snapshotLines(MinecraftServer server, boolean corePercent) {
