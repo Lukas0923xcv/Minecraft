@@ -42,7 +42,7 @@ Every player can open a live load panel in the sidebar on the right of the scree
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
-⚙ Server load
+⚙ Server load  v1.7.0                 <- installed version of this pack
 Cores                     1.1 / 4     <- CPU cores this server process uses / available
 █████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒                  <- the same as a bar
 TPS 20.0                MSPT 16.2     <- tick rate, ms per tick (budget 50)
@@ -78,6 +78,9 @@ The types are:
 * **Other**: spark, Chunky, misc. threads
 
 `dashboard print` has the same layout, plus the exact percentage per core.
+
+The version in the title is read from `pack/installed.txt` when the server starts, so it is the release
+that is really running, also right after an update.
 
 How it works, and why no client mod is needed: vanilla clients can't get new keybinds, but the
 server sees the offhand-swap packet and the player's sneak state, so this key combination works for
