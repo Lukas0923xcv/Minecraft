@@ -56,7 +56,9 @@ public final class PerfDash implements ModInitializer {
     public void onInitialize() {
         loadConfig();
         packVersion = readPackVersion();
+        LoadTest.registerEvents();
         MobTest.register();
+        LoadTests.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             sampler = new Sampler(1000);
@@ -188,6 +190,11 @@ public final class PerfDash implements ModInitializer {
             }
             e.setValue(Sidebar.update(p, lines, e.getValue(), title));
         }
+    }
+
+    /** Such as "v1.7.0", or empty if the server was started without the pack launcher. */
+    static String packVersion() {
+        return packVersion;
     }
 
     /** The pack launcher (server.jar) writes "# v1.2.3" as the first line before the server starts. */
