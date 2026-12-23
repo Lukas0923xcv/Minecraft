@@ -97,29 +97,28 @@ public final class PerfDash implements ModInitializer {
                         })
                         // Same panel as chat/console text (works from Crafty's console, used by CI).
                         .then(Commands.literal("print").executes(ctx -> {
-                            for (Component line : snapshotLines(ctx.getSource().getServer())) {
-                                ctx.getSource().sendSystemMessage(line);
+                            for (Sidebar.Line line : snapshotLines(ctx.getSource().getServer(), true)) {
+                                ctx.getSource().sendSystemMessage(line.asText());
                             }
                             return 1;
                         }))
                         .then(Commands.literal("selftest").executes(ctx -> {
-                            String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer()));
+                            String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false));
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
                         }))));
     }
 
-    private static List<Component> snapshotLines(MinecraftServer server) {
+    private static List<Sidebar.Line> snapshotLines(MinecraftServer server, boolean corePercent) {
         double mspt = server.getAverageTickTimeNanos() / 1e6;
-        double budget = server.tickRateManager().millisecondsPerTick();
         int entities = 0;
         int chunks = 0;
         for (ServerLevel level : server.getAllLevels()) {
             for (var ignored : level.getAllEntities()) entities++;
             chunks += level.getChunkSource().getLoadedChunksCount();
         }
-        return Sidebar.render(sampler == null ? Sampler.Snapshot.EMPTY : sampler.latest(), tps, mspt, budget,
-                entities, chunks, server.getPlayerList().getPlayerCount());
+        return Sidebar.render(sampler == null ? Sampler.Snapshot.EMPTY : sampler.latest(), tps, mspt,
+                entities, chunks, server.getPlayerList().getPlayerCount(), corePercent);
     }
 
     /** Called on the server thread. */
@@ -128,8 +127,9 @@ public final class PerfDash implements ModInitializer {
             Sidebar.hide(player);
         } else {
             VIEWERS.put(player.getUUID(), 0);
-            Sidebar.show(player, List.of(Component.literal("sampling…").withStyle(ChatFormatting.DARK_GRAY)), Sidebar.title());
-            VIEWERS.put(player.getUUID(), 1);
+            List<Sidebar.Line> lines = snapshotLines(player.level().getServer(), false);
+            Sidebar.show(player, lines, Sidebar.title());
+            VIEWERS.put(player.getUUID(), Math.min(lines.size(), Sidebar.MAX_LINES));
         }
     }
 
@@ -148,7 +148,7 @@ public final class PerfDash implements ModInitializer {
 
         if (VIEWERS.isEmpty() || sampler == null) return;
 
-        List<Component> lines = snapshotLines(server);
+        List<Sidebar.Line> lines = snapshotLines(server, false);
         Component title = Sidebar.title();
 
         for (Map.Entry<UUID, Integer> e : VIEWERS.entrySet()) {

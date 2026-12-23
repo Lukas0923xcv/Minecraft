@@ -38,23 +38,42 @@ Every player can open a live load panel in the sidebar on the right of the scree
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
-⚙ Server load (Shift+F)
-TPS 20.0  MSPT 20.3                  <- tick rate, ms per tick (budget 50)
-CPU  37% host ·  36% server          <- whole machine / this server process
- 0 ██▌···  41%   1 ██▎···  38%      <- load per CPU core (Linux /proc/stat)
- 2 ██▏···  35%   3 ██▏···  36%
-by type (100% = 1 core)              <- CPU time per workload type:
-Main tick 41%                        <-   server main thread (redstone, block entities, game loop)
-Entities 97%                         <-   Async entity workers
-Chunks+Light 0%                      <-   C2ME chunk load/gen/IO + ScalableLux lighting
-Vanilla workers 0%                   <-   vanilla Worker-Main / IO-Worker pools
-Network 0%                           <-   Netty IO (VMP)
-GC / JIT 4%                          <-   JVM-internal: garbage collector, JIT compiler
-Other 0%                             <-   spark, Chunky, misc. threads
-3015 entities · 144 chunks · 0 on
+⚙ Server load
+Cores                     1.1 / 4     <- CPU cores this server process uses / available
+█████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒                  <- the same as a bar
+TPS 20.0                MSPT 16.2     <- tick rate, ms per tick (budget 50)
+
+█ █ █ █                               <- one block per CPU core, colored by load (Linux /proc/stat)
+
+Main thread                   0.3     <- load per type, in cores (types below 0.05 are hidden)
+Mobs                          0.7
+
+3006 entities · 144 chunks · 0 on
 ```
 
-(Real output from the CI load test: 3,000 mobs on 4 cores. The entity work is spread over all cores.)
+(Numbers from the smoke test's load test: 3,000 mobs on 4 cores. The empty lines that keep the
+panel height fixed are left out here.)
+
+| Color | Cores, bar | MSPT | TPS |
+|---|---|---|---|
+| green | below 60% | below 25 | from 19.5 |
+| yellow | 60–85% | 25–50 | 15–19.5 |
+| red | above 85% | above 50 | below 15 |
+
+A gray block is an idle core (below 5%). The blocks show the whole host, so other programs on the
+machine count there but not in the "Cores" line.
+
+The types are:
+
+* **Main thread**: redstone, block entities, game loop
+* **Mobs**: Async entity workers
+* **World gen + light**: C2ME chunk load/gen/IO and ScalableLux lighting
+* **Vanilla workers**: vanilla Worker-Main / IO-Worker pools
+* **Network**: Netty IO (VMP)
+* **GC / JIT**: JVM-internal garbage collector and JIT compiler
+* **Other**: spark, Chunky, misc. threads
+
+`dashboard print` has the same layout, plus the exact percentage per core.
 
 How it works, and why no client mod is needed: vanilla clients can't get new keybinds, but the
 server sees the offhand-swap packet and the player's sneak state, so this key combination works for
