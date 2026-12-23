@@ -185,6 +185,7 @@
         nameCell.textContent = name;
         const buttons = row.insertCell();
         buttons.className = "text-right";
+        buttons.style.whiteSpace = "normal"; // the theme hides them behind a scrollbar on phones
         buttons.append(
           button("Run", "ph-fill ph-play", "btn-success run-script", () => run(name)),
           button("Edit", "ph-bold ph-pencil-simple", "btn-info", () => edit(name)),
