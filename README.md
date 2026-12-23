@@ -140,11 +140,12 @@ of others, every tick:
   per mob. They are copied whenever vanilla changes the original.
 * Pushes are added up in plain numbers, in the same order. Vanilla creates a new vector object per push; here
   that happens once, when something reads the motion.
-* The arithmetic of the pushes runs without branches, so the CPU does several neighbours at once.
+* Comparing the boxes and calculating the pushes run without branches, so the CPU does several neighbours at
+  once.
 * "Does this chunk tick?" and "is this mob pushable?" are answered once instead of several times per push, and
   a server-wide lock that Async puts around every team lookup is gone.
-* Each thread remembers the last chunks and entity sections it looked up. Vanilla does that for chunks on its
-  main thread; C2ME and Async search again every time.
+* Each thread remembers the last chunks and entity sections it looked up, and which chunks tick. Vanilla
+  does that for chunks on its main thread; C2ME and Async search again every time.
 * Searches take no lock. If another thread moves a mob meanwhile, only that mob is looked at again.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.

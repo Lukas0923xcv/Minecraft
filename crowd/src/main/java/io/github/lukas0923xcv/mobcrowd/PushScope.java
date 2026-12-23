@@ -82,10 +82,10 @@ public final class PushScope {
     private boolean quick;
     private ServerLevel level;
     /** A chunk that is known to tick. Crowds are mostly inside one, which makes this the only question. */
-    private double tickingMinX;
-    private double tickingMaxX;
-    private double tickingMinZ;
-    private double tickingMaxZ;
+    double tickingMinX;
+    double tickingMaxX;
+    double tickingMinZ;
+    double tickingMaxZ;
 
     private double[] pushX = new double[64];
     private double[] pushZ = new double[64];
@@ -125,18 +125,17 @@ public final class PushScope {
         }
     }
 
+    /** Whether every mob with the flag {@link Body#TARGET} in the known ticking chunk is accepted. */
+    boolean isQuick() {
+        return this.quick && !MobCrowd.VERIFY;
+    }
+
     /**
      * Whether vanilla's search would return this neighbour, given that the boxes touch.
      *
      * @param x its position, like the flags as they were when the boxes were compared
      */
     boolean accepts(Body body, int flags, double x, double z) {
-        return this.quick && (flags & Body.TARGET) != 0 && !MobCrowd.VERIFY
-            && x >= this.tickingMinX && x < this.tickingMaxX && z >= this.tickingMinZ && z < this.tickingMaxZ
-            || this.lookUp(body, flags, x, z);
-    }
-
-    private boolean lookUp(Body body, int flags, double x, double z) {
         Entity neighbour = body.entity;
         if (this.quick && (flags & Body.TARGET) != 0) {
             boolean accepted = this.isTicking(neighbour, x, z);

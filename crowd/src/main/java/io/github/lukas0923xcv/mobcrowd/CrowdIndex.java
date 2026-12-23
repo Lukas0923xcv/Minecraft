@@ -143,25 +143,23 @@ public final class CrowdIndex {
             hits.setCount(from);
             int writes = this.version >>> 1;
             VarHandle.loadLoadFence();
-            this.find(except, box, hits);
+            this.find(box, hits);
             VarHandle.loadLoadFence();
-            done = this.version == writes << 1 || this.catchUp(writes, except, box, hits);
+            done = this.version == writes << 1 || this.catchUp(writes, box, hits);
         }
-        int orders = this.nextOrder;
         boolean usable = !this.disposed;
         if (!done) {
             long stamp = this.lock.readLock();
             try {
                 hits.setCount(from);
-                this.find(except, box, hits);
-                orders = this.nextOrder;
+                this.find(box, hits);
                 usable = !this.disposed;
             } finally {
                 this.lock.unlockRead(stamp);
             }
         }
         if (usable) {
-            hits.accept(from, orders, scope);
+            hits.accept(from, except, scope);
         } else {
             hits.setCount(from);
         }
@@ -174,7 +172,7 @@ public final class CrowdIndex {
      *
      * @return false if everything has to be read again
      */
-    private boolean catchUp(int seen, Body except, AABB box, Hits hits) {
+    private boolean catchUp(int seen, AABB box, Hits hits) {
         for (int i = 0; i < REMEMBERED; i++) {
             int version = this.version;
             VarHandle.loadLoadFence();
@@ -197,7 +195,7 @@ public final class CrowdIndex {
                 }
                 if (body == null) {
                     hits.addGone(order);
-                } else if (body != except) {
+                } else {
                     Entity entity = body.entity;
                     if (entity.getBoundingBox().intersects(box)) {
                         hits.ensureRoom(1);
@@ -260,23 +258,23 @@ public final class CrowdIndex {
         this.nextOrder = next;
     }
 
-    private void find(Body except, AABB box, Hits hits) {
-        this.findIn(WIDE, except, box, hits);
+    private void find(AABB box, Hits hits) {
+        this.findIn(WIDE, box, hits);
         long minX = gridLine(box.minX - this.maxWidth - SLACK);
         long minZ = gridLine(box.minZ - this.maxWidth - SLACK);
         long maxX = Math.min(gridLine(box.maxX), minX + MASK);
         long maxZ = Math.min(gridLine(box.maxZ), minZ + MASK);
         for (long x = minX; x <= maxX; x++) {
             for (long z = minZ; z <= maxZ; z++) {
-                this.findIn(cell(x, z), except, box, hits);
+                this.findIn(cell(x, z), box, hits);
             }
         }
     }
 
-    private void findIn(int column, Body except, AABB box, Hits hits) {
+    private void findIn(int column, AABB box, Hits hits) {
         Cell cell = this.cells[column];
         if (cell != null) {
-            cell.find(except, box, hits);
+            cell.find(box, hits);
         }
     }
 

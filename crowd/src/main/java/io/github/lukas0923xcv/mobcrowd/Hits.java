@@ -3,21 +3,26 @@ package io.github.lukas0923xcv.mobcrowd;
 import java.util.Arrays;
 
 /**
- * The neighbours one search found. They are stored as they were found, cell by cell, and {@link #sequence}
+ * The mobs one search looked at. They are stored as they were found, cell by cell, and {@link #sequence}
  * has the order of the list that vanilla would get.
  */
 final class Hits {
+    private static final long INFINITY = Double.doubleToRawLongBits(Double.POSITIVE_INFINITY);
+
     private int count;
     int[] tags = new int[64];
     double[] xs = new double[64];
     double[] zs = new double[64];
     Body[] bodies = new Body[64];
+    /** Above 0 if the boxes touch. */
+    double[] overlaps = new double[64];
 
     int accepted;
     int[] sequence = new int[64];
     /** The flags that all accepted hits have. */
     int commonFlags = -1;
 
+    private double[] scratch = new double[64];
     private long[] marks = new long[4];
     /** Where the hit with a given order is in the arrays above. */
     private int[] places = new int[this.marks.length * Long.SIZE];
@@ -37,6 +42,21 @@ final class Hits {
         this.count = count;
     }
 
+    /** Makes room for this many more. @return the place of the first one */
+    int append(int more) {
+        this.ensureRoom(more);
+        int at = this.count;
+        this.count += more;
+        return at;
+    }
+
+    double[] scratch(int size) {
+        if (size > this.scratch.length) {
+            this.scratch = new double[Math.max(size, this.scratch.length * 2)];
+        }
+        return this.scratch;
+    }
+
     void ensureRoom(int more) {
         int needed = this.count + more;
         if (needed > this.tags.length) {
@@ -45,6 +65,7 @@ final class Hits {
             this.xs = Arrays.copyOf(this.xs, length);
             this.zs = Arrays.copyOf(this.zs, length);
             this.bodies = Arrays.copyOf(this.bodies, length);
+            this.overlaps = Arrays.copyOf(this.overlaps, length);
             this.sequence = Arrays.copyOf(this.sequence, length);
         }
     }
@@ -61,16 +82,21 @@ final class Hits {
         this.xs[i] = x;
         this.zs[i] = z;
         this.bodies[i] = body;
+        this.overlaps[i] = 1.0;
     }
 
     /**
      * Keeps the hits from {@code from} on that the scope accepts, in the order of the section list. That
      * order is known from the tags, so this sorts by marking one bit per hit and reading the bits back.
      *
-     * @param orders one more than the highest order there can be
+     * @param except the mob that searches
      */
-    void accept(int from, int orders, PushScope scope) {
-        int words = (orders + Long.SIZE - 1) / Long.SIZE;
+    void accept(int from, Body except, PushScope scope) {
+        int highest = 0;
+        for (int i = from; i < this.count; i++) {
+            highest = Math.max(highest, this.tags[i]);
+        }
+        int words = (highest >>> Cell.FLAG_BITS + 6) + 1;
         if (words > this.marks.length) {
             this.marks = new long[Math.max(words, this.marks.length * 2)]; // all marks are cleared at this point
             this.places = new int[this.marks.length * Long.SIZE];
@@ -81,18 +107,40 @@ final class Hits {
         int[] tags = this.tags;
         double[] xs = this.xs;
         double[] zs = this.zs;
+        Body[] bodies = this.bodies;
+        double[] overlaps = this.overlaps;
         int count = this.count;
         int common = this.commonFlags;
+        boolean quick = scope.isQuick();
+        double minX = scope.tickingMinX;
+        double maxX = scope.tickingMaxX;
+        double minZ = scope.tickingMinZ;
+        double maxZ = scope.tickingMaxZ;
         for (int i = from; i < count; i++) {
             int tag = tags[i];
             int order = tag >>> Cell.FLAG_BITS;
-            if ((tag & Cell.GONE) == 0 && scope.accepts(this.bodies[i], tag, xs[i], zs[i])) {
-                common &= tag;
-                marks[order >> 6] |= 1L << order;
-                places[order] = i;
-            } else {
-                marks[order >> 6] &= ~(1L << order); // an earlier hit of a mob that moved meanwhile
+            Body body = bodies[i];
+            double x = xs[i];
+            double z = zs[i];
+            long accepted = isPositive(overlaps[i]);
+            // Nearly every mob is an ordinary one in the same chunk, so the CPU predicts this branch. Whether
+            // the boxes touch is close to random at the edge of a crowd, so that has no branch.
+            // null: it left while the cell was copied
+            if (!quick || (tag & (Body.TARGET | Cell.GONE)) != Body.TARGET || body == null || body == except
+                || !(x >= minX && x < maxX && z >= minZ && z < maxZ)) {
+                if (accepted != 0 && (body == null || body == except || (tag & Cell.GONE) != 0
+                    || !scope.accepts(body, tag, x, z))) {
+                    accepted = 0;
+                }
+                minX = scope.tickingMinX;
+                maxX = scope.tickingMaxX;
+                minZ = scope.tickingMinZ;
+                maxZ = scope.tickingMaxZ;
             }
+            // a mob that moved meanwhile was found before, so its mark is cleared as well as set
+            marks[order >> 6] = marks[order >> 6] & ~(1L << order) | accepted << order;
+            places[order] = i;
+            common &= tag | (int) accepted - 1;
         }
         this.commonFlags = common;
         int[] sequence = this.sequence;
@@ -109,6 +157,12 @@ final class Hits {
             }
         }
         this.accepted = accepted;
+    }
+
+    /** 1 if {@code value > 0.0} and otherwise 0, also for NaN. The bits of positive doubles are 1 to INFINITY. */
+    private static long isPositive(double value) {
+        long bits = Double.doubleToRawLongBits(value) - 1;
+        return (~bits & bits - INFINITY) >>> 63;
     }
 
     /** For a hit that already comes in the right order. */
