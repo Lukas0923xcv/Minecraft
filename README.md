@@ -355,6 +355,8 @@ smoke test (below).
 modpack.toml              single source of truth: MC/Java/Fabric versions, mods + pins + sha512, thread knob
 server/                   copied into the zip: config/, server.properties, eula.txt (eula=false)
 scripts/build.py          modpack.toml -> dist/<zip>, server.jar, SHA256SUMS, release-notes.md (fails on any hash mismatch)
+tests.toml                the tests CI runs
+scripts/plan_tests.py     picks the tests CI still has to run
 scripts/release_version.py decides in CI whether a run publishes a release
 scripts/update.py         finds newer compatible builds on Modrinth/Fabric and rewrites modpack.toml
 scripts/build_launcher.py builds server.jar: Fabric launcher + all pack files + launcher/
@@ -380,7 +382,7 @@ python scripts/build.py --tag dev
 ```
 
 ```bash
-python scripts/smoke_test.py dist/minecraft-server-26.3-dev.zip --load-test
+python scripts/smoke_test.py dist/minecraft-server-26.3-dev.zip --load-test --mob-test
 ```
 
 The build is reproducible: same commit, same zip (sorted entries, fixed timestamps, pinned hashes).
@@ -399,8 +401,11 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
   missing, so there's no silent downgrade and no partial pack. Then check that the config keys still exist,
   and that `server/server.properties` still matches the defaults of the new version.
 * **Release:** raise `[pack] version` in [`modpack.toml`](modpack.toml), usually in the pull request with the change.
-  Once that is on `main`, CI runs all tests, builds the files, creates the tag and publishes the release, about
-  10 minutes later. If a test fails, nothing is published. Without a new version number, nothing is released.
+  Once that is on `main`, CI builds the files, creates the tag and publishes the release. That takes about a
+  minute if the pull request was up to date with `main`, because its test results still count. Otherwise the
+  affected tests run again first. If a test fails, nothing is published. Without a new version number, nothing
+  is released. Several merges in a row are fine: each new version gets its release, and only the highest
+  version becomes "latest".
 
 ## CI checks
 
@@ -408,14 +413,26 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
 
 1. **build**: downloads every file and verifies it against `modpack.toml` (sha512 for mods, sha256
    for the Fabric launcher), builds the zip, and checks `SHA256SUMS`.
-2. **smoke-test** (Java 25): updates an old server folder through `server.jar` (`test_update.py`), then starts the server headless in a temp dir with `eula=true` and the flags from
-   `jvm-flags.txt`, waits for `Done`, runs `async stats` and `spark tps` over stdin, then runs a
-   **load test**: summons 3000 mobs into 64 force-loaded chunks, runs `mobtest`, then pre-generates about 3700 chunks
-   with Chunky. MSPT and chunks/s go to the job summary. It then sends `stop`. The job fails on a crash,
-   a non-zero exit, a missing mod, any ERROR/FATAL log line, any incompatibility, mixin-failure or
-   threading-violation warning, or missing pool start-up lines. For the dashboard, it checks that the
-   Shift+F hook was applied, renders the panel with `dashboard print` (idle and under load, shown
-   in the job summary), and runs `dashboard selftest`, which round-trips every sidebar packet through
-   the game's network codecs.
-3. **crowd-test**: `test_crowd.py`, once with the pack's mods except Async and once with plain vanilla.
-4. **release** (only on `main` with a new `[pack] version`, and only if 1 to 3 passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.
+2. **The tests in [`tests.toml`](tests.toml)**, each in its own job, all at the same time (Java 25):
+   * **update**: updates an old server folder through `server.jar` (`test_update.py`).
+   * **load**: `smoke_test.py` starts the server headless in a temp dir with `eula=true` and the flags from
+     `jvm-flags.txt`, waits for `Done`, runs `async stats` and `spark tps` over stdin, summons 3000 mobs into
+     64 force-loaded chunks, then pre-generates about 3700 chunks with Chunky. MSPT and chunks/s go to the job
+     summary. It then sends `stop`. The job fails on a crash, a non-zero exit, a missing mod, any ERROR/FATAL
+     log line, any incompatibility, mixin-failure or threading-violation warning, or missing pool start-up
+     lines. For the dashboard, it checks that the Shift+F hook was applied, renders the panel with
+     `dashboard print` (idle and under load, shown in the job summary), and runs `dashboard selftest`, which
+     round-trips every sidebar packet through the game's network codecs.
+   * **mobtest**: the same start and checks, with a full `/mobtest` instead of the load test.
+   * **crowd-pack-1/2, crowd-vanilla-1/2**: `test_crowd.py` in two halves, with the pack's mods except Async
+     and with plain vanilla.
+3. **release** (only on `main` with a new `[pack] version`, and only if every test passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.
+
+A test that already passed with exactly the same input isn't repeated. The input is every file in the repo that
+can change its result, plus the JDK version; `python scripts/plan_tests.py --list` shows the files. That way the
+run on `main` reuses the results of the pull request, and a change to the README runs no test at all. The job
+summary links to the run where a skipped test passed. To repeat all of them, start the **build** workflow by hand
+on the Actions page.
+
+**Add a test:** write a script that exits with 0 if it passed and add an entry to `tests.toml`. The workflow
+doesn't change, and releases wait for the new test automatically. Keep it under about 4 minutes or split it.
