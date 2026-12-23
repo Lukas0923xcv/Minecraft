@@ -55,6 +55,9 @@ ALLOW_PATTERNS = [
     r"Cancelled mixin com\.ishland\.c2me\.fixes\.worldgen\.threading_issues\.mixin\.threading_detections\.random_instances\.MixinWorld",
     # Sandboxes without access to Mojang's auth services (not an issue in CI or on a real host).
     r"Minecraft Services Discovery", r"minecraftservices\.com", r"Services are unavailable",
+    # Vanilla logs this when a dungeon is generated on top of a chest, vault or trial spawner, which its
+    # spawner can't replace. Harmless, and it depends on the random seed (reproduced on 26.3 without mods).
+    r"Failed to fetch mob spawner entity at \(",
     # The load test deliberately overloads the server.
     r"Can't keep up!",
 ]
@@ -176,12 +179,13 @@ def mob_test(srv: Server, report: list[str]) -> list[str]:
         srv.send("mobtest stop")
         return [f"mobtest gave no result: {done.group(1) if done else 'timeout'}"]
     left = srv.command("execute if entity @e[tag=perfdash_mobtest]", r"Test (passed|failed)", 20)
-    glass = srv.command("execute if blocks -6 149 -6 6 155 6 -6 170 -6 all", r"Test (passed|failed)", 20)
+    # The cage sits higher than y=149 where a mountain is in the way, so look for its glass up to the build limit.
+    glass = srv.command("fill -6 149 -6 6 319 6 air replace glass", r"No blocks were filled|Successfully filled \d+", 20)
     problems = []
     if not left or left.group(1) != "failed":
         problems.append("mobtest left mobs behind")
-    if not glass or glass.group(1) != "passed":
-        problems.append("mobtest left cage blocks behind")
+    if not glass or glass.group(0) != "No blocks were filled":
+        problems.append(f"mobtest left cage blocks behind: {glass.group(0) if glass else 'no answer'}")
     return problems
 
 
