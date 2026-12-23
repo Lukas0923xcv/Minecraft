@@ -203,6 +203,10 @@ def write_modpack(pack: dict, path: Path = MODPACK) -> None:
     out.append("# mobcrowd: neighbour index for crowded mobs, built from crowd/ by build_dashboard.py")
     out.append("# against the same jars as the dashboard.")
     out.append(f"version = {_q(pack['crowd']['version'])}")
+    out.append("")
+    out.append("[drops]")
+    out.append("# dropindex: merge index for dropped items and XP orbs, built from drops/ the same way.")
+    out.append(f"version = {_q(pack['drops']['version'])}")
     for dep in pack["dashboard"]["compile"]:
         out.append("")
         out.append("[[dashboard.compile]]")

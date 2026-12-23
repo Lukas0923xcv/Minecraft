@@ -1,9 +1,18 @@
 package io.github.lukas0923xcv.exactmobs.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.lukas0923xcv.exactmobs.EntityState;
 import io.github.lukas0923xcv.exactmobs.Hooks;
 import io.github.lukas0923xcv.exactmobs.Rec;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +37,14 @@ public abstract class EntityMixin implements EntityState {
     /** Only while the mobs of its level tick. */
     @Unique
     private Rec exact$rec;
+
+    @Unique
+    private boolean exact$expectNoBlock;
+    @Shadow
+    private EntityDimensions dimensions;
+
+    @Shadow
+    protected abstract AABB makeBoundingBox(Vec3 position);
 
     @Inject(method = "getDeltaMovement", at = @At("HEAD"))
     private void exact$beforeRead(CallbackInfoReturnable<Vec3> cir) {
@@ -94,6 +111,52 @@ public abstract class EntityMixin implements EntityState {
         Rec rec = this.exact$rec;
         if (rec != null) {
             Hooks.changed(rec);
+        }
+    }
+
+    @WrapMethod(method = "collide")
+    private Vec3 exact$collide(Vec3 movement, Operation<Vec3> original) {
+        Rec rec = this.exact$rec;
+        return rec == null ? original.call(movement) : Hooks.collide(rec, movement, original::call);
+    }
+
+    @WrapOperation(method = "checkSupportingBlock", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/level/Level;findSupportingBlock(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/Optional;"))
+    private Optional<BlockPos> exact$findSupportingBlock(Level level, Entity self, AABB box, Operation<Optional<BlockPos>> original) {
+        Rec rec = this.exact$rec;
+        return rec == null ? original.call(level, self, box)
+            : Hooks.findSupportingBlock(rec, box, () -> original.call(level, self, box));
+    }
+
+    @WrapMethod(method = "isInWall")
+    private boolean exact$isInWall(Operation<Boolean> original) {
+        Rec rec = this.exact$rec;
+        return rec == null ? original.call() : Hooks.isInWall(rec, this.dimensions.width(), original::call);
+    }
+
+    @WrapMethod(method = "checkInsideBlocks(Ljava/util/List;Lnet/minecraft/world/entity/InsideBlockEffectApplier$StepBasedCollector;)V")
+    private void exact$checkInsideBlocks(List<?> movements, InsideBlockEffectApplier.StepBasedCollector effects, Operation<Void> original) {
+        Rec rec = this.exact$rec;
+        if (rec != null) {
+            boolean air = true;
+            for (int i = 0; i < movements.size() && air; i++) {
+                MovementAccessor movement = (MovementAccessor) movements.get(i);
+                air = Hooks.isInAir(rec, this.makeBoundingBox(movement.exact$from()), this.makeBoundingBox(movement.exact$to()));
+            }
+            if (air && !Hooks.isVerifying()) {
+                return;
+            }
+            this.exact$expectNoBlock = air;
+        }
+        original.call(movements, effects);
+        this.exact$expectNoBlock = false;
+    }
+
+    /** For the check: vanilla looks at a block that isn't air, although the shortcut said that there is none. */
+    @Inject(method = "collidedWithFluid", at = @At("HEAD"))
+    private void exact$onBlockFound(CallbackInfoReturnable<Boolean> cir) {
+        if (this.exact$expectNoBlock) {
+            Hooks.check(this.exact$rec, "blocks inside", false);
         }
     }
 

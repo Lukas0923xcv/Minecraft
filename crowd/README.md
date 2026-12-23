@@ -8,7 +8,7 @@ Every tick, every mob looks for the mobs that touch it and pushes them away. Van
 
 Mob Crowd keeps the entities of a full section sorted into half-block columns and only tests the columns around the mob. It also keeps the positions of a crowd together in memory, and it doesn't ask the same question about the same mob several times per push.
 
-You will only notice it where mobs are packed. A section where fewer than 32 entities have gathered is searched the vanilla way, and the mod isn't made for hoppers, redstone, chunk loading or mobs that are spread out.
+Boats look for their neighbours in the same way. You will only notice the mod where mobs are packed. A section where fewer than 32 entities have gathered is searched the vanilla way, and the mod isn't made for hoppers, redstone, chunk loading or mobs that are spread out.
 
 ## What stays the same
 
@@ -16,7 +16,7 @@ Mobs push the same neighbours, in the same order, with the same strength. No pus
 
 ## How that was tested
 
-A script fills a cage with mobs and runs it with and without Mob Crowd, using the same random seeds. After every 60 ticks it compares the position, motion, rotation and health of every mob. All of them have to be identical to the last bit. This covers 17 kinds of mobs in five setups: a packed cage, a crowd in the corners, a mix of 16 kinds, a cage with ladders, water and teams, and mobs riding each other.
+A script fills a cage with mobs and runs it with and without Mob Crowd, using the same random seeds. After every 60 ticks it compares the position, motion, rotation and health of every mob. All of them have to be identical to the last bit. This covers 17 kinds of mobs in six setups: a packed cage, a crowd in the corners, a mix of 16 kinds, a cage with ladders, water and teams, mobs riding each other, and mobs among boats and minecarts.
 
 Villagers, hoglins and a few others can't be compared that way, because their AI depends on an order that Java shuffles at every start. For them, the test compares each neighbour search with a full vanilla search. Another test searches on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order.
 
@@ -32,17 +32,17 @@ These tests have to pass before every release. You can read them and run them yo
 ## Install
 
 1. You need a Minecraft 26.3 server with Fabric Loader 0.18.0 or newer, Java 25 and [Fabric API](https://github.com/FabricMC/fabric-api/releases).
-2. Download `mobcrowd-<version>+mc26.3.jar` from the [releases](https://github.com/Lukas0923xcv/minecraft/releases). It is in the releases named `mobcrowd-<version>`; the first one isn't published yet. The releases named `v<version>` are a complete server pack that already contains the mod.
+2. Download `mobcrowd-<version>+mc26.3.jar` from the [releases](https://github.com/Lukas0923xcv/minecraft/releases). It is in the releases named `mobcrowd-<version>`. The releases named `v<version>` are a complete server pack that already contains the mod.
 3. Put the jar and Fabric API into the `mods` folder of the server and restart it. The log then says `mobcrowd ready (enabled=true, verify=false)`.
 
 Players don't need to install anything. There is no config file. The mod doesn't store anything in the world, so you can remove it at any time by deleting the jar.
 
 ## Other mods
 
-Tested on Minecraft 26.3 with mobcrowd 1.4.0 on 23.12.2026. In each case, 700 mobs moved exactly as without the mod: Lithium, C2ME, VMP, ScalableLux with FerriteCore, ServerCore, Krypton, Carpet, NumFlux and Worldthreader, each on its own. Lithium, C2ME, VMP, ScalableLux, FerriteCore, Krypton, ServerCore and Alternate Current were also tested all together.
+Tested on Minecraft 26.3 with mobcrowd 1.5.1 on 23.12.2026. In each case, 700 mobs moved exactly as without the mod: Lithium, C2ME, VMP, ScalableLux with FerriteCore, ServerCore, Krypton, Carpet, NumFlux and Worldthreader, each on its own. Lithium, C2ME, VMP, ScalableLux, FerriteCore, Krypton, ServerCore and Alternate Current were also tested all together.
 
 - Async: runs together with Mob Crowd, but can't be compared exactly (see Known limits).
-- Moonrise: doesn't work. The server crashes as soon as mobs tick, because Moonrise replaces the part of the game that Mob Crowd searches.
+- Moonrise: doesn't work, because it replaces the part of the game that Mob Crowd searches. Fabric Loader stops the server at startup and names the conflict.
 - Accelerated Recoiling: does the same job. With both installed, it takes over and Mob Crowd does nothing, so pick one.
 
 ## Turn it off

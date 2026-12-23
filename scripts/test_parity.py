@@ -58,7 +58,7 @@ MECHANICS = ["redstone", "pistons", "hoppers", "items", "experience", "fluids"] 
 GROUPS = {"mechanics": MECHANICS, "chance": [name for name in SCENARIOS if name not in MECHANICS]}
 MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", "scalablelux": "scalablelux", "lithium": "lithium",
            "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
-OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
+OWN = {"mobcrowd": "crowd", "perfdash": "dashboard", "dropindex": "drops"}
 # These parts of Lithium are switched off on the side "same-dice", which is the pack without them and without Async. Whatever still
 # differs from vanilla there is something new. PARITY.md says what each of them changes.
 SAME_DICE = "pack-async" + "".join(f"~{option}" for option in (

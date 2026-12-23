@@ -48,6 +48,22 @@ final class Kinds {
         }
     };
 
+    /** False for boats, shulkers and so on: other entities can stand on them or bump into them. */
+    private static final ClassValue<Boolean> CAN_BE_HIT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return declaredIn(type, "canBeCollidedWith", Entity.class) != Entity.class;
+        }
+    };
+
+    /** True for classes that move and collide as Entity does. */
+    private static final ClassValue<Boolean> PLAIN_MOVEMENT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return declaredIn(type, "canCollideWith", Entity.class) == Entity.class;
+        }
+    };
+
     private Kinds() {
     }
 
@@ -55,11 +71,19 @@ final class Kinds {
         return CAN_BE_PUSHED.get(type);
     }
 
+    static boolean canBeHit(Class<?> type) {
+        return CAN_BE_HIT.get(type);
+    }
+
+    static boolean movesPlainly(Class<?> type) {
+        return PLAIN_MOVEMENT.get(type);
+    }
+
     static boolean isPlain(Class<?> type) {
         return PLAIN.get(type);
     }
 
-    private static Class<?> declaredIn(Class<?> type, String name, Class<?>... parameters) {
+    static Class<?> declaredIn(Class<?> type, String name, Class<?>... parameters) {
         for (Class<?> c = type; c != null; c = c.getSuperclass()) {
             for (Method m : c.getDeclaredMethods()) {
                 if (m.getName().equals(name) && Arrays.equals(m.getParameterTypes(), parameters)) {

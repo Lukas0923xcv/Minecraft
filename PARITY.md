@@ -42,8 +42,10 @@ first. That also happens between two runs of vanilla:
 
 | Blocks that differ from the first vanilla run | second vanilla run | third vanilla run | pack |
 |---|---|---|---|
-| Overworld | 1,955 | 2,268 | 2,716 |
-| Nether | 4,594 | 635 | 2,071 |
+| Overworld, first try | 1,955 | 2,268 | 2,716 |
+| Overworld, second try | 3,856 | 5,224 | 4,825 |
+| Nether, first try | 4,594 | 635 | 2,071 |
+| Nether, second try | 7,899 | 474 | 7,922 |
 
 ## Averages where chance decides
 
@@ -121,7 +123,9 @@ same. Servers installed with an older version of the pack keep 6 until someone c
 ## What this doesn't show
 
 * Tick-by-tick results are for one seed and the worlds in `parity/scenarios.py`. Something that isn't built there isn't tested.
-* The averages can miss small differences. The +- columns show how small: a real difference well below them would not be seen.
+* The averages can miss small differences. The ± values show how small: a real difference well below them would not be seen.
+* The mod dropindex joined the pack in 1.14.0, after most of these runs. The two checks that run in CI were repeated with it and
+  passed. The averages, the world generation and the comparison with Mojang's server were not repeated.
 * Not tested: raids, sculk sensors and wardens, fishing, the ender dragon and wither, several players, lag, and long runs.
 * The machine had 4 cores, so Async used 3 threads. More threads mix the order of the mobs more.
 

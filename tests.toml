@@ -42,54 +42,96 @@ run = "python scripts/test_loadtests.py dist/*.zip --only entities,crash"
 [[test]]
 name = "crowd-pack-1"
 run = "python scripts/test_crowd.py --part 1/2"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "crowd-pack-2"
 run = "python scripts/test_crowd.py --part 2/2"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "crowd-vanilla-1"
 run = "python scripts/test_crowd.py --minimal --part 1/2"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "crowd-vanilla-2"
 run = "python scripts/test_crowd.py --minimal --part 2/2"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 # The exactmobs prototype (exact/) against vanilla, bit for bit, also with random delays in its threads. It isn't
 # in the pack.
 [[test]]
 name = "exact-pack-1"
-run = "python scripts/test_exact.py --rounds 2 --part 1/3"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+run = "python scripts/test_exact.py --rounds 2 --part 1/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "exact-pack-2"
-run = "python scripts/test_exact.py --rounds 2 --part 2/3"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+run = "python scripts/test_exact.py --rounds 2 --part 2/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "exact-pack-3"
-run = "python scripts/test_exact.py --rounds 2 --part 3/3"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+run = "python scripts/test_exact.py --rounds 2 --part 3/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+[[test]]
+name = "exact-pack-4"
+run = "python scripts/test_exact.py --rounds 2 --part 4/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+[[test]]
+name = "exact-pack-5"
+run = "python scripts/test_exact.py --rounds 2 --part 5/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "exact-vanilla-1"
-run = "python scripts/test_exact.py --minimal --rounds 2 --part 1/3"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 1/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "exact-vanilla-2"
-run = "python scripts/test_exact.py --minimal --rounds 2 --part 2/3"
-ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 2/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "exact-vanilla-3"
-run = "python scripts/test_exact.py --minimal --rounds 2 --part 3/3"
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 3/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+[[test]]
+name = "exact-vanilla-4"
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 4/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+[[test]]
+name = "exact-vanilla-5"
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 5/5"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+# Same merges of dropped items and XP orbs with and without dropindex: with the pack's mods except Async, and
+# against vanilla without the other mods.
+[[test]]
+name = "drops-pack-1"
+run = "python scripts/test_drops.py --part 1/2"
 ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "drops-pack-2"
+run = "python scripts/test_drops.py --part 2/2"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "drops-vanilla-1"
+run = "python scripts/test_drops.py --minimal --part 1/2"
+ignore = ["dashboard/", "crowd/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:crowd.version"]
+
+[[test]]
+name = "drops-vanilla-2"
+run = "python scripts/test_drops.py --minimal --part 2/2"
+ignore = ["dashboard/", "crowd/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:crowd.version"]
 
 # Vanilla against the pack, tick by tick (PARITY.md). Where neither chance nor threads are involved the whole pack has to be
 # identical, elsewhere the pack without Async and with the same dice. Statistics, world generation and Mojang's own server are
