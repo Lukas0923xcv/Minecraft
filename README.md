@@ -254,6 +254,8 @@ than the number of mobs.
 `-Dmobcrowd.enabled=false` in the start command switches it off, for comparing. To use the mod without this
 pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
+[PARITY.md](PARITY.md) compares the whole pack with vanilla: what is identical, what isn't and which mod causes it.
+
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
 and two threads that push the same mob at the same moment can lose one of the pushes. `disabled = true` in
 `config/async.toml` stops the parallel ticking, but four of its other changes stay active (tested with
@@ -525,6 +527,7 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
    * **mobtest**: the same start and checks, with a full `/mobtest` instead of the load test.
    * **crowd-pack-1/2, crowd-vanilla-1/2**: `test_crowd.py` in two halves, with the pack's mods except Async
      and with plain vanilla.
+   * **parity-mechanics, parity-chance**: `test_parity.py` compares the pack with vanilla tick by tick, see [PARITY.md](PARITY.md).
 3. **release** (only on `main` with a new `[pack] version`, and only if every test passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.
 
 A test that already passed with exactly the same input isn't repeated. The input is every file in the repo that
