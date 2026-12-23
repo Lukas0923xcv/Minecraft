@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Cell {
     /** The lowest bits of {@link #tags} hold the flags of {@link Body}, the others the order. */
-    static final int FLAG_BITS = 4;
+    static final int FLAG_BITS = 5;
     /** Set in a tag, but not a flag of the body: the mob has left, and any earlier hit of it is void. */
     static final int GONE = 8;
     private static final int READ_TRIES = 4;
@@ -36,6 +36,8 @@ final class Cell {
     private double[] zs = new double[8];
     private int[] tags = new int[8];
     private Body[] bodies = new Body[8];
+    /** Whether a boat was ever in here. Only their pushes depend on heights, so other cells don't copy them. */
+    private boolean boats;
     /** The slots of the last writes; write number n is the one that raises the version from 2n to 2n + 2. */
     private final int[] written = new int[REMEMBERED];
 
@@ -62,7 +64,11 @@ final class Cell {
         VarHandle.fullFence();
         this.copyBox(body);
         this.copyPosition(body);
-        this.tags[slot] = body.order << FLAG_BITS | body.readFlags();
+        int flags = body.readFlags();
+        this.tags[slot] = body.order << FLAG_BITS | flags;
+        if ((flags & Body.BOAT) != 0) {
+            this.boats = true;
+        }
         this.size = slot + 1;
         VarHandle.storeStoreFence();
         this.version++;
@@ -208,7 +214,7 @@ final class Cell {
                     && this.minZ[slot] < box.maxZ && this.maxZ[slot] > box.minZ
                     && this.minY[slot] < box.maxY && this.maxY[slot] > box.minY;
                 int tag = this.tags[slot];
-                hits.add(body, touches ? tag : tag | GONE, this.xs[slot], this.zs[slot]);
+                hits.add(body, touches ? tag : tag | GONE, this.xs[slot], this.zs[slot], this.minY[slot]);
             }
         }
     }
@@ -238,6 +244,9 @@ final class Cell {
         System.arraycopy(this.xs, 0, hits.xs, at, size);
         System.arraycopy(this.zs, 0, hits.zs, at, size);
         System.arraycopy(this.bodies, 0, hits.bodies, at, size);
+        if (this.boats || hits.withHeights) {
+            System.arraycopy(this.minY, 0, hits.heights, at, size);
+        }
     }
 
     /**

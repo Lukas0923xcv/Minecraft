@@ -53,9 +53,14 @@ SCENARIOS = {
         "execute as @e[type=zombie] at @s run ride @s mount @e[type=cow,sort=nearest,limit=1]",
         "execute as @e[type=sheep] at @s run ride @s mount @e[type=zombified_piglin,sort=nearest,limit=1]",
         "later: execute as @e[type=sheep] run ride @s dismount"]),
+    # Boats pick up mobs, push boats and mobs by different rules, and are solid. At different heights they lie
+    # on top of each other. Some mobs get out again later.
+    "boats": ("oak_boat,zombified_piglin,birch_chest_boat,cow,oak_boat,zombified_piglin,bamboo_raft,minecart", 700, 11, 24, [
+        "execute as @e[type=oak_boat,limit=60] at @s run tp @s ~ ~1.5 ~",
+        "later: execute as @e[type=cow] run ride @s dismount"], "corners"),
 }
 VERIFYING = "-Dmobcrowd.verify=true"
-VERIFY = ("villager,hoglin,piglin,frog,warden,creaking,shulker,allay", 900, 14, 24, [])
+VERIFY = ("villager,hoglin,piglin,frog,oak_boat,warden,creaking,shulker,allay", 900, 14, 24, [])
 
 
 def prepare(base: Path, cache: Path, minimal: bool) -> None:
@@ -132,6 +137,7 @@ def main() -> int:
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
     ap.add_argument("--minimal", action="store_true", help="only Fabric API and mobcrowd, no other mods")
+    ap.add_argument("--only", help="only this scenario, plus the check of every query")
     args = ap.parse_args()
 
     tmp = Path(tempfile.mkdtemp(prefix="mc-crowd-"))
@@ -145,7 +151,7 @@ def main() -> int:
             return pool.submit(run, tmp / "base", tmp / name, args.java, scenario, prop, args.rounds)
 
         jobs = {name: [start(f"{name}-{i}", scenario, prop) for i, prop in enumerate((off, off, on))]
-                for name, scenario in SCENARIOS.items()}
+                for name, scenario in SCENARIOS.items() if args.only in (None, name)}
         checked = start("verify", VERIFY, VERIFYING)
         for name, futures in jobs.items():
             without, again, with_mod = (f.result()[0] for f in futures)

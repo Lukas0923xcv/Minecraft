@@ -21,10 +21,12 @@ public final class Body {
     // Flags, copied into the cell. All of them are off when the answer is unknown, and vanilla is asked then.
     /** Pushable by a mob without a team, provided that its chunk ticks. */
     static final int TARGET = 1;
-    /** {@code push(Entity)} does nothing but its arithmetic: ordinary class, no vehicle, awake, with physics. */
+    /** {@code push(Entity)} does nothing but its arithmetic: ordinary class, awake, with physics. */
     static final int PLAIN = 2;
     /** Nobody rides on it. */
     static final int UNRIDDEN = 4;
+    /** A boat. It is pushable everywhere, and {@code push(Entity)} compares heights before its arithmetic. */
+    static final int BOAT = 16;
 
     // What an update is about.
     static final int BOX = 0;
@@ -123,7 +125,7 @@ public final class Body {
         int flags = entity.isVehicle() ? 0 : UNRIDDEN;
         if (entity instanceof LivingEntity && PushScope.isPlain(type)) {
             LivingState living = (LivingState) entity;
-            if (!entity.isPassenger() && !entity.noPhysics && !living.mobcrowd$readSleeping()) {
+            if (!entity.noPhysics && !living.mobcrowd$readSleeping()) {
                 flags |= PLAIN;
             }
             if (PushScope.isPlainTarget(type) && !entity.isRemoved() && living.mobcrowd$readHasHealth()) {
@@ -132,6 +134,8 @@ public final class Body {
                     flags |= TARGET;
                 }
             }
+        } else if (PushScope.isBoat(type) && !entity.noPhysics) {
+            flags |= PLAIN | BOAT;
         }
         return flags;
     }

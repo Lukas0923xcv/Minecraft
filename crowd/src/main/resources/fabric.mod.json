@@ -2,10 +2,14 @@
   "schemaVersion": 1,
   "id": "mobcrowd",
   "version": "${version}",
-  "name": "mobcrowd",
+  "name": "Mob Crowd",
   "description": "Finds the neighbours of a mob through a spatial index instead of testing every mob of the chunk section. Same neighbours, same order, same pushes as vanilla.",
   "authors": ["Lukas0923xcv"],
-  "contact": {"sources": "https://github.com/Lukas0923xcv/minecraft"},
+  "license": "MIT",
+  "contact": {
+    "sources": "https://github.com/Lukas0923xcv/minecraft",
+    "issues": "https://github.com/Lukas0923xcv/minecraft/issues"
+  },
   "environment": "server",
   "entrypoints": {
     "main": ["io.github.lukas0923xcv.mobcrowd.MobCrowd"]
@@ -16,5 +20,8 @@
     "minecraft": "${minecraft}",
     "fabric-lifecycle-events-v1": "*",
     "java": ">=25"
+  },
+  "breaks": {
+    "moonrise": "*"
   }
 }

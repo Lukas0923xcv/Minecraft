@@ -199,7 +199,8 @@ public final class CrowdIndex {
                     Entity entity = body.entity;
                     if (entity.getBoundingBox().intersects(box)) {
                         hits.ensureRoom(1);
-                        hits.add(body, order << Cell.FLAG_BITS | body.readFlags(), entity.getX(), entity.getZ());
+                        hits.add(body, order << Cell.FLAG_BITS | body.readFlags(), entity.getX(), entity.getZ(),
+                            entity.getBoundingBox().minY);
                     } else {
                         hits.addGone(order);
                     }

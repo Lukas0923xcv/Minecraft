@@ -1,5 +1,8 @@
 package io.github.lukas0923xcv.mobcrowd;
 
+import com.google.common.base.Predicates;
+import io.github.lukas0923xcv.mobcrowd.mixin.PersistentEntitySectionManagerAccessor;
+import io.github.lukas0923xcv.mobcrowd.mixin.ServerLevelAccessor;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collections;
@@ -8,6 +11,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Continuation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +19,10 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.entity.EntitySectionStorage;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -59,6 +66,22 @@ public final class PushScope {
                 && declaredIn(type, "getHealth") == LivingEntity.class
                 && declaredIn(type, "isSpectator") == Entity.class
                 && declaredIn(type, "onClimbable") == LivingEntity.class
+                && declaredIn(type, "getTeam") == Entity.class;
+        }
+    };
+
+    /** True for boats that use the push code of AbstractBoat and Entity unchanged. */
+    private static final ClassValue<Boolean> BOAT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return AbstractBoat.class.isAssignableFrom(type)
+                && declaredIn(type, "push", Entity.class) == AbstractBoat.class
+                && declaredIn(type, "push", double.class, double.class, double.class) == Entity.class
+                && declaredIn(type, "isPushable") == AbstractBoat.class
+                && declaredIn(type, "setDeltaMovement", Vec3.class) == Entity.class
+                && declaredIn(type, "getDeltaMovement") == Entity.class
+                && declaredIn(type, "isVehicle") == Entity.class
+                && declaredIn(type, "isSpectator") == Entity.class
                 && declaredIn(type, "getTeam") == Entity.class;
         }
     };
@@ -111,9 +134,28 @@ public final class PushScope {
     public void search(Entity pusher, Predicate<Entity> filter) {
         this.release();
         this.filter = filter;
-        this.quick = this.active && this.pusher == pusher && isPlainTarget(pusher.getClass())
+        this.quick = this.active && this.pusher == pusher && (isPlainTarget(pusher.getClass()) || isBoat(pusher.getClass()))
             && ((TeamLookup) pusher.level().getScoreboard()).mobcrowd$nobodyInTeam();
         this.level = this.quick ? (ServerLevel) pusher.level() : null;
+        this.hits.withHeights = pusher instanceof AbstractBoat;
+    }
+
+    /**
+     * All entities that touch the box and that {@code filter} accepts, in vanilla's order. The ender dragon and
+     * its parts are left out, as Lithium does: they have no physics, so a push does nothing to them.
+     */
+    public List<Entity> findPushable(ServerLevelAccessor level, Entity pusher, AABB box, Predicate<Entity> filter) {
+        this.search(pusher, filter);
+        if (filter != Predicates.<Entity>alwaysFalse()) {
+            @SuppressWarnings("unchecked")
+            EntitySectionStorage<Entity> sections =
+                ((PersistentEntitySectionManagerAccessor<Entity>) level.mobcrowd$entityManager()).mobcrowd$sectionStorage();
+            sections.forEachAccessibleNonEmptySection(box, section -> {
+                ((IndexedSection) section).mobcrowd$collect(pusher, box, this);
+                return Continuation.CONTINUE;
+            });
+        }
+        return this.finish();
     }
 
     /** The same as if {@link CrowdIndex} had found the entity. */
@@ -121,7 +163,7 @@ public final class PushScope {
         Body body = Body.of(entity);
         int flags = body.readFlags();
         if (this.accepts(body, flags, entity.getX(), entity.getZ())) {
-            this.hits.addAccepted(body, flags, entity.getX(), entity.getZ());
+            this.hits.addAccepted(body, flags, entity.getX(), entity.getZ(), entity.getBoundingBox().minY);
         }
     }
 
@@ -143,6 +185,12 @@ public final class PushScope {
                 MobCrowd.verify(neighbour, accepted == (!neighbour.isSpectator() && this.filter.test(neighbour)));
             }
             return accepted;
+        }
+        if (this.quick && (flags & Body.BOAT) != 0) {
+            if (MobCrowd.VERIFY) {
+                MobCrowd.verify(neighbour, !neighbour.isSpectator() && this.filter.test(neighbour));
+            }
+            return true;
         }
         return !neighbour.isSpectator() && !(neighbour instanceof EnderDragon) && this.filter.test(neighbour);
     }
@@ -209,8 +257,8 @@ public final class PushScope {
      * @return the neighbours that are left for vanilla, from the first one with its own push code on
      */
     public Iterator<Entity> pushAll(List<Entity> neighbours) {
-        LivingEntity pusher = (LivingEntity) this.pusher;
-        if (neighbours != this.neighbours || this.neighbours.isDetached() || pusher.isPassenger() || pusher.noPhysics) {
+        Entity pusher = this.pusher;
+        if (neighbours != this.neighbours || this.neighbours.isDetached() || pusher.noPhysics) {
             return neighbours.iterator();
         }
         Hits hits = this.hits;
@@ -223,6 +271,9 @@ public final class PushScope {
             this.verifyPlain(plain);
         }
         this.calculatePushes(pusher.getX(), pusher.getZ());
+        this.leaveOutFellowRiders();
+        double height = pusher.getBoundingBox().minY;
+        double[] heights = hits.heights;
         Vec3 before = pusher.getDeltaMovement();
         double motionX = before.x;
         double motionY = before.y;
@@ -240,7 +291,8 @@ public final class PushScope {
             int hit = sequence[i];
             double xa = pushX[hit];
             double za = pushZ[hit];
-            if (!(distance[hit] >= 0.01F) || !Double.isFinite(xa) || !Double.isFinite(za)) {
+            if (!(distance[hit] >= 0.01F) || !Double.isFinite(xa) || !Double.isFinite(za)
+                || (tags[hit] & Body.BOAT) != 0 && !(height <= heights[hit])) {
                 continue;
             }
             if ((tags[hit] & Body.UNRIDDEN) != 0) {
@@ -267,6 +319,95 @@ public final class PushScope {
             pusher.needsSync = true;
         }
         return plain == size ? Collections.emptyIterator() : neighbours.listIterator(plain);
+    }
+
+    /**
+     * {@code AbstractBoat.push(Entity)} for each neighbour of a boat in turn.
+     *
+     * @param boards whether the boat takes the next mob that isn't riding as a passenger, instead of pushing it
+     * @return the neighbours that are left for vanilla, from the first one on that may get in or has its own
+     *     push code
+     */
+    public List<Entity> pushAllByBoat(boolean boards) {
+        Entity boat = this.pusher;
+        Hits hits = this.hits;
+        int size = hits.accepted;
+        if (!isBoat(boat.getClass()) || boat.isPassenger() || boat.noPhysics) {
+            return this.copyFrom(0);
+        }
+        int[] sequence = hits.sequence;
+        int[] tags = hits.tags;
+        Body[] bodies = hits.bodies;
+        int plain = 0;
+        while (plain < size) {
+            int tag = tags[sequence[plain]];
+            if ((tag & Body.PLAIN) == 0
+                || boards && (tag & Body.BOAT) == 0 && !bodies[sequence[plain]].entity.isPassenger()) {
+                break;
+            }
+            plain++;
+        }
+        if (MobCrowd.VERIFY) {
+            this.verifyPlain(plain);
+        }
+        // Here the pusher is subtracted from the neighbour. The other way round, a difference of zero would
+        // get the wrong sign in the end.
+        double[] xs = hits.xs;
+        double[] zs = hits.zs;
+        int count = hits.count();
+        for (int i = 0; i < count; i++) {
+            xs[i] = -xs[i];
+            zs[i] = -zs[i];
+        }
+        this.calculatePushes(-boat.getX(), -boat.getZ());
+        this.leaveOutFellowRiders();
+        double bottom = boat.getBoundingBox().minY;
+        double top = boat.getBoundingBox().maxY;
+        boolean movable = !boat.isVehicle() && this.isPusherPushable();
+        Body self = Body.of(boat);
+        double[] heights = hits.heights;
+        for (int i = 0; i < plain; i++) {
+            int hit = sequence[i];
+            double height = heights[hit];
+            double xa = this.pushX[hit];
+            double za = this.pushZ[hit];
+            if (!((tags[hit] & Body.BOAT) != 0 ? height < top : height <= bottom) || !(this.distance[hit] >= 0.01F)
+                || !Double.isFinite(xa) || !Double.isFinite(za)) {
+                continue;
+            }
+            if (movable) {
+                self.push(-xa, -za);
+            }
+            if ((tags[hit] & Body.UNRIDDEN) != 0) {
+                bodies[hit].push(xa, za);
+            }
+        }
+        return this.copyFrom(plain);
+    }
+
+    private List<Entity> copyFrom(int first) {
+        return first == this.hits.accepted ? List.of() : List.copyOf(this.neighbours.subList(first, this.hits.accepted));
+    }
+
+    /** Two entities with the same root vehicle don't push each other. */
+    private void leaveOutFellowRiders() {
+        if (this.pusher.isPassenger() || this.pusher.isVehicle()) {
+            this.leaveOut(this.pusher.getRootVehicle());
+        }
+    }
+
+    private void leaveOut(Entity entity) {
+        Body body = ((IndexedEntity) entity).mobcrowd$body();
+        Body[] bodies = this.hits.bodies;
+        int count = this.hits.count();
+        for (int i = 0; body != null && i < count; i++) {
+            if (bodies[i] == body) {
+                this.distance[i] = 0.0;
+            }
+        }
+        for (Entity passenger : entity.getPassengers()) {
+            this.leaveOut(passenger);
+        }
     }
 
     /**
@@ -308,13 +449,20 @@ public final class PushScope {
             int hit = this.hits.sequence[i];
             Entity neighbour = this.hits.bodies[hit].entity;
             MobCrowd.verify(neighbour, this.hits.xs[hit] == neighbour.getX() && this.hits.zs[hit] == neighbour.getZ()
-                && !((LivingEntity) neighbour).isSleeping() && !neighbour.isPassenger() && !neighbour.noPhysics
+                && !(neighbour instanceof LivingEntity living && living.isSleeping()) && !neighbour.noPhysics
+                && ((this.hits.tags[hit] & Body.BOAT) != 0) == neighbour instanceof AbstractBoat
+                && (!this.hits.withHeights && !(neighbour instanceof AbstractBoat)
+                    || this.hits.heights[hit] == neighbour.getBoundingBox().minY)
                 && neighbour.isVehicle() == ((this.hits.tags[hit] & Body.UNRIDDEN) == 0));
         }
     }
 
     static boolean isPlain(Class<?> type) {
         return PLAIN.get(type);
+    }
+
+    static boolean isBoat(Class<?> type) {
+        return BOAT.get(type);
     }
 
     static boolean isPlainTarget(Class<?> type) {
