@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Compare the pack with vanilla: same world, same seeds, tick by tick.
+
+    python scripts/test_parity.py                       # the short set (used by CI)
+    python scripts/test_parity.py --all                 # everything
+    python scripts/test_parity.py hoppers tnt --sides vanilla pack-async
+
+Every scenario in parity/scenarios.py is built by commands in a flat world and runs on several servers ("sides").
+A small helper mod (parity/probe, never shipped) sets all random numbers to the same start and records every block
+change in order, plus a hash of all containers and entities per tick. Two sides are identical if these records are.
+
+Sides
+  vanilla      Fabric Loader and the helper, nothing else
+  again        the same once more: shows that a scenario is repeatable, without that a comparison means nothing
+  pack         every mod of the pack with the pack's settings
+  +lithium     vanilla plus one mod (any mod id)
+  pack-async   the pack without one mod (any mod id)
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_dashboard  # noqa: E402
+import modrinth as mr  # noqa: E402
+import smoke_test as st  # noqa: E402
+from build import fetch_verified  # noqa: E402
+
+PARITY = mr.ROOT / "parity"
+sys.path.insert(0, str(PARITY))
+from scenarios import SCENARIOS, Scenario  # noqa: E402
+
+MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", "scalablelux": "scalablelux", "lithium": "lithium",
+           "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
+OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
+BAD_ANSWER = re.compile(r"<--\[HERE\]|Unknown or incomplete|Incorrect argument|Expected |Invalid |That position is not loaded|"
+                        r"Unable to |No entity was found|out of this world|Unknown ")
+SETTINGS = ["gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule random_tick_speed 0",
+            "gamerule max_entity_cramming 24", "gamerule spawn_patrols false", "gamerule spawn_wandering_traders false",
+            "gamerule spawn_phantoms false", "time set noon", "weather clear", "difficulty normal"]
+
+
+def prepare(base: Path, cache: Path) -> None:
+    """base/<side> can be put together from base/mods, one file per mod id."""
+    pack = mr.load_modpack()
+    pack["parity"] = {"version": "1"}
+    mc, fab = pack["minecraft"], pack["fabric"]
+    (base / "mods").mkdir(parents=True)
+    for mod in pack["mods"]:
+        data = fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"])
+        (base / "mods" / f"{MOD_IDS.get(mod['slug'], mod['slug'])}.jar").write_bytes(data)
+    for mod_id, source in OWN.items():
+        build_dashboard.build(pack, cache, base / "mods" / f"{mod_id}.jar", source)
+    build_dashboard.build(pack, cache, base / "mods" / "parityprobe.jar", "parity/probe")
+    server = base / "server"
+    vanilla = server / ".fabric" / "server" / f"{mc['version']}-server.jar"
+    vanilla.parent.mkdir(parents=True)
+    url = mr.fabric_launcher_url(mc["version"], fab["loader"], fab["installer"])
+    # the plain Fabric launcher: the pack's own server.jar would put all mods back
+    (server / "server.jar").write_bytes(fetch_verified(url, "sha256", fab["launcher_sha256"], cache, "fabric-launcher.jar"))
+    shutil.copy2(cache / f"minecraft-server-{mc['version']}.jar", vanilla)
+    shutil.copy2(mr.ROOT / "server" / "server.properties", server)
+    (server / "eula.txt").write_text("eula=true\n")  # accepted in the temp copy only
+    for key, value in {"pause-when-empty-seconds": "-1", "level-type": "minecraft\\\\:flat", "level-seed": "42", "max-tick-time": "-1",
+                       "online-mode": "false", "white-list": "false", "generate-structures": "false"}.items():
+        st.set_property(server / "server.properties", key, value)
+    java = Path(build_dashboard.javac()).with_name("java")
+    subprocess.run([java, PARITY / "FixSetOrder.java", base / "jdk"], check=True)
+
+
+def mods_of(side: str, base: Path) -> list[str]:
+    everything = sorted(p.stem for p in (base / "mods").glob("*.jar") if p.stem != "parityprobe")
+    if side in ("vanilla", "again"):
+        chosen = []
+    elif side.startswith("+"):
+        chosen = side[1:].split("+")
+        chosen += ["fabric-api"] * (chosen[0] != "ferritecore")
+    elif side == "pack" or side.startswith("pack-"):
+        gone = side.split("-", 1)[1].split("-") if "-" in side else []
+        chosen = [m for m in everything if m not in gone]
+        if missing := [m for m in gone if m not in everything]:
+            raise SystemExit(f"unknown mod in side {side}: {missing}")
+    else:
+        raise SystemExit(f"unknown side {side}")
+    if unknown := [m for m in chosen if m not in everything]:
+        raise SystemExit(f"unknown mod in side {side}: {unknown}")
+    return sorted(set(chosen)) + ["parityprobe"]
+
+
+class Side:
+    """One running server."""
+
+    def __init__(self, side: str, base: Path, work: Path, java: str):
+        self.side, self.work = side, work
+        shutil.copytree(base / "server", work)
+        (work / "mods").mkdir()
+        mods = mods_of(side, base)
+        for mod in mods:
+            shutil.copy2(base / "mods" / f"{mod}.jar", work / "mods")
+        if mods != ["parityprobe"]:
+            shutil.copytree(mr.ROOT / "server" / "config", work / "config")
+        st.set_property(work / "server.properties", "server-port", str(st.free_port()))
+        # hashCode=2: identity hashes are otherwise random too
+        self.srv = st.Server([java, "-Xms1500M", "-Xmx1500M", "-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2",
+                              f"--patch-module=java.base={base / 'jdk'}", "-jar", "server.jar", "--nogui"], work, work / "console.log")
+        if not self.srv.wait_for(r"Done \(", 300):
+            raise RuntimeError(f"{side}: server did not start, see {work / 'console.log'}")
+        self.ask("tick freeze", r"(?i)frozen")
+        for cmd in SETTINGS:
+            self.srv.send(cmd)
+
+    def ask(self, cmd: str, expect: str, timeout: float = 600) -> str:
+        m = self.srv.command(cmd, expect, timeout)
+        if not m:
+            raise RuntimeError(f"{self.side}: no answer to '{cmd}', see {self.work / 'console.log'}")
+        return m.group(0)
+
+    def run(self, name: str, scenario: Scenario, seed: int, origin: int) -> dict[str, str]:
+        """Build and run one scenario; returns the recorded files."""
+        x, r = origin, scenario.chunks * 16
+        area = f"{x - r} {-r} {x + r + 15} {r + 15}"
+        self.ask(f"forceload add {area}", r"(?i)force.?load|no chunks were marked")
+        if scenario.nether:
+            self.ask(f"execute in the_nether run forceload add {x // 8 - 48} -48 {x // 8 + 48} 48", r"(?i)force.?load|no chunks were marked", 300)
+        self.ask("probe leave", "probe leave")
+        self.ask("kill @e[type=!player]", r"(?i)killed|no entity")
+        for cmd in SETTINGS:
+            self.srv.send(cmd)
+        self.ask("tick sprint 2", "Sprint completed")  # lets the killed entities disappear and the chunks settle
+        self.ask(f"probe begin {seed}", "probe begin")
+        mark = len(self.srv.lines)
+        self.commands(scenario.build, x)
+        self.ask("seed", r"Seed")
+        if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line)]:
+            raise RuntimeError(f"{self.side} {name}: a build command failed: {bad[0]}")
+        files = f"{name}-{seed}"
+        for tick, commands in scenario.then:
+            self.commands(commands, x, f"probe at {tick} ")
+        self.ask(f"probe run {files} {scenario.ticks} {scenario.every} {x - r} -63 {-r} {x + r + 15} {-60 + scenario.height} {r + 15}",
+                 "Sprint completed")
+        self.ask(f"forceload remove {area}", r"(?i)force.?load|no chunks")
+        out = {}
+        for kind in ("trace", "blocks", "state"):
+            path = self.work / "probe" / f"{files}.{kind}"
+            out[kind] = path.read_text(encoding="utf-8")
+        return out
+
+    def commands(self, commands: list[str], x: int, prefix: str = "") -> None:
+        for cmd in commands:
+            who = "execute as @a at @s run " if cmd.startswith("player: ") else f"execute positioned {x} -60 0 run "
+            self.srv.send(prefix + who + cmd.removeprefix("player: "))
+
+    def stop(self) -> None:
+        self.srv.send("stop")
+        try:
+            self.srv.proc.wait(timeout=180)
+        except subprocess.TimeoutExpired:
+            self.srv.proc.kill()
+
+
+def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
+    """None if both runs are identical, otherwise where they part."""
+    if all(a[k] == b[k] for k in a):
+        return None
+    parts = []
+    for one, two in zip(a["trace"].splitlines(), b["trace"].splitlines()):
+        if one != two:
+            fa, fb = one.split(), two.split()
+            what = [n for n, i in (("blocks", 3), ("containers", 5), ("entities", 8)) if fa[i] != fb[i]]
+            parts.append(f"first at tick {fa[0]} in {', '.join(what)}")
+            break
+    for n, (one, two) in enumerate(zip(a["blocks"].splitlines(), b["blocks"].splitlines())):
+        if one != two:
+            parts.append(f"block change {n}: '{one}' / '{two}'")
+            break
+    la, lb = a["state"].splitlines(), b["state"].splitlines()
+    different = len(set(la) ^ set(lb))
+    parts.append(f"end: {different} different lines of {len(la)}/{len(lb)}")
+    return "; ".join(parts)
+
+
+def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seeds: list[int]) -> dict:
+    results = {}
+    server = None
+    order = list(SCENARIOS)
+    for name in names:
+        for seed in seeds:
+            try:
+                if server is None:
+                    server = Side(side, base, tmp / f"{side}-{len(list(tmp.iterdir()))}", java)
+                t0 = time.time()
+                results[name, seed] = server.run(name, SCENARIOS[name], seed, order.index(name) * 512)
+                print(f"{side}: {name} seed {seed} done in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
+            except (RuntimeError, OSError) as e:
+                results[name, seed] = e
+                print(f"{side}: {name} seed {seed} FAILED: {e}", file=sys.stderr, flush=True)
+                if server:
+                    server.srv.proc.kill()
+                server = None
+    if server:
+        server.stop()
+    return results
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("names", nargs="*", help="scenarios (default: the short set)")
+    ap.add_argument("--all", action="store_true", help="all scenarios")
+    ap.add_argument("--sides", nargs="+", default=["again", "pack-async", "pack"], help="compared with vanilla")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[1])
+    ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
+    ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
+    ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
+    ap.add_argument("--keep", type=Path, help="keep the recorded files in this folder")
+    args = ap.parse_args()
+    names = args.names or [n for n, s in SCENARIOS.items() if args.all or s.core]
+    if unknown := [n for n in names if n not in SCENARIOS]:
+        raise SystemExit(f"unknown scenario {unknown}, there are {', '.join(SCENARIOS)}")
+
+    tmp = Path(tempfile.mkdtemp(prefix="mc-parity-"))
+    prepare(tmp / "base", args.cache)
+    work = tmp / "work"
+    work.mkdir()
+    sides = ["vanilla"] + args.sides
+    # Server.send prints every command; with several servers at once that is only noise
+    with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
+        jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds) for side in sides}
+        results = {side: job.result() for side, job in jobs.items()}
+    if args.keep:
+        for side, runs in results.items():
+            for (name, seed), files in runs.items():
+                if isinstance(files, dict):
+                    (args.keep / side).mkdir(parents=True, exist_ok=True)
+                    for kind, text in files.items():
+                        (args.keep / side / f"{name}-{seed}.{kind}").write_text(text)
+
+    failed = False
+    for name in names:
+        for seed in args.seeds:
+            vanilla = results["vanilla"][name, seed]
+            print(f"{name} seed {seed}: {SCENARIOS[name].title}")
+            for side in args.sides:
+                other = results[side][name, seed]
+                if not isinstance(vanilla, dict) or not isinstance(other, dict):
+                    text = f"NO RESULT: {vanilla if not isinstance(vanilla, dict) else other}"
+                    failed = True
+                else:
+                    difference = first_difference(vanilla, other)
+                    text = "identical" if difference is None else f"DIFFERENT, {difference}"
+                print(f"  {side:14}{text}")
+    if failed:
+        print(f"server folders kept at {tmp}")
+    else:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main())
