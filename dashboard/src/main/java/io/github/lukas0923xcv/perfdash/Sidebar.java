@@ -127,10 +127,8 @@ final class Sidebar {
                 Component.literal(used).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)));
         out.add(line(bar(sampled ? s.processPct() / Math.max(1, s.cpus()) : 0)));
         out.add(new Line(
-                label("TPS ").append(Component.literal(decimal(tps)).withStyle(
-                        tps >= 19.5 ? ChatFormatting.GREEN : tps >= 15 ? ChatFormatting.YELLOW : ChatFormatting.RED)),
-                label("MSPT ").append(Component.literal(decimal(mspt)).withStyle(
-                        mspt < 25 ? ChatFormatting.GREEN : mspt <= 50 ? ChatFormatting.YELLOW : ChatFormatting.RED))));
+                label("TPS ").append(Component.literal(decimal(tps)).withStyle(Pages.tpsColor(tps))),
+                label("MSPT ").append(Component.literal(decimal(mspt)).withStyle(Pages.msptColor(mspt)))));
         out.add(line(Component.empty()));
 
         // ---- cores
@@ -162,7 +160,7 @@ final class Sidebar {
         return out;
     }
 
-    private static String typeName(Sampler.Workload w) {
+    static String typeName(Sampler.Workload w) {
         return switch (w) {
             case MAIN -> "Main thread";
             case ENTITIES -> "Mobs";

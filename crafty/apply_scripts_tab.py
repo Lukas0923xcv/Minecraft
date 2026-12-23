@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Add the Scripts tab to a Crafty Controller 4 checkout, or remove it.
+"""Add the Scripts and Performance tabs to a Crafty Controller 4 checkout, or
+remove them.
 
 Runs before every start of crafty.service, because a Crafty update resets the
-checkout and drops the tab. Either every file is changed or none.
+checkout and drops the tabs. Each tab is planned by itself: if one no longer fits
+a new Crafty version, the other one still gets installed.
 """
 
 import argparse
@@ -12,13 +14,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-# file next to this script: where it goes in Crafty
-NEW_FILES = {
-    "server_scripts.html": "app/frontend/templates/panel/server_scripts.html",
-    "shared_scripts.py": "app/classes/web/routes/api/servers/server/shared_scripts.py",
-}
-
-LINK = (
+SCRIPTS_LINK = (
     "/panel/server_detail?id={{ data['server_stats']['server_id']['server_id'] }}"
     "&subpage=scripts"
 )
@@ -26,56 +22,146 @@ ALLOWED = (
     "{% if data['permissions']['Commands'] in data['user_permissions'] "
     "and data['permissions']['Files'] in data['user_permissions'] %}"
 )
-ACTIVE = "{% if data['active_link'] == 'scripts' %}active{% end %}"
-ICON = '<i class="ph-bold ph-scroll"></i>'
+SCRIPTS_ACTIVE = "{% if data['active_link'] == 'scripts' %}active{% end %}"
+SCRIPTS_ICON = '<i class="ph-bold ph-scroll"></i>'
 LOGS_COMMENT = "<!--Bedrock servers don't have logs"
 
-DESKTOP_TAB = f"""{ALLOWED}
+SCRIPTS_DESKTOP = f"""{ALLOWED}
     <li class="nav-item term-nav-item">
-        <a class="nav-link {ACTIVE}" href="{LINK}" role="tab" aria-selected="false">
-            {ICON}Scripts</a>
+        <a class="nav-link {SCRIPTS_ACTIVE}" href="{SCRIPTS_LINK}" role="tab" aria-selected="false">
+            {SCRIPTS_ICON}Scripts</a>
     </li>
     {{% end %}}
     """
-MOBILE_TAB = f"""{ALLOWED}
-            <a class="dropdown-item {ACTIVE}" href="{LINK}" role="tab" aria-selected="false">{ICON} Scripts</a>
+SCRIPTS_MOBILE = f"""{ALLOWED}
+            <a class="dropdown-item {SCRIPTS_ACTIVE}" href="{SCRIPTS_LINK}" role="tab" aria-selected="false">{SCRIPTS_ICON} Scripts</a>
             {{% end %}}
             """
 
 # Guarded: a failed import would keep all of Crafty from starting.
-API_IMPORT = """try:
+SCRIPTS_IMPORT = """try:
     from app.classes.web.routes.api.servers.server.shared_scripts import (
         ROUTES as SHARED_SCRIPT_ROUTES,
     )
 except Exception:  # pylint: disable=broad-except
     SHARED_SCRIPT_ROUTES = []
 """
-API_ROUTES = """        *[(path, handler, handler_args) for path, handler in SHARED_SCRIPT_ROUTES],
+SCRIPTS_ROUTES = """        *[(path, handler, handler_args) for path, handler in SHARED_SCRIPT_ROUTES],
 """
 
-FILES_PERM = '    "files": EnumPermissionsServer.FILES,\n'
 
-# file: pairs of (text to insert, text it goes in front of)
-INSERTS = {
-    "app/classes/web/panel_handler.py": [
-        ('    "scripts": EnumPermissionsServer.COMMANDS,\n', FILES_PERM),
-    ],
-    "app/classes/web/routes/api/api_handlers.py": [
-        (
-            API_IMPORT,
-            "from app.classes.web.routes.api.servers.server.stdin import",
-        ),
-        (
-            API_ROUTES,
-            '        (\n            r"/api/v2/servers/([a-z0-9-]+)/stdin/?",\n',
-        ),
-    ],
-    "app/frontend/templates/panel/parts/server_controls_list.html": [
-        (DESKTOP_TAB, LOGS_COMMENT),
-    ],
-    "app/frontend/templates/panel/parts/m_server_controls_list.html": [
-        (MOBILE_TAB, LOGS_COMMENT),
-    ],
+# monitor.tab() gives None if the server lacks the dashboard mod. Guarded, because
+# these lines are on every page of a server.
+PERFORMANCE_IF = (
+    "{% if data['permissions']['Logs'] in data['user_permissions'] %}{% try %}"
+    "{% from app.classes.shared import performance_monitor %}"
+    "{% set performance_mark = performance_monitor.tab("
+    "data['server_stats']['server_id']['server_id']) %}"
+    "{% except Exception %}{% set performance_mark = None %}{% end %}"
+    "{% if performance_mark is not None %}"
+)
+PERFORMANCE_LINK = SCRIPTS_LINK.replace("subpage=scripts", "subpage=performance")
+PERFORMANCE_CLASS = (
+    "{% if performance_mark %}text-danger {% end %}"
+    "{% if data['active_link'] == 'performance' %}active{% end %}"
+)
+PERFORMANCE_TEXT = (
+    '<i class="ph-bold ph-gauge"></i> Performance'
+    '{% if performance_mark %}&nbsp; <i class="ph-bold ph-warning" title="Warnings"></i>{% end %}'
+)
+PERFORMANCE_DESKTOP = f"""    {PERFORMANCE_IF}
+    <li class="nav-item term-nav-item">
+        <a class="nav-link {PERFORMANCE_CLASS}" href="{PERFORMANCE_LINK}" role="tab" aria-selected="false">
+            {PERFORMANCE_TEXT}</a>
+    </li>
+    {{% end %}}{{% end %}}
+"""
+PERFORMANCE_MOBILE = f"""            {PERFORMANCE_IF}
+            <a class="dropdown-item {PERFORMANCE_CLASS}" href="{PERFORMANCE_LINK}" role="tab" aria-selected="false">{PERFORMANCE_TEXT}</a>
+            {{% end %}}{{% end %}}
+"""
+PERFORMANCE_IMPORT = """try:
+    from app.classes.web.routes.api.servers.server.performance_api import (
+        ROUTES as PERFORMANCE_ROUTES,
+    )
+except Exception:  # pylint: disable=broad-except
+    PERFORMANCE_ROUTES = []
+"""
+PERFORMANCE_ROUTES = SCRIPTS_ROUTES.replace("SHARED_SCRIPT_ROUTES", "PERFORMANCE_ROUTES")
+PERFORMANCE_START = """        try:
+            from app.classes.shared.performance_monitor import start
+
+            start(self.controller)
+        except Exception:  # pylint: disable=broad-except
+            logger.exception("The Performance tab could not be started")
+"""
+
+STDIN_IMPORT = "from app.classes.web.routes.api.servers.server.stdin import"
+STDIN_ROUTE = '        (\n            r"/api/v2/servers/([a-z0-9-]+)/stdin/?",\n'
+PANEL = "app/classes/web/panel_handler.py"
+ROUTES = "app/classes/web/routes/api/api_handlers.py"
+DESKTOP = "app/frontend/templates/panel/parts/server_controls_list.html"
+MOBILE = "app/frontend/templates/panel/parts/m_server_controls_list.html"
+
+# files: file next to this script: where it goes in Crafty
+# inserts: file in Crafty: pairs of (text to insert, text it goes in front of)
+FEATURES = {
+    "Scripts tab": {
+        "files": {
+            "server_scripts.html": "app/frontend/templates/panel/server_scripts.html",
+            "shared_scripts.py": "app/classes/web/routes/api/servers/server/shared_scripts.py",
+        },
+        "inserts": {
+            PANEL: [
+                (
+                    '    "scripts": EnumPermissionsServer.COMMANDS,\n',
+                    '    "files": EnumPermissionsServer.FILES,\n',
+                ),
+            ],
+            ROUTES: [(SCRIPTS_IMPORT, STDIN_IMPORT), (SCRIPTS_ROUTES, STDIN_ROUTE)],
+            DESKTOP: [(SCRIPTS_DESKTOP, LOGS_COMMENT)],
+            MOBILE: [(SCRIPTS_MOBILE, LOGS_COMMENT)],
+        },
+    },
+    "Performance tab": {
+        "files": {
+            "server_performance.html": "app/frontend/templates/panel/server_performance.html",
+            "performance_api.py": "app/classes/web/routes/api/servers/server/performance_api.py",
+            "performance_monitor.py": "app/classes/shared/performance_monitor.py",
+            "check_backup.py": "app/classes/shared/check_backup.py",
+        },
+        "inserts": {
+            PANEL: [
+                (
+                    '    "performance": EnumPermissionsServer.LOGS,\n',
+                    '    "metrics": EnumPermissionsServer.LOGS,\n',
+                ),
+            ],
+            ROUTES: [
+                (PERFORMANCE_IMPORT, STDIN_IMPORT),
+                (PERFORMANCE_ROUTES, STDIN_ROUTE),
+            ],
+            "app/classes/shared/tasks.py": [
+                (
+                    PERFORMANCE_START,
+                    '        logger.info("Launching realtime thread...")\n',
+                ),
+            ],
+            DESKTOP: [
+                (
+                    PERFORMANCE_DESKTOP,
+                    '    <li class="nav-item term-nav-item">\n'
+                    "        <a class=\"nav-link {% if data['active_link'] == 'metrics' %}",
+                ),
+            ],
+            MOBILE: [
+                (
+                    PERFORMANCE_MOBILE,
+                    "            <a class=\"dropdown-item {% if data['active_link'] == 'metrics' %}",
+                ),
+            ],
+        },
+    },
 }
 
 
@@ -95,51 +181,86 @@ def write(path, text):
         raise
 
 
-def plan(crafty, remove):
-    changes = {}
-    for name, inserts in INSERTS.items():
-        path = crafty / name
-        with open(path, encoding="utf-8", newline="") as file:
-            text = file.read()
-        new = text
-        for insert, anchor in inserts:
-            new = new.replace(insert, "")
-            if remove:
-                continue
-            if new.count(anchor) != 1:
+def read(path):
+    with open(path, encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def take_out(inserts, texts):
+    """Remove the inserts of one tab from the texts that are there."""
+    for name, pairs in inserts.items():
+        for insert, _ in pairs:
+            if name in texts:
+                texts[name] = texts[name].replace(insert, "")
+
+
+def put_in(inserts, texts):
+    """Return the changed texts of one tab, or raise ValueError if one has no place."""
+    changed = {}
+    for name, pairs in inserts.items():
+        text = texts.get(name, "")
+        for insert, anchor in pairs:
+            if text.count(anchor) != 1:
                 raise ValueError(
                     f"{name} has changed, this Crafty version is not supported"
                 )
-            new = new.replace(anchor, insert + anchor)
-        if path.suffix == ".py":
-            compile(new, name, "exec")
-        if new != text:
-            changes[path] = new
-    return changes
+            text = text.replace(anchor, insert + anchor)
+        if name.endswith(".py"):
+            compile(text, name, "exec")
+        changed[name] = text
+    return changed
+
+
+def apply(crafty, remove=False):
+    """Install or remove the tabs. Returns {tab: None or why it was left out}."""
+    names = {name for tab in FEATURES.values() for name in tab["inserts"]}
+    before = {name: read(crafty / name) for name in names if (crafty / name).exists()}
+    after = dict(before)
+    for tab in FEATURES.values():
+        take_out(tab["inserts"], after)
+    result = {}
+    for title, tab in FEATURES.items():
+        result[title] = None
+        if remove:
+            continue
+        try:
+            after.update(put_in(tab["inserts"], after))
+            # New files first: the changed ones refer to them.
+            for source, target in tab["files"].items():
+                content = read(HERE / source)
+                path = crafty / target
+                if not path.exists() or read(path) != content:
+                    write(path, content)
+        except (OSError, ValueError, SyntaxError) as why:
+            take_out(tab["inserts"], after)
+            result[title] = why
+    for name, text in after.items():
+        if text != before[name]:
+            write(crafty / name, text)
+    if remove:
+        for tab in FEATURES.values():
+            for target in tab["files"].values():
+                (crafty / target).unlink(missing_ok=True)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("crafty", type=Path, help="the crafty-4 folder")
-    parser.add_argument("--remove", action="store_true", help="take the tab out again")
+    parser.add_argument("--remove", action="store_true", help="take the tabs out again")
     args = parser.parse_args()
 
     try:
-        changes = plan(args.crafty, args.remove)
-        if not args.remove:
-            for source, target in NEW_FILES.items():
-                content = (HERE / source).read_text(encoding="utf-8")
-                path = args.crafty / target
-                if not path.exists() or path.read_text(encoding="utf-8") != content:
-                    write(path, content)
-        for path, text in changes.items():
-            write(path, text)
-        if args.remove:
-            for target in NEW_FILES.values():
-                (args.crafty / target).unlink(missing_ok=True)
-    except (OSError, ValueError, SyntaxError) as why:
-        sys.exit(f"Scripts tab: nothing installed, Crafty runs without it: {why}")
-    print("Scripts tab: removed" if args.remove else "Scripts tab: in place")
+        result = apply(args.crafty, args.remove)
+    except OSError as why:
+        sys.exit(f"Scripts tab, Performance tab: not installed: {why}")
+    for title, why in result.items():
+        if why is not None:
+            print(f"{title}: not installed, Crafty runs without it: {why}")
+        else:
+            print(f"{title}: removed" if args.remove else f"{title}: in place")
+    if all(result.values()):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

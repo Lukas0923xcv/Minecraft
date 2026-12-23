@@ -28,11 +28,6 @@ public final class Body {
     /** A boat. It is pushable everywhere, and {@code push(Entity)} compares heights before its arithmetic. */
     static final int BOAT = 16;
 
-    // What an update is about.
-    static final int BOX = 0;
-    static final int POSITION = 1;
-    static final int FLAGS = 2;
-
     final Entity entity;
 
     // Only written under the monitor of the cell, and moved to another cell only under the lock of the index.
@@ -67,8 +62,8 @@ public final class Body {
         return body;
     }
 
-    /** Called after the bounding box of the entity changed. */
-    public static void onBoxChanged(Entity entity) {
+    /** Called after the bounding box of the entity changed, or its position without the box. */
+    public static void onMoved(Entity entity) {
         Body body = ((IndexedEntity) entity).mobcrowd$body();
         if (body == null) {
             VarHandle.fullFence(); // pairs with the one in Cell.add
@@ -87,27 +82,19 @@ public final class Body {
         }
     }
 
-    public static void onPositionChanged(Entity entity) {
-        update(entity, POSITION);
-    }
-
     /** Called after anything changed that {@link #readFlags} reads. */
     public static void onStateChanged(Entity entity) {
-        update(entity, FLAGS);
-    }
-
-    private static void update(Entity entity, int what) {
         Body body = ((IndexedEntity) entity).mobcrowd$body();
         if (body == null) {
             VarHandle.fullFence(); // pairs with the one in Cell.add
             body = ((IndexedEntity) entity).mobcrowd$body();
         }
         if (body != null) {
-            body.update(what);
+            body.updateFlags();
         }
     }
 
-    void update(int what) {
+    private void updateFlags() {
         Cell cell = this.cell;
         if (cell == null) {
             VarHandle.fullFence();
@@ -115,7 +102,20 @@ public final class Body {
         }
         // If the mob is moved to another cell in between, that cell reads the current values itself.
         if (cell != null) {
-            cell.update(this, what);
+            cell.updateFlags(this);
+        }
+    }
+
+    /** Tells the cell that the entity has moved within it. */
+    void updateBox() {
+        Cell cell = this.cell;
+        if (cell == null) {
+            VarHandle.fullFence();
+            cell = this.cell;
+        }
+        // see above
+        if (cell != null) {
+            cell.updateBox(this);
         }
     }
 

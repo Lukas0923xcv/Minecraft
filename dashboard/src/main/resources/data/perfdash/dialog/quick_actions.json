@@ -6,7 +6,16 @@
   "actions": [
     {
       "label": "Dashboard",
-      "tooltip": "Show or hide the server load dashboard",
+      "tooltip": "How the server is doing, with graphs",
+      "width": 200,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/dashboard menu"
+      }
+    },
+    {
+      "label": "Live panel on/off",
+      "tooltip": "The small panel on the right side of the screen",
       "width": 200,
       "action": {
         "type": "minecraft:run_command",

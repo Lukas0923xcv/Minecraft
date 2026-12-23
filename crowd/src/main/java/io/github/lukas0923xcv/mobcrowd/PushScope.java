@@ -86,6 +86,14 @@ public final class PushScope {
         }
     };
 
+    /** True for items, orbs, projectiles and everything else that keeps {@code isPushable} of Entity. */
+    private static final ClassValue<Boolean> NEVER_PUSHABLE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return declaredIn(type, "isPushable") == Entity.class;
+        }
+    };
+
     // A mob and its neighbours are in at most 2 x 2 chunks, unless one of them is very large.
     private final long[] chunks = new long[4];
     private final boolean[] known = new boolean[4];
@@ -463,6 +471,10 @@ public final class PushScope {
 
     static boolean isBoat(Class<?> type) {
         return BOAT.get(type);
+    }
+
+    static boolean isNeverPushable(Class<?> type) {
+        return NEVER_PUSHABLE.get(type);
     }
 
     static boolean isPlainTarget(Class<?> type) {
