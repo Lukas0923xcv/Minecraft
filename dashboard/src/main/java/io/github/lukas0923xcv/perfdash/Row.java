@@ -56,7 +56,10 @@ final class Row {
 
     /** Right-aligned text that ends at x. */
     Row endingAt(int x, String text, ChatFormatting... format) {
-        Style style = Style.EMPTY.applyFormats(format);
+        return endingAt(x, text, Style.EMPTY.applyFormats(format));
+    }
+
+    Row endingAt(int x, String text, Style style) {
         return to(x - width(text, style.isBold())).text(text, style);
     }
 

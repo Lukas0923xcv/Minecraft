@@ -119,6 +119,10 @@ public final class PerfDash implements ModInitializer {
                             Page.close(player);
                             return 1;
                         }))
+                        .then(Commands.literal("close").executes(ctx -> {
+                            Page.close(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
                         .then(Commands.literal("menu").executes(ctx -> open(ctx.getSource(), startPage(ctx.getSource()))))
                         .then(historyCommand())
                         // Same panel as chat/console text (works from Crafty's console, used by CI).
@@ -134,7 +138,7 @@ public final class PerfDash implements ModInitializer {
                                 .executes(ctx -> profile(ctx.getSource(), 20))
                                 .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 120))
                                         .executes(ctx -> profile(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
-                        .then(Commands.literal("selftest").executes(ctx -> {
+                        .then(Commands.literal("selftest").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
                             String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
                                     Sidebar.title(packVersion), List.of(startPage(ctx.getSource()),
                                             historyPage(History.Range.TEN_MINUTES), historyPage(History.Range.DAY)));

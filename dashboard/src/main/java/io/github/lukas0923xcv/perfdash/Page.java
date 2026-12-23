@@ -107,7 +107,9 @@ final class Page {
         // NONE keeps the page open until the server sends the next one, so nothing flickers in between.
         CommonDialogData common = new CommonDialogData(title, Optional.empty(), true, false, DialogAction.NONE,
                 List.copyOf(body), List.copyOf(inputs));
-        ActionButton close = new ActionButton(new CommonButtonData(CommonComponents.GUI_DONE, 150), Optional.empty());
+        // NONE also applies to this button, so without a command it would do nothing.
+        ActionButton close = new ActionButton(new CommonButtonData(CommonComponents.GUI_DONE, 150),
+                Optional.of(new StaticAction(new ClickEvent.RunCommand("/dashboard close"))));
         return new MultiActionDialog(common, List.copyOf(buttons), Optional.of(close), columns);
     }
 

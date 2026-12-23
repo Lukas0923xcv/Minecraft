@@ -54,7 +54,7 @@ final class Pages {
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(2).toList();
         for (Map.Entry<Sampler.Workload, Double> e : loads) {
             busiest.text(Sidebar.typeName(e.getKey()) + " ", ChatFormatting.GRAY)
-                    .text(decimal(e.getValue() / 100), ChatFormatting.WHITE).text(" cores   ", ChatFormatting.DARK_GRAY);
+                    .text(decimal(e.getValue() / 100), ChatFormatting.WHITE).text(" cores   ", ChatFormatting.GRAY);
         }
         if (loads.isEmpty()) busiest.text("nothing, the server is idle", ChatFormatting.GRAY);
         page.line(busiest).blank();
@@ -77,8 +77,8 @@ final class Pages {
     }
 
     private static Row pair(String name, String value, String unit, ChatFormatting color, String name2, String value2, String unit2) {
-        return new Row().text(name, ChatFormatting.GRAY).to(60).text(value, color).text(unit, ChatFormatting.DARK_GRAY)
-                .to(180).text(name2, ChatFormatting.GRAY).to(235).text(value2, ChatFormatting.WHITE).text(unit2, ChatFormatting.DARK_GRAY);
+        return new Row().text(name, ChatFormatting.GRAY).to(60).text(value, color).text(unit, ChatFormatting.GRAY)
+                .to(180).text(name2, ChatFormatting.GRAY).to(235).text(value2, ChatFormatting.WHITE).text(unit2, ChatFormatting.GRAY);
     }
 
     // ------------------------------------------------------------------ history
@@ -92,14 +92,16 @@ final class Pages {
             else ranges.text(r.label, Page.link("/dashboard history " + r.id, "Show the last " + r.label)
                     .applyFormats(ChatFormatting.AQUA, ChatFormatting.UNDERLINE));
         }
-        page.line(ranges).blank();
+        ranges.endingAt(Page.WIDTH, "Back", Page.link("/dashboard menu", "To the start page")
+                .applyFormats(ChatFormatting.AQUA, ChatFormatting.UNDERLINE));
+        page.line(ranges).line(new Row().text("Point at a column to see its time and values.", ChatFormatting.GRAY)).blank();
 
         long now = epoch();
         for (Metric metric : Metric.values()) {
             chart(page, history.series(range, metric, now));
-            page.line(axis(range)).blank();
+            page.blank();
         }
-        page.line(new Row().text("Point at a column to see its time and values.", ChatFormatting.DARK_GRAY));
+        page.line(axis(range)); // the same for all graphs
 
         page.button("Back", "To the start page", "/dashboard menu");
         page.button("Refresh", "Load the newest values", "/dashboard history " + range.id);
@@ -107,7 +109,7 @@ final class Pages {
     }
 
     private static Row axis(Range range) {
-        return new Row().text(range.label + " ago", ChatFormatting.DARK_GRAY).endingAt(Page.WIDTH, "now", ChatFormatting.DARK_GRAY);
+        return new Row().text(range.label + " ago", ChatFormatting.GRAY).endingAt(Page.WIDTH, "now", ChatFormatting.GRAY);
     }
 
     /** Caption line plus the chart. */
@@ -117,7 +119,7 @@ final class Pages {
         double worst = s.overallWorst();
         Row caption = new Row().text(name(m), ChatFormatting.WHITE);
         if (Double.isNaN(latest)) {
-            caption.endingAt(Page.WIDTH, "no data yet", ChatFormatting.DARK_GRAY);
+            caption.endingAt(Page.WIDTH, "no data yet", ChatFormatting.GRAY);
         } else {
             String right = "average " + value(m, s.overallAverage()) + "   " + worstWord(m) + " " + value(m, worst);
             caption.endingAt(Page.WIDTH, right, ChatFormatting.GRAY);

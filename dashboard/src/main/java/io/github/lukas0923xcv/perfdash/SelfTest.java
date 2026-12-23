@@ -27,6 +27,8 @@ import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.tags.DialogTags;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,7 +40,7 @@ import java.util.List;
  * go through the same round trip, and every command behind a link or button must
  * exist and be allowed without permissions: otherwise the client would ask for a
  * confirmation on each click. It also checks that the Quick Actions menu holds the
- * dashboard dialog.
+ * dashboard dialog, and runs {@link HistoryTest}.
  */
 final class SelfTest {
     private SelfTest() {
@@ -90,6 +92,11 @@ final class SelfTest {
             }
             buf.release();
         }
+        try {
+            HistoryTest.run();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
         int commands = 0;
         int largest = 0;
         for (Page page : pages) {
@@ -106,13 +113,15 @@ final class SelfTest {
             }
         }
         return "perfdash selftest OK: " + packets.size() + " sidebar packets (" + scores + " lines) and " + pages.size()
-                + " pages (" + commands + " commands, largest " + largest / 1024 + " KiB) round-tripped";
+                + " pages (" + commands + " commands, largest " + largest / 1024 + " KiB) round-tripped, history OK";
     }
 
     private static List<String> commands(Dialog dialog) {
         List<String> out = new ArrayList<>();
         if (dialog instanceof MultiActionDialog multi) {
-            for (ActionButton button : multi.actions()) {
+            List<ActionButton> buttons = new ArrayList<>(multi.actions());
+            multi.exitAction().ifPresent(buttons::add);
+            for (ActionButton button : buttons) {
                 if (button.action().orElse(null) instanceof StaticAction(ClickEvent.RunCommand(String command))) out.add(command);
             }
         }

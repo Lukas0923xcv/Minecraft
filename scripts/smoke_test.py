@@ -168,6 +168,26 @@ def dashboard_print(srv: Server) -> list[str]:
             if LOG_LINE.match(l) and "Server thread/INFO" in l]
 
 
+def check_history(srv: Server) -> list[str]:
+    """The dashboard pages as text, and the history file that Crafty's performance page reads too."""
+    problems = []
+    for command, expect in (("dashboard menu", r"Busiest"), ("dashboard history 1h", r"1 hour ago +now")):
+        if not srv.command(command, expect, 20):
+            problems.append(f"/{command} printed no page")
+    deadline = time.time() + 30
+    rows: list[list[str]] = []
+    while len(rows) < 3 and time.time() < deadline:
+        time.sleep(1)
+        rows = [l.split(",") for f in sorted((srv.cwd / "perfdash" / "history").glob("*.csv"))
+                for l in f.read_text().splitlines()]
+    if len(rows) < 3 or rows[0][:3] != ["time", "tps", "mspt"]:
+        return problems + [f"the history file has no samples: {rows}"]
+    last = dict(zip(rows[0], rows[-1]))
+    if len(rows[-1]) != len(rows[0]) or abs(time.time() - int(last["time"])) > 60 or not 0 < float(last["tps"]) <= 20:
+        problems.append(f"the last history sample looks wrong: {last}")
+    return problems
+
+
 def mob_test(srv: Server, report: list[str]) -> list[str]:
     """Run /mobtest without a player (needs force-loaded chunks at 0,0) and check it finishes and cleans up."""
     report += ["", "### Mob capacity (`mobtest`)", ""]
@@ -347,9 +367,10 @@ def main() -> int:
         report += ["", "Dashboard at idle (`/dashboard print`):", "", "```"] + panel + ["```"]
         st = srv.command("dashboard selftest", r"perfdash selftest OK.*", 20)
         if not st:
-            problems.append("/dashboard selftest failed (sidebar packets do not serialize)")
+            problems.append("/dashboard selftest failed (see the log)")
         else:
             report += ["", st.group(0)]
+        problems += check_history(srv)
         if args.load_test:
             load_test(srv, report, problems, args.entities, args.chunky_radius)
         srv.send("stop")
