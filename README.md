@@ -114,6 +114,16 @@ chunk loading are not in the list.
 
 Without a measurement, the lag finder costs one or two checks of a variable per mob and block entity.
 
+### Settings
+
+**G** > **Dashboard** > **Settings**, or `/dashboard settings`, lists the settings worth changing with their current
+value, the pack's default and vanilla's: simulation and view distance, how far mobs are visible, the pause when
+nobody is online, what Async runs on several cores, and the settings of the dashboard and `/mobtest`. A star marks
+values with which the game plays differently from vanilla. All changes apply at once and are saved.
+
+This is for operators of level 4 only, which is the default for `/op`. In the console:
+`dashboard settings simulation-distance 8`, or `reset` instead of a number for the pack's default.
+
 ### More about the live panel
 
 `dashboard print` has the same layout, plus the exact percentage per core.
@@ -134,8 +144,9 @@ host). The workload split comes from the JVM's per-thread CPU clocks, grouped by
 the process CPU time minus all Java threads. Sampling runs once a second on its own minimum-priority
 thread. The sidebar refreshes every second, and only for players who have it open.
 
-`config/perfdash.properties`: `refreshTicks` (default 20) and `joinHint` (default true: tells
-players about the key combination when they join).
+`config/perfdash.properties`: `refreshTicks` (default 20), `joinHint` (default true: tells players about the key
+combination when they join), `mobTestTps` (15) and `mobTestMaximum` (20000), which `/mobtest` uses if you leave the
+numbers out. They are on the settings page too.
 
 ### Mob capacity test (`/mobtest`)
 
@@ -355,11 +366,12 @@ They are not errors, and the CI smoke test allows exactly these two.
 
 ## server.properties
 
-Only performance-related values differ from vanilla:
+Performance-related values, and why:
 
-* `simulation-distance=6`: entity, block and redstone ticking is the expensive per-chunk work
-  and, apart from entities, stays on the main thread. 6 gives 13×13 ticking chunks per player,
-  instead of 21×21 at 10.
+* `simulation-distance=10` (vanilla default, 6 in older versions of this pack): mobs, crops and redstone run
+  as far from a player as in vanilla. That is the expensive per-chunk work and, apart from entities, stays on the
+  main thread. A server with many players far apart can lower it on the settings page of the dashboard: 6 gives
+  13×13 ticking chunks per player, instead of 21×21. Updates keep the value of an existing server.
 * `view-distance=10`: chunks beyond the simulation distance are only loaded, lit and sent.
   That's C2ME and ScalableLux work on worker threads, so it's cheap for the main thread.
 * `sync-chunk-writes=true` (vanilla default) is kept for safety on crashes and power loss.
