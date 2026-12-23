@@ -61,7 +61,9 @@ public final class PerfDash implements ModInitializer {
     public void onInitialize() {
         Settings.load();
         packVersion = readPackVersion();
+        LoadTest.registerEvents();
         MobTest.register();
+        LoadTests.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             recorder = new Recorder(server, HISTORY,
@@ -308,7 +310,7 @@ public final class PerfDash implements ModInitializer {
 
     /** True while a load test runs, from any thread. The history marks these times, so nobody takes them for real lag. */
     static boolean testRunning() {
-        return MobTest.running();
+        return LoadTest.current() != null;
     }
 
     private static int profile(CommandSourceStack source, int seconds) {
