@@ -14,6 +14,7 @@ Sides
   again        the same once more (also again2, again3, ...): shows that a scenario is repeatable, without that a
                comparison means nothing
   pack         every mod of the pack with the pack's settings
+  same-dice    the pack without Async and without the parts of Lithium that roll the dice in another order; use --sort-chunks too
   +lithium     vanilla plus one mod (any mod id)
   pack-async   the pack without one mod (any mod id)
   pack-async~world.explosions~math.sine_lut
@@ -25,7 +26,9 @@ from __future__ import annotations
 import argparse
 import contextlib
 import io
+import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -35,6 +38,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from statistics import mean, stdev
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_dashboard  # noqa: E402
@@ -44,11 +48,19 @@ from build import fetch_verified  # noqa: E402
 
 PARITY = mr.ROOT / "parity"
 sys.path.insert(0, str(PARITY))
-from scenarios import SCENARIOS, Scenario  # noqa: E402
+from scenarios import SCENARIOS, Scenario, State  # noqa: E402
 
 MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", "scalablelux": "scalablelux", "lithium": "lithium",
            "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
 OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
+# These parts of Lithium roll the dice in another order: the same odds, but another result with the same seed. "same-dice" is the
+# pack without them and without Async, so whatever still differs from vanilla there is a real difference.
+SAME_DICE = "pack-async" + "".join(f"~{option}" for option in (
+    "world.chunk_ticking.random_block_ticking",  # picks one of the blocks that can grow, vanilla tries any block of the section
+    "world.explosions.block_raycast",  # hands over the blocks of a crater in another order before they are shuffled
+    "entity.sprinting_particles",  # vanilla rolls for particles nobody sees on a server
+    "ai.task.run",  # goats and frogs pick a jump target with one roll, vanilla with another formula
+))
 BAD_ANSWER = re.compile(r"<--\[HERE\]|Unknown or incomplete|Incorrect argument|Expected |Invalid |That position is not loaded|"
                         r"unexpected error|Too many |Unable to |No entity was found|out of this world|Unknown ")
 SETTINGS = ["gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule random_tick_speed 0",
@@ -87,7 +99,7 @@ def prepare(base: Path, cache: Path, simulation_distance: int | None = None) -> 
 
 
 def mods_of(side: str, base: Path) -> list[str]:
-    side = side.split("~")[0]
+    side = side.replace("same-dice", SAME_DICE).split("~")[0]
     everything = sorted(p.stem for p in (base / "mods").glob("*.jar") if p.stem != "parityprobe")
     if side == "vanilla" or re.fullmatch(r"again\d*", side):
         chosen = []
@@ -119,7 +131,7 @@ class Side:
         if mods != ["parityprobe"]:
             shutil.copytree(mr.ROOT / "server" / "config", work / "config")
             with (work / "config" / "lithium.properties").open("a") as f:
-                f.writelines(f"\nmixin.{option}=false" for option in side.split("~")[1:])
+                f.writelines(f"\nmixin.{option}=false" for option in side.replace("same-dice", SAME_DICE).split("~")[1:])
         st.set_property(work / "server.properties", "server-port", str(st.free_port()))
         # hashCode=2: identity hashes are otherwise random too
         self.srv = st.Server([java, "-Xms1500M", "-Xmx1500M", "-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2",
@@ -132,7 +144,7 @@ class Side:
             self.srv.send(cmd)
 
     def ask(self, cmd: str, expect: str, timeout: float = 600) -> str:
-        m = self.srv.command(cmd, f"{expect}|{BAD_ANSWER.pattern}", timeout)
+        m = self.srv.command(cmd, f"{expect}|{BAD_ANSWER.pattern.replace('No entity was found|', '')}", timeout)
         if m and not re.search(expect, m.group(0)):
             raise RuntimeError(f"{self.side}: '{cmd}' was refused: {m.string.strip()}")
         if not m:
@@ -180,6 +192,7 @@ class Side:
         for kind in ("trace", "blocks", "entities", "chunks", "state"):
             path = self.work / "probe" / f"{files}.{kind}"
             out[kind] = path.read_text(encoding="utf-8")
+            path.unlink()
         return out
 
     def commands(self, commands: list[str], x: int, prefix: str = "") -> None:
@@ -226,17 +239,20 @@ def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
 
 
 def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seeds: list[int], ticks: int | None,
-             sort_chunks: bool) -> dict:
+             sort_chunks: bool, end_only: bool = False) -> dict:
     results = {}
     server = None
     order = list(SCENARIOS)
     for name in names:
+        scenario = replace(SCENARIOS[name], ticks=ticks or SCENARIOS[name].ticks)
+        if end_only:
+            scenario = replace(scenario, every=scenario.ticks)
         for seed in seeds:
             try:
                 if server is None:
                     server = Side(side, base, tmp / f"{side}-{len(list(tmp.iterdir()))}", java, sort_chunks)
                 t0 = time.time()
-                results[name, seed] = server.run(name, replace(SCENARIOS[name], ticks=ticks or SCENARIOS[name].ticks), seed, order.index(name) * 512)
+                results[name, seed] = server.run(name, scenario, seed, order.index(name) * 512)
                 print(f"{side}: {name} seed {seed} done in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
             except (RuntimeError, OSError) as e:
                 results[name, seed] = e
@@ -247,6 +263,80 @@ def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seed
     if server:
         server.stop()
     return results
+
+
+def statistics(sides: list[str], names: list[str], amount: int, base: Path, work: Path, java: str, jobs: int, report: Path | None) -> int:
+    """Run every scenario with many seeds, no seed twice, and compare the averages of what comes out."""
+    per_server = 10
+    parts = []  # (side, seeds)
+    for i, side in enumerate(["vanilla"] + sides):
+        seeds = range(1 + i * amount, 1 + (i + 1) * amount)
+        parts += [(side, list(seeds[k:k + per_server])) for k in range(0, amount, per_server)]
+    values: dict[str, dict[str, dict[str, list[float]]]] = {name: {side: {} for side in ["vanilla"] + sides} for name in names}
+
+    def one_part(part: tuple[str, list[int]]) -> None:
+        side, seeds = part
+        for (name, _), files in run_side(side, names, base, work, java, seeds, None, False, end_only=True).items():
+            if not isinstance(files, dict):
+                raise RuntimeError(f"{side} {name}: {files}")
+            for key, value in SCENARIOS[name].measure(State.parse(files["state"])).items():
+                values[name][side].setdefault(key, []).append(value)  # append is atomic
+
+    with ThreadPoolExecutor(jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
+        list(pool.map(one_part, parts))
+
+    rows = []
+    for name in names:
+        for key, vanilla in values[name]["vanilla"].items():
+            for side in sides:
+                rows.append((name, key, side, vanilla, values[name][side][key]))
+    chances = {side: holm([permutation_test(a, b) for _, _, s, a, b in rows if s == side]) for side in sides}
+    failed = False
+    lines = [f"{amount} runs per side, every run with its own seed. +- is the 95 % range of the average.", "",
+             "| Scenario | Measured | vanilla | " + " | ".join(f"{side} | p" for side in sides) + " |",
+             "|---|---|---|" + "---|---|" * len(sides)]
+    for name in names:
+        for key, vanilla in values[name]["vanilla"].items():
+            cells = [average(vanilla)]
+            for side in sides:
+                p = chances[side].pop(0)
+                failed |= p < 0.01 and not side.startswith("again")
+                cells += [average(values[name][side][key]), "1" if p > 0.995 else f"{p:.2g}"]
+            lines.append(f"| {name} | {key} | " + " | ".join(cells) + " |")
+    lines += ["", "p is the chance of seeing at least this distance between two sides that behave the same, corrected for the number of",
+              "comparisons (Holm). Below 0.01 counts as a difference."]
+    print("\n".join(lines))
+    if report:
+        report.write_text("\n".join(lines) + "\n")
+        report.with_suffix(".json").write_text(json.dumps(values))
+    return failed
+
+
+def average(values: list[float]) -> str:
+    spread = 1.96 * stdev(values) / len(values) ** 0.5
+    digits = 1 if mean(values) >= 10 else 2
+    return f"{mean(values):.{digits}f} +- {spread:.{digits}f}"
+
+
+def permutation_test(a: list[float], b: list[float], rounds: int = 20000) -> float:
+    """How often two random halves of all values are at least as far apart as a and b."""
+    r = random.Random(1)
+    both, seen = a + b, abs(mean(a) - mean(b)) - 1e-9
+    total, n, m = sum(both), len(a), len(b)
+    hits = 0
+    for _ in range(rounds):
+        part = sum(r.sample(both, n))
+        hits += abs(part / n - (total - part) / m) >= seen
+    return (hits + 1) / (rounds + 1)
+
+
+def holm(chances: list[float]) -> list[float]:
+    order = sorted(range(len(chances)), key=chances.__getitem__)
+    out, worst = [0.0] * len(chances), 0.0
+    for rank, i in enumerate(order):
+        worst = max(worst, min(1.0, chances[i] * (len(chances) - rank)))
+        out[i] = worst
+    return out
 
 
 def main() -> int:
@@ -260,9 +350,13 @@ def main() -> int:
     ap.add_argument("--ticks", type=int, help="stop after this many ticks, to look at the first difference")
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
+    ap.add_argument("--stats", type=int, metavar="N", help="compare averages over N runs per side instead of tick by tick")
+    ap.add_argument("--report", type=Path, help="with --stats: also write the table to this file, and the values next to it as JSON")
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
     ap.add_argument("--keep", type=Path, help="keep the recorded files in this folder")
     args = ap.parse_args()
+    if args.stats and not args.names:
+        args.names = [n for n, s in SCENARIOS.items() if s.measure]
     names = args.names or [n for n, s in SCENARIOS.items() if args.all or s.core]
     if unknown := [n for n in names if n not in SCENARIOS]:
         raise SystemExit(f"unknown scenario {unknown}, there are {', '.join(SCENARIOS)}")
@@ -274,6 +368,10 @@ def main() -> int:
     sides = ["vanilla"] + args.sides
     for side in sides:
         mods_of(side, tmp / "base")  # stops here if a name is wrong
+    if args.stats:
+        failed = statistics(args.sides, names, args.stats, tmp / "base", work, args.java, args.jobs, args.report)
+        shutil.rmtree(tmp, ignore_errors=True)
+        return failed
     # Server.send prints every command; with several servers at once that is only noise
     with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
         jobs = {side: pool.submit(run_side, side, names, tmp / "base", work, args.java, args.seeds, args.ticks, args.sort_chunks) for side in sides}

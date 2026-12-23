@@ -8,6 +8,7 @@ block changes are always recorded one by one.
 from __future__ import annotations
 
 import random
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable
@@ -41,8 +42,7 @@ class Scenario:
     # what the player does while the world runs: list of (tick, commands)
     then: list[tuple[int, list[str]]] = field(default_factory=list)
     core: bool = False  # part of the short set that runs in every pull request
-    uses_chance: bool = False  # the outcome is meant to vary: also compared over many seeds
-    measure: Callable[["State"], dict[str, float]] | None = None
+    measure: Callable[["State"], dict[str, float]] | None = None  # numbers to compare over many seeds, where chance decides
     height: int = 30
     nether: bool = False
     prepare: list[str] = field(default_factory=list)  # before the seeds are set; may cause drops, they are removed
@@ -173,13 +173,16 @@ def hoppers() -> list[str]:
         out.append(put(i, 5, 0, f"hopper[facing={'east' if i < 8 else 'down'}]"))
     out.append(put(8, 4, 0, "chest"))
     for i, item in enumerate(("stone", "diamond", "gold_nugget")):
-        x = 1 + i * 2
+        x = 1 + i * 3
         filt = f'{{Slot:0b,id:"{item}",count:41}},' + ",".join(
             f'{{Slot:{s}b,id:"stick",count:1,components:{{"minecraft:custom_name":"x"}}}}' for s in range(1, 5))
-        out += [put(x, 4, 0, f"hopper[facing=south]{{Items:[{filt}]}}"), put(x, 3, 0, "hopper[facing=down]"),
-                put(x, 2, 0, "chest[facing=north]"), put(x, 2, -1, "stone"), put(x, 3, -1, "stone"),
-                put(x, 4, -1, "comparator[facing=south]"), put(x, 3, -2, "stone"), put(x, 4, -2, "redstone_wire"),
-                put(x, 2, -2, "stone"), put(x, 3, -1, "repeater[facing=north]"), put(x, 4, 1, "stone")]
+        # The filter reads 2, one item more reads 3. Three dust further that is 0 or 1; the torch turns it around and holds the
+        # lower hopper until there is a surplus
+        out += [put(x, 4, 1, "stone"), put(x, 2, 0, "chest[facing=north]"), put(x, 3, 0, "hopper[facing=down]"),
+                fill(x, 3, -4, x, 3, -1, "stone"), put(x, 4, -1, "comparator[facing=south]"), fill(x, 4, -4, x, 4, -2, "redstone_wire"),
+                fill(x - 1, 2, -3, x - 1, 2, -1, "stone"), fill(x - 1, 4, -3, x - 1, 4, -1, "stone"), put(x - 1, 3, 0, "stone"),
+                fill(x - 1, 3, -3, x - 1, 3, -1, "redstone_wire"), put(x - 1, 3, -4, "redstone_wall_torch[facing=west]"),
+                put(x, 4, 0, f"hopper[facing=south]{{Items:[{filt}]}}")]
     # hopper clock: two hoppers pass items to each other
     out += [fill(14, 0, 0, 20, 0, 4, "stone"),
             put(16, 1, 1, 'hopper[facing=east]{Items:[{Slot:0b,id:"stone",count:7}]}'), put(17, 1, 1, "hopper[facing=west]"),
@@ -335,7 +338,7 @@ def villagers() -> list[str]:
         out += [put(2 + i % 6 * 3, 0, 2 + i // 6 * 14, "white_bed[facing=south,part=foot]"), put(2 + i % 6 * 3, 0, 3 + i // 6 * 14, "white_bed[facing=south,part=head]")]
     for i, block in enumerate(("lectern", "composter", "fletching_table", "smithing_table", "barrel", "loom")):
         out.append(put(3 + i * 3, 0, 10, block))
-    out += [put(10, 0, 8, "bell"), fill(12, -1, 12, 15, -1, 15, "farmland[moisture=7]"), fill(12, 0, 12, 15, 0, 15, "wheat[age=7]")]
+    out += ["time set 8500", "gamerule advance_time true", put(10, 0, 8, "bell"), fill(12, -1, 12, 15, -1, 15, "farmland[moisture=7]"), fill(12, 0, 12, 15, 0, 15, "wheat[age=7]")]
     out += [summon("villager", 4 + i * 2, 0, 7, '{Inventory:[{id:"bread",count:24}]}') for i in range(6)]
     return out
 
@@ -351,12 +354,16 @@ def trading() -> list[str]:
 
 def iron_farm() -> list[str]:
     """Three frightened villagers above water, with a zombie in view. The usual small iron farm."""
-    out = [fill(0, 8, 0, 12, 8, 12, "glass"), fill(4, 9, 4, 8, 12, 8, "glass", "hollow"), fill(4, 13, 4, 8, 13, 8, "stone")]
+    slept = '{Brain:{memories:{"minecraft:last_slept":{value:99000L}}}}'
+    out = [fill(-2, 5, -2, 14, 7, 14, "glass", "outline"), fill(-1, 6, -1, 13, 7, 13, "air"), fill(-1, 5, -1, 13, 5, 13, "stone"),
+           # cell with beds in the floor, and a window through which the villagers see the zombie. Glass would block their view
+           fill(4, 9, 4, 8, 12, 8, "glass", "hollow"), fill(5, 11, 8, 7, 11, 8, "air"), put(6, 9, 9, "stone"),
+           fill(5, 10, 9, 7, 12, 10, "glass"), fill(6, 10, 9, 6, 11, 9, "air"), fill(5, 11, 9, 7, 11, 9, "air")]
     for i in range(3):
         out += [put(5 + i, 9, 5, "white_bed[facing=south,part=foot]"), put(5 + i, 9, 6, "white_bed[facing=south,part=head]"),
-                summon("villager", 5.5 + i, 9.6, 5.5)]
-    out += [fill(5, 9, 7, 7, 11, 7, "glass"), put(6, 9, 9, "stone"), summon("zombie", 6.5, 10, 9.5, '{PersistenceRequired:1b,equipment:{head:{id:"stone_button",count:1}}}'),
-            fill(5, 10, 9, 7, 12, 10, "glass", "keep"), fill(6, 10, 9, 6, 11, 9, "air")]
+                summon("villager", 5.5 + i, 10, 7.5, slept)]
+    out += [fill(4, 11, 9, 4, 11, 9, "glass"), fill(8, 11, 9, 8, 11, 9, "glass"),
+            summon("zombie", 6.5, 10, 9.5, '{PersistenceRequired:1b,equipment:{head:{id:"stone_button",count:1}}}')]
     return out
 
 
@@ -376,16 +383,76 @@ def piglins() -> list[str]:
     return out
 
 
-def loot(state: State) -> dict[str, float]:
+def loot(state: State) -> Counter:
+    """Items on the ground and in the player's inventory."""
     found: Counter = Counter()
-    import re
     for line in state.lines:
         if line.startswith("E ") and line.split(" ")[2] == "item":
-            count = re.search(r"Item:\{[^}]*?count:(\d+)", line)
-            kind = re.search(r'Item:\{.*?id:"minecraft:(\w+)"', line)
-            if kind:
-                found[kind.group(1)] += int(count.group(1)) if count else 1
-    return dict(found)
+            stack = re.search(r"Item:\{(.*)", line).group(1)
+        elif line.startswith("P "):
+            stack = re.search(r"Inventory:\[(.*?)\],Invulnerable", line).group(1)
+        else:
+            continue
+        # a stack is saved as {..., count: 3, id: "minecraft:stone"}; components may stand before it
+        for count, kind in re.findall(r'count:(\d+),id:"minecraft:(\w+)"', stack):
+            found[kind] += int(count)
+    return found
+
+
+def ages(state: State, block: str) -> int:
+    return sum(n * int(re.search(r"age=(\d+)", text).group(1)) for text, n in state.blocks.items() if text.startswith(block + "["))
+
+
+def count(state: State, *names: str) -> int:
+    return sum(n for text, n in state.blocks.items() if text.split("[")[0] in names)
+
+
+def measure_tnt(state: State) -> dict[str, float]:
+    items = loot(state)
+    return {"blocks left": sum(state.blocks.values()) - count(state, "bedrock", "dirt", "grass_block"), "items dropped": sum(items.values())}
+
+
+def measure_crops(state: State) -> dict[str, float]:
+    return {"wheat, carrot, potato and beetroot growth": sum(ages(state, c) for c in ("wheat", "carrots", "potatoes", "beetroots")),
+            "pumpkins and melons": count(state, "pumpkin", "melon"), "sugar cane": count(state, "sugar_cane"), "cactus": count(state, "cactus"),
+            "bamboo": count(state, "bamboo"), "nether wart growth": ages(state, "nether_wart"), "kelp": count(state, "kelp", "kelp_plant"),
+            "logs of grown trees": count(state, "oak_log", "birch_log", "spruce_log", "acacia_log"),
+            "leaves": sum(n for text, n in state.blocks.items() if "_leaves" in text), "ice": count(state, "ice"),
+            "amethyst buds": count(state, "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster")}
+
+
+def measure_mobs(state: State) -> dict[str, float]:
+    return {"mobs alive": sum(n for kind, n in state.entities.items() if kind not in ("item", "experience_orb", "arrow")),
+            "items dropped": sum(loot(state).values())}
+
+
+HOSTILE = ("zombie", "skeleton", "creeper", "spider", "enderman", "witch", "slime", "zombie_villager")
+
+
+def measure_spawning(state: State) -> dict[str, float]:
+    return {kind: state.entities[kind] for kind in HOSTILE[:5]} \
+        | {"animals": sum(state.entities[kind] for kind in ("cow", "sheep", "pig", "chicken", "horse", "donkey"))}
+
+
+def measure_piglins(state: State) -> dict[str, float]:
+    items = loot(state)
+    return {"zombified piglins killed": 40 - state.entities["zombified_piglin"], "gold nuggets": items["gold_nugget"],
+            "gold ingots": items["gold_ingot"], "rotten flesh": items["rotten_flesh"], "golden swords": items["golden_sword"],
+            "player XP": next(int(line.split(" ")[1]) for line in state.lines if line.startswith("P "))}
+
+
+def measure_breeding(state: State) -> dict[str, float]:
+    return {"young animals": sum(state.entities[kind] for kind in ("cow", "sheep", "pig", "chicken")) - 24, "eggs": loot(state)["egg"]}
+
+
+def measure_villagers(state: State) -> dict[str, float]:
+    return {"villagers": state.entities["villager"], "employed": sum("profession:" in line and "profession:\"minecraft:none" not in line
+            for line in state.lines if line.startswith("E ") and line.split(" ")[2] == "villager"), "ripe wheat growth": ages(state, "wheat")}
+
+
+def measure_iron_farm(state: State) -> dict[str, float]:
+    items = loot(state)
+    return {"iron ingots": items["iron_ingot"], "poppies": items["poppy"]}
 
 
 def portal(x: int, z: int) -> list[str]:
@@ -415,16 +482,17 @@ SCENARIOS: dict[str, Scenario] = {
     "items": Scenario("Dropped items: merging, water, ice, bubble columns, lava, despawning", items(), 700, core=True),
     "experience": Scenario("Experience orbs: merging, pickup, mending", experience(), 400, core=True),
     "fluids": Scenario("Water and lava flow, sources, generators, concrete", fluids(), 900, core=True),
-    "tnt": Scenario("TNT, creeper explosion, chain reactions, drops", tnt(), 300, core=True),
-    "crops": Scenario("Random ticks: crops, trees, leaves, copper, grass, ice", crops(), 900, every=5, core=True),
-    "mobs": Scenario("38 kinds of mobs: movement, fights, goals", mobs(), 900, every=2, core=True),
-    "breeding": Scenario("Animals breeding", breeding(), 600, every=2),
-    "villagers": Scenario("Villagers: jobs, beds, farming, breeding", villagers(), 3600, every=5),
+    "tnt": Scenario("TNT, creeper explosion, chain reactions, drops", tnt(), 300, measure=measure_tnt, core=True),
+    "crops": Scenario("Random ticks: crops, trees, leaves, copper, grass, ice", crops(), 900, measure=measure_crops, every=5, core=True),
+    "mobs": Scenario("38 kinds of mobs: movement, fights, goals", mobs(), 900, measure=measure_mobs, every=2, core=True),
+    "breeding": Scenario("Animals breeding", breeding(), 600, measure=measure_breeding, every=2),
+    "villagers": Scenario("Villagers: jobs, beds, farming, breeding", villagers(), 3600, measure=measure_villagers, every=5),
     "trading": Scenario("Trading and restocking", trading(), 300, then=[
         (20, ["player: probe trade @e[type=villager,limit=1] 0"] * 3), (40, ["player: probe trade @e[type=villager,limit=1] 1"] * 4)], core=True),
-    "iron_farm": Scenario("Iron farm with three villagers and a zombie", iron_farm(), 6000, every=20),
-    "spawning": Scenario("Natural spawning and despawning around a player", spawning(), 1200, every=5, chunks=7),
-    "piglins": Scenario("Zombified piglins: group anger, fight, drops with Looting III", piglins(), 1000, every=2, then=[
+    "iron_farm": Scenario("Iron farm with three villagers and a zombie", iron_farm(), 6000, measure=measure_iron_farm, every=20, then=[
+        (t, ["kill @e[type=iron_golem]"]) for t in range(150, 6000, 150)]),
+    "spawning": Scenario("Natural spawning and despawning around a player", spawning(), 1200, measure=measure_spawning, every=5, chunks=7),
+    "piglins": Scenario("Zombified piglins: group anger, fight, drops with Looting III", piglins(), 1000, measure=measure_piglins, every=2, then=[
         (20, ["player: probe hit @e[type=zombified_piglin,sort=nearest,limit=1]"])]
         + [(40 + i * 15, ["player: probe hit @e[type=zombified_piglin,sort=nearest,limit=1]"]) for i in range(50)]),
     "portals": Scenario("Items, mobs, minecart and arrow through a Nether portal", portals(), 700, nether=True, prepare=nether_cave()),
