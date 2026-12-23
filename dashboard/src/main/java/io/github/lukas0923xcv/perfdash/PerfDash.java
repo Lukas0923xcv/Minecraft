@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -42,6 +44,7 @@ public final class PerfDash implements ModInitializer {
     private static Thread samplerThread;
     private static int refreshTicks = 20;
     private static boolean joinHint = true;
+    private static String packVersion = "";
 
     private static long lastTickCount = -1;
     private static long lastTickWall;
@@ -50,6 +53,7 @@ public final class PerfDash implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfig();
+        packVersion = readPackVersion();
         MobTest.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -103,13 +107,15 @@ public final class PerfDash implements ModInitializer {
                         })
                         // Same panel as chat/console text (works from Crafty's console, used by CI).
                         .then(Commands.literal("print").executes(ctx -> {
+                            ctx.getSource().sendSystemMessage(Sidebar.title(packVersion));
                             for (Sidebar.Line line : snapshotLines(ctx.getSource().getServer(), true)) {
                                 ctx.getSource().sendSystemMessage(line.asText());
                             }
                             return 1;
                         }))
                         .then(Commands.literal("selftest").executes(ctx -> {
-                            String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false));
+                            String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
+                                    Sidebar.title(packVersion));
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
                         }))));
@@ -134,7 +140,7 @@ public final class PerfDash implements ModInitializer {
         } else {
             VIEWERS.put(player.getUUID(), 0);
             List<Sidebar.Line> lines = snapshotLines(player.level().getServer(), false);
-            Sidebar.show(player, lines, Sidebar.title());
+            Sidebar.show(player, lines, Sidebar.title(packVersion));
             VIEWERS.put(player.getUUID(), Math.min(lines.size(), Sidebar.MAX_LINES));
         }
     }
@@ -155,7 +161,7 @@ public final class PerfDash implements ModInitializer {
         if (VIEWERS.isEmpty() || sampler == null) return;
 
         List<Sidebar.Line> lines = snapshotLines(server, false);
-        Component title = Sidebar.title();
+        Component title = Sidebar.title(packVersion);
 
         for (Map.Entry<UUID, Integer> e : VIEWERS.entrySet()) {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
@@ -164,6 +170,19 @@ public final class PerfDash implements ModInitializer {
                 continue;
             }
             e.setValue(Sidebar.update(p, lines, e.getValue(), title));
+        }
+    }
+
+    /** The pack launcher (server.jar) writes "# v1.2.3" as the first line before the server starts. */
+    private static String readPackVersion() {
+        Path path = FabricLoader.getInstance().getGameDir().resolve("pack").resolve("installed.txt");
+        if (!Files.isRegularFile(path)) return ""; // started without the pack launcher
+        try (BufferedReader in = Files.newBufferedReader(path)) {
+            String line = in.readLine();
+            return line != null && line.startsWith("# ") ? line.substring(2).trim() : "";
+        } catch (IOException e) {
+            LOGGER.warn("perfdash: could not read the pack version from {} ({})", path, e.toString());
+            return "";
         }
     }
 

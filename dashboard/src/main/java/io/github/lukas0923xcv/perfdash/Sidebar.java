@@ -108,8 +108,11 @@ final class Sidebar {
 
     // ------------------------------------------------------------------ rendering
 
-    static Component title() {
-        return Component.literal("⚙ Server load").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+    /** packVersion: release tag of the installed pack, empty if unknown. */
+    static Component title(String packVersion) {
+        MutableComponent title = Component.empty()
+                .append(Component.literal("⚙ Server load").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        return packVersion.isEmpty() ? title : title.append(label("  " + packVersion));
     }
 
     /** corePercent: add the exact load per core (console print). */

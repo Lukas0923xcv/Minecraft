@@ -4,6 +4,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
@@ -27,15 +28,15 @@ final class SelfTest {
     private SelfTest() {
     }
 
-    static String run(MinecraftServer server, List<Sidebar.Line> panel) {
+    static String run(MinecraftServer server, List<Sidebar.Line> panel, Component title) {
         boolean inMenu = server.registryAccess().lookupOrThrow(Registries.DIALOG).get(DialogTags.QUICK_ACTIONS)
                 .map(tag -> tag.stream().anyMatch(d -> d.is(Identifier.fromNamespaceAndPath("perfdash", "quick_actions"))))
                 .orElse(false);
         if (!inMenu) throw new IllegalStateException("dashboard dialog is missing from the Quick Actions menu");
 
         List<Packet<?>> packets = new ArrayList<>();
-        packets.addAll(Sidebar.showPackets(panel, Sidebar.title()));
-        packets.addAll(Sidebar.updatePackets(panel.subList(0, Math.max(1, panel.size() - 3)), panel.size(), Sidebar.title()));
+        packets.addAll(Sidebar.showPackets(panel, title));
+        packets.addAll(Sidebar.updatePackets(panel.subList(0, Math.max(1, panel.size() - 3)), panel.size(), title));
         packets.addAll(Sidebar.hidePackets(null));
 
         int scores = 0;

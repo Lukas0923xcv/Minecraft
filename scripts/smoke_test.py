@@ -335,6 +335,9 @@ def main() -> int:
         panel = dashboard_print(srv)
         if not any(re.search(r"Cores +\d+\.\d / \d+", l) for l in panel) or not any(re.search(r"TPS \d+\.\d +MSPT \d+\.\d", l) for l in panel):
             problems.append(f"/dashboard print did not render the panel: {panel}")
+        title = next((m for l in panel if (m := re.search(r"Server load +(\S+)", l))), None)
+        if not title or not args.zip.stem.endswith(f"-{title.group(1)}"):
+            problems.append(f"/dashboard print does not show the pack version of {args.zip.name}: {panel}")
         report += ["", "Dashboard at idle (`/dashboard print`):", "", "```"] + panel + ["```"]
         st = srv.command("dashboard selftest", r"perfdash selftest OK.*", 20)
         if not st:
