@@ -8,8 +8,7 @@ the commands to the server. Tested with Crafty 4.11.2 (native Linux install) and
 On the Crafty host:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty/install.sh | sudo bash
-sudo systemctl restart crafty
+curl -fsSL https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty/install.sh | sudo bash && sudo systemctl restart crafty
 ```
 
 The restart stops all Minecraft servers. Stop them in Crafty first. Servers with auto start come back by themselves.
@@ -72,8 +71,7 @@ sudo journalctl -u crafty -b | grep "Scripts tab"
 ## Remove
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty/install.sh | sudo bash -s -- --remove
-sudo systemctl restart crafty
+curl -fsSL https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty/install.sh | sudo bash -s -- --remove && sudo systemctl restart crafty
 ```
 
 The scripts themselves stay where they are (see above).
