@@ -53,7 +53,7 @@ sys.path.insert(0, str(PARITY))
 from scenarios import SCENARIOS, Scenario, State  # noqa: E402
 
 # No chance and no thread is involved here, so the whole pack has to match vanilla, Async included. Heaps 16 and 19 contain TNT.
-MECHANICS = ["redstone", "pistons", "hoppers", "items", "experience", "fluids"] \
+MECHANICS = ["redstone", "pistons", "hoppers", "stream", "items", "experience", "fluids"] \
     + [f"heap{i}" for i in range(1, 21) if i not in (16, 19)]
 GROUPS = {"mechanics": MECHANICS, "chance": [name for name in SCENARIOS if name not in MECHANICS]}
 MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", "scalablelux": "scalablelux", "lithium": "lithium",

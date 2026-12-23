@@ -211,6 +211,22 @@ def hoppers() -> list[str]:
     return out
 
 
+def stream() -> list[str]:
+    """A water stream that carries items over four stairs of hoppers, as in a mob farm."""
+    out = [fill(-1, 1, -1, 29, 9, 1, "glass"), fill(0, 2, 0, 28, 9, 0, "air")]
+    for x in range(28):
+        y = 6 - x // 7
+        out += [fill(x, 1, 0, x, y - 2, 0, "glass"), put(x, y - 1, 0, "barrel"), put(x, y, 0, "hopper")]
+    return out + [put(28, 2, 0, "glass"), put(0, 7, 0, "water")]
+
+
+def stream_loot() -> list[tuple[int, list[str]]]:
+    """More than the first hoppers can take, so that the items pass over full, busy and empty ones."""
+    kinds = (("rotten_flesh", 4), ("gold_nugget", 6), ("rotten_flesh", 3), ("gold_nugget", 5), ("golden_sword", 1), ("gold_ingot", 1))
+    return [(t, [summon("item", 0.3 + t % 4 * 0.1, 8.5, 0.5, f'{{Item:{{id:"{kind}",count:{count}}}}}')])
+            for t in range(100, 1800) for kind, count in [kinds[t % len(kinds)]]]
+
+
 def minecarts() -> list[str]:
     out = [fill(0, 0, 0, 16, 0, 12, "stone")]
     # a loop with powered rails, a slope and a detector rail
@@ -478,6 +494,7 @@ SCENARIOS: dict[str, Scenario] = {
     "redstone": Scenario("Redstone clocks, dust order, torch burnout, copper bulbs", redstone(), 600, core=True),
     "pistons": Scenario("Pistons, flying machines, falling blocks, slime and honey", pistons(), 600, core=True),
     "hoppers": Scenario("Hoppers, item sorters, droppers, furnace, composter, brewing, crafter", hoppers(), 2400, every=5, core=True),
+    "stream": Scenario("Items in a water stream over hoppers", stream(), 2400, every=5, then=stream_loot(), core=True),
     "minecarts": Scenario("Minecarts on rails, slopes, hopper carts, colliding carts", minecarts(), 1200, core=True),
     "items": Scenario("Dropped items: merging, water, ice, bubble columns, lava, despawning", items(), 700, core=True),
     "experience": Scenario("Experience orbs: merging, pickup, mending", experience(), 400, core=True),
