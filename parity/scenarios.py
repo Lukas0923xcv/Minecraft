@@ -417,7 +417,7 @@ def measure_crops(state: State) -> dict[str, float]:
             "pumpkins and melons": count(state, "pumpkin", "melon"), "sugar cane": count(state, "sugar_cane"), "cactus": count(state, "cactus"),
             "bamboo": count(state, "bamboo"), "nether wart growth": ages(state, "nether_wart"), "kelp": count(state, "kelp", "kelp_plant"),
             "logs of grown trees": count(state, "oak_log", "birch_log", "spruce_log", "acacia_log"),
-            "leaves": sum(n for text, n in state.blocks.items() if "_leaves" in text), "ice": count(state, "ice"),
+            "leaves": sum(n for text, n in state.blocks.items() if "_leaves" in text),
             "amethyst buds": count(state, "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster")}
 
 
@@ -442,7 +442,7 @@ def measure_piglins(state: State) -> dict[str, float]:
 
 
 def measure_breeding(state: State) -> dict[str, float]:
-    return {"young animals": sum(state.entities[kind] for kind in ("cow", "sheep", "pig", "chicken")) - 24, "eggs": loot(state)["egg"]}
+    return {"young animals": sum(state.entities[kind] for kind in ("cow", "sheep", "pig", "chicken")) - 24}
 
 
 def measure_villagers(state: State) -> dict[str, float]:

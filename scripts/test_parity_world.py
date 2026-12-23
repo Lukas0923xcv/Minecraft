@@ -197,7 +197,7 @@ def play(side: str, base: Path, work: Path, java: str, jar: Path) -> dict[str, l
         server.ask(f"forceload add {x - 32} -32 {x + 47} 47", r"(?i)force.?load")
         server.ask("tick sprint 2", "Sprint completed")
         mark = len(server.srv.lines)
-        server.commands(scenario.build, x)
+        server.commands(scenario.build, x, 0)
         server.ask("seed", "Seed")
         if bad := [line for line in server.srv.lines[mark:] if tp.BAD_ANSWER.search(line)]:
             raise RuntimeError(f"{side} {name}: a build command failed: {bad[0]}")

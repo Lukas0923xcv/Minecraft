@@ -13,7 +13,7 @@
 # Keep each test under about 4 minutes, because the slowest one decides how long everyone waits. Split
 # longer ones into several entries. A runner has 4 cores, and GitHub runs 20 jobs at a time for the account.
 
-ignore = ["README.md", "UPDATING.md", ".gitignore", ".github/workflows/update-check.yml", ".github/workflows/crafty.yml", "crafty/", "tests.toml",
+ignore = ["README.md", "UPDATING.md", "PARITY.md", ".gitignore", ".github/workflows/update-check.yml", ".github/workflows/crafty.yml", "crafty/", "tests.toml",
           ".github/workflows/release-crowd.yml", ".github/ISSUE_TEMPLATE/", "crowd/README.md", "crowd/LICENSE"]
 
 [[test]]
@@ -90,3 +90,16 @@ ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.ve
 name = "exact-vanilla-3"
 run = "python scripts/test_exact.py --minimal --rounds 2 --part 3/3"
 ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+# Vanilla against the pack, tick by tick (PARITY.md). Where neither chance nor threads are involved the whole pack has to be
+# identical, elsewhere the pack without Async and with the same dice. Statistics, world generation and Mojang's own server are
+# compared by hand, because they take too long here.
+[[test]]
+name = "parity-mechanics"
+run = "python scripts/test_parity.py mechanics --strict --sides pack --jobs 2"
+ignore = ["exact/", "launcher/", "jvm-flags.txt"]
+
+[[test]]
+name = "parity-chance"
+run = "python scripts/test_parity.py chance --strict --sort-chunks --sides again same-dice"
+ignore = ["exact/", "launcher/", "jvm-flags.txt"]

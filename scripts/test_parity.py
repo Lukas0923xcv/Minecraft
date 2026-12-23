@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Compare the pack with vanilla: same world, same seeds, tick by tick.
 
-    python scripts/test_parity.py                       # the short set (used by CI)
-    python scripts/test_parity.py --all                 # everything
+    python scripts/test_parity.py                       # the short set
+    python scripts/test_parity.py mechanics --strict --sides pack                              # used by CI
+    python scripts/test_parity.py chance --strict --sort-chunks --sides again same-dice        # used by CI
+    python scripts/test_parity.py --stats 40 --sides again pack     # averages over many runs, about 25 minutes on 4 cores
     python scripts/test_parity.py hoppers tnt --sides vanilla pack-async
 
 Every scenario in parity/scenarios.py is built by commands in a flat world and runs on several servers ("sides").
@@ -50,6 +52,10 @@ PARITY = mr.ROOT / "parity"
 sys.path.insert(0, str(PARITY))
 from scenarios import SCENARIOS, Scenario, State  # noqa: E402
 
+# No chance and no thread is involved here, so the whole pack has to match vanilla, Async included. Heaps 16 and 19 contain TNT.
+MECHANICS = ["redstone", "pistons", "hoppers", "items", "experience", "fluids"] \
+    + [f"heap{i}" for i in range(1, 21) if i not in (16, 19)]
+GROUPS = {"mechanics": MECHANICS, "chance": [name for name in SCENARIOS if name not in MECHANICS]}
 MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", "scalablelux": "scalablelux", "lithium": "lithium",
            "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
 OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
@@ -155,28 +161,28 @@ class Side:
             raise RuntimeError(f"{self.side}: no answer to '{cmd}', see {self.work / 'console.log'}")
         return m.group(0)
 
-    def run(self, name: str, scenario: Scenario, seed: int, origin: int) -> dict[str, str]:
+    def run(self, name: str, scenario: Scenario, seed: int, x: int, z: int) -> dict[str, str]:
         """Build and run one scenario; returns the recorded files."""
-        x, r = origin, scenario.chunks * 16
-        area = f"{x - r} {-r} {x + r + 15} {r + 15}"
+        r = scenario.chunks * 16
+        area = f"{x - r} {z - r} {x + r + 15} {z + r + 15}"
         self.ask(f"forceload add {area}", r"(?i)force.?load|no chunks were marked")
         if scenario.nether:
-            self.ask(f"execute in the_nether run forceload add {x // 8 - 48} -48 {x // 8 + 48} 48", r"(?i)force.?load|no chunks were marked", 300)
+            self.ask(f"execute in the_nether run forceload add {x // 8 - 48} {z // 8 - 48} {x // 8 + 48} {z // 8 + 48}", r"(?i)force.?load|no chunks were marked", 300)
         self.ask("probe leave", "probe leave")
         self.ask("probe clear", "probe clear")
         for cmd in SETTINGS:
             self.srv.send(cmd)
         mark = len(self.srv.lines)
-        self.commands(scenario.prepare, x)
+        self.commands(scenario.prepare, x, z)
         self.ask(f"tick sprint {40 if scenario.prepare else 2}", "Sprint completed")
         self.ask("probe clear", "probe clear")
         self.ask(f"probe begin {seed}", "probe begin")
         # A player ticks even while the game is frozen, and nobody controls for how many ticks, so it joins in tick 0 of the run
         player = [cmd for cmd in scenario.build if cmd.startswith(("player: ", "probe join"))]
-        self.commands([cmd for cmd in scenario.build if cmd not in player], x)
-        self.commands(player, x, "probe at 0 ")
+        self.commands([cmd for cmd in scenario.build if cmd not in player], x, z)
+        self.commands(player, x, z, "probe at 0 ")
         if player:
-            self.commands([cmd.replace("join", "watch") for cmd in player if cmd.startswith("probe join")], x)
+            self.commands([cmd.replace("join", "watch") for cmd in player if cmd.startswith("probe join")], x, z)
         deadline = time.time() + 120
         while "ready" not in self.ask("probe ready", r"probe (ready|loading)"):
             if time.time() > deadline:
@@ -186,8 +192,8 @@ class Side:
             raise RuntimeError(f"{self.side} {name}: a build command failed: {bad[0]}")
         files = f"{name}-{seed}"
         for tick, commands in scenario.then:
-            self.commands(commands, x, f"probe at {tick} ")
-        self.ask(f"probe run {files} {scenario.ticks} {scenario.every} {x - r} -63 {-r} {x + r + 15} {-60 + scenario.height} {r + 15}",
+            self.commands(commands, x, z, f"probe at {tick} ")
+        self.ask(f"probe run {files} {scenario.ticks} {scenario.every} {x - r} -63 {z - r} {x + r + 15} {-60 + scenario.height} {z + r + 15}",
                  "Sprint completed")
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line) and "No entity was found" not in line]:
             raise RuntimeError(f"{self.side} {name}: a command failed: {bad[0]}")
@@ -199,9 +205,9 @@ class Side:
             path.unlink()
         return out
 
-    def commands(self, commands: list[str], x: int, prefix: str = "") -> None:
+    def commands(self, commands: list[str], x: int, z: int, prefix: str = "") -> None:
         for cmd in commands:
-            who = "execute as @a at @s run " if cmd.startswith("player: ") else f"execute positioned {x} -60 0 run "
+            who = "execute as @a at @s run " if cmd.startswith("player: ") else f"execute positioned {x} -60 {z} run "
             self.srv.send(prefix + who + cmd.removeprefix("player: "))
 
     def stop(self) -> None:
@@ -213,7 +219,10 @@ class Side:
 
 
 def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
-    """None if both runs are identical, otherwise where they part."""
+    """None if both runs are identical, otherwise where they part.
+
+    C2ME ticks the same chunks in another order. That alone is not counted; what it leads to shows up in the other records."""
+    a, b = (one | {"chunks": re.sub(r" order \w+", "", one["chunks"])} for one in (a, b))
     if all(a[k] == b[k] for k in a):
         return None
     parts = []
@@ -251,12 +260,12 @@ def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seed
         scenario = replace(SCENARIOS[name], ticks=ticks or SCENARIOS[name].ticks)
         if end_only:
             scenario = replace(scenario, every=scenario.ticks)
-        for seed in seeds:
+        for number, seed in enumerate(seeds):
             try:
                 if server is None:
                     server = Side(side, base, Path(tempfile.mkdtemp(prefix=f"{side[:40]}-", dir=tmp)), java, sort_chunks)
                 t0 = time.time()
-                results[name, seed] = server.run(name, scenario, seed, order.index(name) * 512)
+                results[name, seed] = server.run(name, scenario, seed, order.index(name) * 512, number * 512)  # fresh ground for every run
                 print(f"{side}: {name} seed {seed} done in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
             except (RuntimeError, OSError) as e:
                 results[name, seed] = e
@@ -351,7 +360,7 @@ def holm(chances: list[float]) -> list[float]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("names", nargs="*", help="scenarios (default: the short set)")
+    ap.add_argument("names", nargs="*", help="scenarios, or the groups mechanics and chance (default: the short set)")
     ap.add_argument("--all", action="store_true", help="all scenarios")
     ap.add_argument("--sides", nargs="+", default=["again", "pack-async", "pack"], help="compared with vanilla")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
@@ -369,6 +378,7 @@ def main() -> int:
     args = ap.parse_args()
     if args.stats and not args.names:
         args.names = [n for n, s in SCENARIOS.items() if s.measure]
+    args.names = [n for name in args.names for n in GROUPS.get(name, [name])]
     names = args.names or [n for n, s in SCENARIOS.items() if args.all or s.core]
     if args.every:
         SCENARIOS.update({n: replace(s, every=args.every) for n, s in SCENARIOS.items()})
