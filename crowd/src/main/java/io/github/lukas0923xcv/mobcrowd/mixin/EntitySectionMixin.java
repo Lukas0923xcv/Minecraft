@@ -69,8 +69,9 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
             index = this.mobcrowd$build();
         }
         int from = out.size();
-        index.collect(except, box, filter, out);
-        if (MobCrowd.VERIFY) {
+        if (!index.collect(except, box, filter, out)) {
+            this.mobcrowd$scan(except, box, filter, out);
+        } else if (MobCrowd.VERIFY) {
             ArrayList<Entity> scanned = new ArrayList<>();
             this.mobcrowd$scan(except, box, filter, scanned);
             MobCrowd.verify(except, out, from, scanned);

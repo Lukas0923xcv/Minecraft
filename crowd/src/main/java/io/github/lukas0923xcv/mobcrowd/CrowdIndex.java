@@ -15,8 +15,8 @@ import net.minecraft.world.phys.AABB;
  *
  * <p>A query returns exactly what a scan of the section's entity list returns: the same entities, by
  * their current bounding box, in the same order. The order matters because pushes are floating-point
- * additions. Every entity therefore carries its position in the section list as a sequence number,
- * and the hits are sorted by it.
+ * additions. Every entity therefore has a place in {@link #ordered}, which keeps the order of the
+ * section list, and a query marks its hits there and reads them back from front to back.
  *
  * <p>Async ticks entities on several threads. Changes of a cell take the write lock; queries read
  * optimistically and repeat if a change came in between, so an entity that is just moving from one
@@ -32,7 +32,6 @@ public final class CrowdIndex {
     /** Covers the rounding of maxX - minX, also at the world border. */
     private static final double SLACK = 1.0e-4;
     private static final int OPTIMISTIC_TRIES = 4;
-    private static final int INDEX_BITS = 20;
 
     private static final ThreadLocal<Hits> HITS = ThreadLocal.withInitial(Hits::new);
 
@@ -40,13 +39,22 @@ public final class CrowdIndex {
     private final Entity[][] cells = new Entity[WIDE + 1][];
     private final int[] sizes = new int[WIDE + 1];
     private double maxWidth;
-    private long nextOrder;
+    /** All entities in the order of the section list, with gaps where one has left. */
+    private Entity[] ordered = new Entity[64];
+    private int nextOrder;
+    private int count;
+    private boolean disposed;
 
     public void add(Entity entity) {
         long stamp = this.lock.writeLock();
         try {
             IndexedEntity e = (IndexedEntity) entity;
+            if (this.nextOrder == this.ordered.length) {
+                this.closeGaps();
+            }
+            this.ordered[this.nextOrder] = entity;
             e.mobcrowd$setOrder(this.nextOrder++);
+            this.count++;
             this.insert(entity, this.cellOf(entity.getBoundingBox()));
             e.mobcrowd$setIndex(this);
             // The mob may move on another thread right now. Either that thread sees the index (see
@@ -68,6 +76,8 @@ public final class CrowdIndex {
             IndexedEntity e = (IndexedEntity) entity;
             if (e.mobcrowd$index() == this) {
                 this.takeOut(e);
+                this.ordered[e.mobcrowd$order()] = null;
+                this.count--;
                 e.mobcrowd$setIndex(null);
             }
         } finally {
@@ -97,8 +107,8 @@ public final class CrowdIndex {
     }
 
     /**
-     * Lets go of all entities, for when the section goes back to plain scans. The cells stay filled,
-     * because a query on another thread may still be reading them.
+     * Lets go of all entities, for when the section goes back to plain scans. A query on another thread
+     * may still have this index in hand, and {@link #collect} tells it that the index is out of use.
      */
     public void dispose() {
         long stamp = this.lock.writeLock();
@@ -108,18 +118,22 @@ public final class CrowdIndex {
                     ((IndexedEntity) this.cells[cell][i]).mobcrowd$setIndex(null);
                 }
             }
+            this.disposed = true;
         } finally {
             this.lock.unlockWrite(stamp);
         }
     }
 
-    public void collect(Entity except, AABB box, Predicate<? super Entity> filter, ArrayList<Entity> out) {
+    /** @return false if this index is out of use; nothing was collected then */
+    public boolean collect(Entity except, AABB box, Predicate<? super Entity> filter, ArrayList<Entity> out) {
         Hits hits = HITS.get();
         boolean done = false;
+        boolean usable = false;
         for (int i = 0; i < OPTIMISTIC_TRIES && !done; i++) {
             long stamp = this.lock.tryOptimisticRead();
             if (stamp != 0L) {
                 this.find(except, box, hits);
+                usable = !this.disposed;
                 done = this.lock.validate(stamp);
             } else {
                 Thread.onSpinWait();
@@ -129,15 +143,33 @@ public final class CrowdIndex {
             long stamp = this.lock.readLock();
             try {
                 this.find(except, box, hits);
+                usable = !this.disposed;
             } finally {
                 this.lock.unlockRead(stamp);
             }
         }
-        hits.drainTo(filter, out);
+        if (usable) {
+            hits.drainTo(filter, out);
+        }
+        return usable;
+    }
+
+    private void closeGaps() {
+        Entity[] old = this.ordered;
+        Entity[] packed = new Entity[this.count > old.length / 2 ? old.length * 2 : old.length];
+        int next = 0;
+        for (Entity entity : old) {
+            if (entity != null) {
+                packed[next] = entity;
+                ((IndexedEntity) entity).mobcrowd$setOrder(next++);
+            }
+        }
+        this.ordered = packed;
+        this.nextOrder = next;
     }
 
     private void find(Entity except, AABB box, Hits hits) {
-        hits.size = 0;
+        hits.begin(this.ordered);
         this.scanCell(WIDE, except, box, hits);
         long minX = gridLine(box.minX - this.maxWidth - SLACK);
         long minZ = gridLine(box.minZ - this.maxWidth - SLACK);
@@ -148,6 +180,7 @@ public final class CrowdIndex {
                 this.scanCell(cell(x, z), except, box, hits);
             }
         }
+        hits.putInOrder();
     }
 
     private void scanCell(int cell, Entity except, AABB box, Hits hits) {
@@ -216,30 +249,58 @@ public final class CrowdIndex {
     }
 
     private static final class Hits {
-        private Entity[] entities = new Entity[64];
-        private long[] keys = new long[64];
+        private Entity[] ordered;
+        private long[] marks = new long[1];
+        private int firstWord;
+        private int lastWord;
+        private Entity[] found = new Entity[64];
         private int size;
 
-        void add(Entity entity) {
-            if (this.size == this.entities.length) {
-                this.entities = Arrays.copyOf(this.entities, this.size * 2);
-                this.keys = Arrays.copyOf(this.keys, this.size * 2);
+        void begin(Entity[] ordered) {
+            this.ordered = ordered;
+            if (this.marks.length < ordered.length >> 6) {
+                this.marks = new long[ordered.length >> 6]; // all marks are cleared at this point
             }
-            this.entities[this.size] = entity;
-            this.keys[this.size] = ((IndexedEntity) entity).mobcrowd$order() << INDEX_BITS | this.size;
-            this.size++;
+            this.firstWord = Integer.MAX_VALUE;
+            this.lastWord = -1;
+        }
+
+        void add(Entity entity) {
+            int order = ((IndexedEntity) entity).mobcrowd$order();
+            if (order >= this.ordered.length) {
+                return; // another thread is closing the gaps; the lock check then repeats the query
+            }
+            int word = order >> 6;
+            this.marks[word] |= 1L << order;
+            this.firstWord = Math.min(this.firstWord, word);
+            this.lastWord = Math.max(this.lastWord, word);
+        }
+
+        /** Has to run before the lock check, because the places can change after it. */
+        void putInOrder() {
+            this.size = 0;
+            for (int word = this.firstWord; word <= this.lastWord; word++) {
+                long marked = this.marks[word];
+                this.marks[word] = 0L;
+                if (this.size + Long.SIZE > this.found.length) {
+                    this.found = Arrays.copyOf(this.found, this.found.length * 2);
+                }
+                for (; marked != 0L; marked &= marked - 1) {
+                    this.found[this.size++] = this.ordered[(word << 6) + Long.numberOfTrailingZeros(marked)];
+                }
+            }
+            this.ordered = null;
         }
 
         void drainTo(Predicate<? super Entity> filter, ArrayList<Entity> out) {
-            Arrays.sort(this.keys, 0, this.size);
+            out.ensureCapacity(out.size() + this.size);
             for (int i = 0; i < this.size; i++) {
-                Entity entity = this.entities[(int) this.keys[i] & (1 << INDEX_BITS) - 1];
+                Entity entity = this.found[i];
                 if (!entity.isSpectator() && !(entity instanceof EnderDragon) && filter.test(entity)) {
                     out.add(entity);
                 }
             }
-            Arrays.fill(this.entities, 0, this.size, null);
-            this.size = 0;
+            Arrays.fill(this.found, 0, this.size, null);
         }
     }
 }

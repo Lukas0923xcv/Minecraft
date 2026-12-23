@@ -28,7 +28,8 @@ public abstract class LevelMixin {
         if (!MobCrowd.ENABLED || !(this instanceof ServerLevelAccessor level)) {
             return original.call(pusher, box);
         }
-        Predicate<Entity> filter = EntitySelector.pushableBy(pusher);
+        PushScope scope = PushScope.get();
+        Predicate<Entity> filter = scope.fastFilter(pusher, EntitySelector.pushableBy(pusher));
         ArrayList<Entity> out = new ArrayList<>();
         if (filter != Predicates.<Entity>alwaysFalse()) {
             @SuppressWarnings("unchecked")
@@ -39,7 +40,7 @@ public abstract class LevelMixin {
                 return Continuation.CONTINUE;
             });
         }
-        PushScope.get().neighboursFound();
+        scope.neighboursFound();
         return out;
     }
 }

@@ -36,8 +36,10 @@ from build import fetch_verified  # noqa: E402
 MIXED = ("zombified_piglin,cow,sheep,chicken,zombie,slime,iron_golem,spider,bat,armor_stand,creeper,ghast,wolf,"
          "parrot,horse,magma_cube")
 SCENARIOS = {
-    # name: (mobs, count, cage size, max_entity_cramming, commands after spawning)
+    # name: (mobs, count, cage size, max_entity_cramming, commands after spawning[, "corners"])
     "packed": ("zombified_piglin", 1500, 11, 0, []),
+    # squeezed into the corners, where a crowd ends up by itself after a few minutes
+    "corners": ("zombified_piglin,zombified_piglin,zombified_piglin,husk", 1100, 11, 24, [], "corners"),
     "mixed": (MIXED, 900, 14, 24, []),
     "terrain": ("zombified_piglin,zombie,cow,spider", 1000, 24, 0, [
         "fill 3 -59 3 20 -57 12 ladder", "fill 5 -59 16 20 -59 20 water",
@@ -73,7 +75,7 @@ def prepare(base: Path, cache: Path, minimal: bool) -> None:
 
 
 def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: int) -> tuple[list[str], str]:
-    mobs, count, size, cramming, commands = scenario
+    mobs, count, size, cramming, commands, *where = scenario
     shutil.copytree(base, work)
     st.set_property(work / "server.properties", "server-port", str(st.free_port()))
     # hashCode=2: identity hashes are otherwise random too
@@ -95,7 +97,7 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
     need("tick freeze", r"(?i)frozen")
     need("kill @e[type=!player]", r"(?i)killed|no entity")
     need(f"fill -1 -60 -1 {size} -55 {size} minecraft:glass hollow", r"(?i)filled")
-    need(f"crowdtest spawn {count} {size} {mobs}", r"crowdtest spawned")
+    need(f"crowdtest {where[0] if where else 'spawn'} {count} {size} {mobs}", r"crowdtest spawned")
     for cmd in commands:
         srv.send(cmd)
     hashes = []

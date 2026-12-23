@@ -12,7 +12,7 @@ public interface IndexedEntity {
 
     void mobcrowd$setPlace(int cell, int slot);
 
-    long mobcrowd$order();
+    int mobcrowd$order();
 
-    void mobcrowd$setOrder(long order);
+    void mobcrowd$setOrder(int order);
 }

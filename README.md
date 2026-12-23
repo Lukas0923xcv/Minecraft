@@ -114,7 +114,7 @@ for three minutes, then bunched up in the corners by themselves and stayed at 13
 It also stops and cleans up when you leave the server, when you leave the cage and its chunks unload, or
 when the server shuts down. A step whose ticks take more than 3 times the target time is cut short. If the
 server crashes during a test, the mobs are not loaded again, but the glass cage stays and has to be removed by hand.
-The most it spawns is 5,000 mobs.
+The most it spawns is 20,000 mobs.
 
 ---
 
@@ -124,7 +124,9 @@ Every tick, every mob looks for the mobs that touch it and pushes them. Vanilla 
 bounding box of every entity in the 16x16x16 chunk section, so 4,000 mobs in one cage cost 16 million tests
 per tick. mobcrowd sorts the entities of a section into half-block columns and tests only the columns around
 the mob. It also stops asking the same question ("does this chunk tick?", "is this mob pushable?") several
-times per push, and removes a server-wide lock that Async puts around every team lookup.
+times per push, removes a server-wide lock that Async puts around every team lookup, keeps "is it alive?"
+and "is it asleep?" where a push can read them at once, and stores the motion of the pushing mob once instead
+of after every neighbour.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
@@ -134,8 +136,11 @@ Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms p
 
 | Piglins | without | with |
 |---|---|---|
-| 2,000 | 58 | 22 |
-| 3,700 | 401 | 127 |
+| 2,000 | 58 | 16 |
+| 3,700 | 401 | 49 |
+
+With 4,600 piglins that start squeezed into the four corners, as in `/mobtest`, version 1.0.0 took about
+205 ms per tick on that machine and 1.1.0 takes about 95 ms.
 
 Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps where each mob touches
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster

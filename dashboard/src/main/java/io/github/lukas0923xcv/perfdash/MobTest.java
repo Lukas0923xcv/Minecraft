@@ -58,7 +58,7 @@ final class MobTest {
     private static final int HEIGHT = 5;       // inside height
     private static final int MIN_CAGE_Y = 150; // above terrain and the Nether roof
     private static final int FIRST_STEP = 100;
-    private static final int MAX_MOBS = 5000;
+    private static final int MAX_MOBS = 20000;
     private static final int SPAWNS_PER_TICK = 100;
     private static final int SETTLE_TICKS = 60;
     private static final int MEASURE_TICKS = 100;
