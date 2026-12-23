@@ -32,7 +32,7 @@ worker_threads = 0
 [dashboard]
 # perfdash: the in-game load dashboard built from dashboard/ by build_dashboard.py.
 # compile = jars it is compiled against (not shipped); sha256 pinned after a Maven .sha1 check.
-version = "1.2.0"
+version = "1.2.1"
 
 [[dashboard.compile]]
 coord = "net.fabricmc:fabric-loader:0.20.1"

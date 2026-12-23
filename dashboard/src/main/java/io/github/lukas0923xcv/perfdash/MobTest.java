@@ -24,6 +24,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -300,6 +302,9 @@ final class MobTest {
         mob.addTag(TAG);
         mob.setPermanentlyInvulnerable(true); // no deaths from entity cramming
         mob.setPersistenceRequired();
+        // Outside the Nether these turn into zombified mobs after 15 seconds, in the middle of the test.
+        if (mob instanceof AbstractPiglin piglin) piglin.setImmuneToZombification(true);
+        if (mob instanceof Hoglin hoglin) hoglin.setImmuneToZombification(true);
         if (!level.addFreshEntity(mob)) return false;
         mobs.add(mob);
         return true;
@@ -429,6 +434,12 @@ final class MobTest {
     private void cleanUp() {
         current = null;
         removeMobs();
+        // A mob that turned into another one is no longer in the list, but it keeps the tag.
+        List<Entity> converted = new ArrayList<>();
+        for (Entity entity : level.getAllEntities()) {
+            if (entity.entityTags().contains(TAG)) converted.add(entity);
+        }
+        converted.forEach(Entity::discard);
         ServerPlayer player = player();
         if (player != null && player.level() == level && player.position().closerThan(Vec3.atCenterOf(base), 2 * RADIUS)) {
             player.teleportTo(level, returnPos.x, returnPos.y, returnPos.z, Set.of(), returnYaw, returnPitch, true);

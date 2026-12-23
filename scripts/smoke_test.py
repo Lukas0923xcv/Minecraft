@@ -55,6 +55,9 @@ ALLOW_PATTERNS = [
     r"Cancelled mixin com\.ishland\.c2me\.fixes\.worldgen\.threading_issues\.mixin\.threading_detections\.random_instances\.MixinWorld",
     # Sandboxes without access to Mojang's auth services (not an issue in CI or on a real host).
     r"Minecraft Services Discovery", r"minecraftservices\.com", r"Services are unavailable",
+    # Vanilla logs this when a dungeon is generated on top of a chest, vault or trial spawner, which its
+    # spawner can't replace. Harmless, and it depends on the random seed (reproduced on 26.3 without mods).
+    r"Failed to fetch mob spawner entity at \(",
     # The load test deliberately overloads the server.
     r"Can't keep up!",
 ]
