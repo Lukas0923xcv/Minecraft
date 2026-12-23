@@ -20,7 +20,7 @@ A script fills a cage with mobs and runs it with and without Mob Crowd, using th
 
 Villagers, hoglins and a few others can't be compared that way, because their AI depends on an order that Java shuffles at every start. For them, the test compares each neighbour search with a full vanilla search. Another test searches on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order.
 
-The tests run automatically for every change to this repository. You can read them and run them yourself: [test_crowd.py](../scripts/test_crowd.py) and, for the list of other mods below, [test_compat.py](../scripts/test_compat.py).
+These tests have to pass before every release. You can read them and run them yourself: [test_crowd.py](../scripts/test_crowd.py) and, for the list of other mods below, [test_compat.py](../scripts/test_compat.py).
 
 ## Known limits
 
