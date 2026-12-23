@@ -27,7 +27,7 @@ public abstract class AbstractBoatMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/level/Level;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"))
     private List<Entity> mobcrowd$pushNeighbours(Level level, Entity self, AABB box, Predicate<Entity> filter, Operation<List<Entity>> original) {
-        if (!MobCrowd.ENABLED || !(level instanceof ServerLevelAccessor serverLevel)) {
+        if (!MobCrowd.BOATS || !(level instanceof ServerLevelAccessor serverLevel)) {
             return original.call(level, self, box, filter);
         }
         PushScope scope = PushScope.get();
