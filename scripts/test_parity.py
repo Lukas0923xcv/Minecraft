@@ -68,8 +68,6 @@ SAME_DICE = "pack-async" + "".join(f"~{option}" for option in (
     "entity.sprinting_particles",  # vanilla rolls for particles nobody sees on a server
     "ai.task.run",  # goats and frogs pick a jump target with another formula
     "ai.poi",  # search for beds and work places
-    # not only dice: a mob that changes what it does in the middle of a tick starts the new behaviors one tick later than in vanilla
-    "ai.task.launch",
 ))
 BAD_ANSWER = re.compile(r"<--\[HERE\]|Unknown or incomplete|Incorrect argument|Expected |Invalid |That position is not loaded|"
                         r"unexpected error|Too many |Unable to |No entity was found|out of this world|Unknown ")

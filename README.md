@@ -410,7 +410,8 @@ Both commands save to `config/async.toml`. Measure before and after with `spark 
 
 ### Lithium
 
-`config/lithium.properties` sets only `mixin.alloc.chunk_random=false`. Async needs it, and Async
+`config/lithium.properties` switches off two parts. `mixin.ai.task.launch=false` keeps villagers, piglins and mobs
+with the same kind of AI exactly on vanilla's timing ([PARITY.md](PARITY.md)). Async needs `mixin.alloc.chunk_random=false`, and it
 already applies it automatically through its `lithium:options` metadata (the log says
 `1 override(s) found`). It's in the file too, so it stays off. No other Lithium option has to be disabled
 for these versions of Async, C2ME or ScalableLux: Async ships its own locking for Lithium's

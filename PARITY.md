@@ -8,7 +8,7 @@ worlds with commands on a vanilla server and on the pack, gives both the same ra
 | Redstone, pistons, hoppers, item sorters, furnaces, dropped items, XP orbs, water and lava | Identical, with every mod on |
 | Mobs, villagers, farms, mob spawning, TNT, crops | Mostly not identical step by step. The averages over 40 runs show no difference |
 | Minecarts next to animals | Not identical with Async |
-| Mob AI with Lithium | One real difference: some mobs switch to a new activity one tick later |
+| Mob AI with Lithium | One real difference found: some mobs switched to a new activity one tick late. Switched off since |
 | Mobs with Async | Mobs act in a changing order, which vanilla never does |
 | World generation | Differs from vanilla about as much as vanilla differs from itself |
 
@@ -106,9 +106,10 @@ A player can't notice a different roll of fair dice.
 | C2ME | chunk loading | Chunks are ticked in another order. Vanilla's order depends on how the chunks were loaded, too |
 
 **One tick late (Lithium, `ai.task.launch`).** When a villager panics, vanilla starts the first panic behaviors in the same tick.
-With Lithium the villager finishes that tick with its old behaviors and panics in the next one, 0.05 seconds later. The same code
-runs for every mob with this kind of AI, such as piglins, axolotls and wardens. Zombified piglins don't use it. The iron farm gave
-the same amount of iron. `mixin.ai.task.launch=false` in `config/lithium.properties` brings back vanilla's behavior.
+With this part of Lithium the villager finished that tick with its old behaviors and panicked in the next one, 0.05 seconds later.
+The same code runs for every mob with this kind of AI, such as piglins, axolotls and wardens. Zombified piglins don't use it. The iron farm gave
+the same amount of iron. The pack now sets `mixin.ai.task.launch=false` in `config/lithium.properties`, which brings back vanilla's
+behavior. Pack 1.14.0 and older still have the late tick. The averages above were measured with it.
 
 **"On the ground" for one tick (VMP).** VMP skips some moves of length zero. In one run an axolotl counted as on the ground for
 a moment, in vanilla it did not. Nothing followed from it.
@@ -141,6 +142,6 @@ python scripts/test_parity_world.py mojang
 python scripts/test_parity_world.py worldgen
 ```
 
-The first two run in CI for every pull request that changes the pack. "Same dice" is the pack without Async and without the six
-Lithium parts named above, with chunks ticked in the same order on both sides. If a mod update brings a new difference, that check
+The first two run in CI for every pull request that changes the pack. "Same dice" is the pack without Async and without the five
+Lithium parts in the table above, with chunks ticked in the same order on both sides. If a mod update brings a new difference, that check
 fails. The other three take longer and are run by hand.
