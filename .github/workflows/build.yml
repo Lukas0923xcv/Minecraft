@@ -1,7 +1,9 @@
 name: build
 
-# Every push / PR: build the zip (hash-verified) and boot it on Java 25.
-# main with a new [pack] version in modpack.toml: once all tests pass, also create the
+# Every push / PR: build the zip (hash-verified), then run the tests listed in tests.toml side by side.
+# A test that already passed with exactly the same input is not repeated, so after a merge usually none
+# are left to run (scripts/plan_tests.py).
+# main with a new [pack] version in modpack.toml: once all tests passed, also create the
 # tag and publish the GitHub Release with its files. It is built and published in one
 # run because a release created with GITHUB_TOKEN does not start another workflow.
 # Tags v* made by hand still work: the files are attached to that release.
@@ -11,13 +13,20 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      all:
+        description: Also run tests that already passed with the same input
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+  actions: read # to look up which tests already passed
 
 concurrency:
-  group: build-${{ github.ref }}
-  # Runs on main may be publishing, so they queue instead
+  # A new push to a pull request replaces its run. Runs on main never wait for or replace each other,
+  # so every version merged there gets released; only the release job queues.
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -26,6 +35,7 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       release: ${{ steps.version.outputs.release }}
+      tests: ${{ steps.plan.outputs.tests }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -59,11 +69,22 @@ jobs:
             dist/SHA256SUMS
             dist/release-notes.md
           if-no-files-found: error
+      - name: Which tests are still needed?
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/plan_tests.py ${{ inputs.all && '--all' || '' }} >> "$GITHUB_OUTPUT"
 
-  smoke-test:
+  test:
     needs: build
+    if: needs.build.outputs.tests != '[]'
+    name: ${{ matrix.test.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.test.minutes }}
+    strategy:
+      fail-fast: false # a test that passes doesn't have to run again after the fix for another one
+      matrix:
+        test: ${{ fromJSON(needs.build.outputs.tests) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -77,39 +98,37 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Update an existing server through server.jar (mods, configs, world kept)
-        run: python scripts/test_update.py dist/server.jar --prefetch-vanilla
-      - name: Boot server, run /async stats + /spark tps, load test, stop
-        run: python scripts/smoke_test.py dist/*.zip --prefetch-vanilla --load-test --heap 4G
+      - name: ${{ matrix.test.run }}
+        run: ${{ matrix.test.run }}
       - name: Upload server logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: smoke-test-logs
-          path: /tmp/mc-smoke-*/
+          name: logs-${{ matrix.test.name }}
+          path: |
+            /tmp/mc-*/**/*.log
+            /tmp/mc-*/**/crash-reports/
           if-no-files-found: ignore
-
-  crowd-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Remember that it passed
+        run: echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/passed.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true # without it, the test only runs once more
         with:
-          python-version: "3.13"
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "25"
-      - name: Same mob behaviour with and without mobcrowd
-        run: python scripts/test_crowd.py
-      - name: Same check against vanilla without the other mods
-        run: python scripts/test_crowd.py --minimal
+          name: ${{ matrix.test.passed }}
+          path: ${{ runner.temp }}/passed.txt
+          retention-days: 30
+          overwrite: true
 
   release:
-    if: needs.build.outputs.release == 'true'
-    needs: [build, smoke-test, crowd-test]
+    needs: [build, test]
+    # `test` is skipped if every test already passed with the same input
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.build.outputs.release == 'true'
+      && (needs.test.result == 'success' || needs.test.result == 'skipped' && needs.build.outputs.tests == '[]')
     runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      queue: max # by default GitHub keeps only one waiting job and drops the others
     permissions:
       contents: write
     steps:
@@ -124,6 +143,12 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           files=(dist/*.zip dist/server.jar dist/server.jar.sha256 dist/SHA256SUMS)
+          published=$(gh release list --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')
+          # Two merges in a row can both find the same new version. The first one done publishes it.
+          if [ "$GITHUB_REF" = refs/heads/main ] && grep -qxF -- "$TAG" <<< "$published"; then
+            echo "$TAG was published by another run in the meantime." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           # The release exists already if it was made in the GitHub UI, or as a draft
           # if an earlier run stopped halfway.
           if ! gh release view "$TAG" >/dev/null 2>&1; then
@@ -132,4 +157,7 @@ jobs:
           gh release upload "$TAG" "${files[@]}" --clobber
           # Publishing comes last: releases/latest, which Crafty downloads from, never
           # points to a release without server.jar.
-          gh release edit "$TAG" --draft=false --latest --target "$GITHUB_SHA" --notes-file dist/release-notes.md
+          # An older version that finishes after a newer one must not become the latest.
+          newest=$(printf '%s\n%s\n' "$TAG" "$published" | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)
+          latest=$([ "$newest" = "$TAG" ] && echo true || echo false)
+          gh release edit "$TAG" --draft=false --latest="$latest" --target "$GITHUB_SHA" --notes-file dist/release-notes.md
