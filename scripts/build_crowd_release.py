@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build mobcrowd as a single jar for a mod site, and check that it is fit to be published.
+"""Build mobcrowd as a single jar for its own download on GitHub, and check that it is fit to be published.
 
     python scripts/build_crowd_release.py
 
@@ -7,7 +7,7 @@ Output in dist/:
     mobcrowd-<version>+mc<minecraft>.jar          the mod, with the LICENSE file inside
     mobcrowd-<version>+mc<minecraft>.jar.sha512   its hash in the format of sha512sum
 
-Nothing is uploaded. The script stops if something is missing that a server owner or a mod site needs, such
+Nothing is uploaded. The script stops if something is missing that a server owner needs, such
 as a licence or a dependency in fabric.mod.json. --draft prints these points and builds the jar anyway.
 """
 
@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_dashboard  # noqa: E402
 import modrinth as mr  # noqa: E402
 
-LICENSE = mr.ROOT / "LICENSE"
+LICENSE = mr.ROOT / "crowd" / "LICENSE"
 # Package of a Fabric API module -> its mod id. Loader only names a missing dependency if it is declared.
 FABRIC_MODULES = {
     "net/fabricmc/fabric/api/event/lifecycle/": "fabric-lifecycle-events-v1",
@@ -44,7 +44,7 @@ def find_problems(entries: dict[str, bytes]) -> list[str]:
         if package.encode() in classes and module not in depends and "fabric-api" not in depends:
             problems.append(f"the code uses {module}, but fabric.mod.json doesn't depend on it")
     if not LICENSE.exists():
-        problems.append("the repository has no LICENSE file")
+        problems.append("crowd/ has no LICENSE file")
     if "license" not in meta:
         problems.append('fabric.mod.json has no "license"')
     if "issues" not in meta.get("contact", {}):

@@ -1,4 +1,4 @@
-name: Problem with mobcrowd
+name: Problem with Mob Crowd
 description: A crash, a mob that behaves differently from vanilla, or a conflict with another mod
 title: "mobcrowd: "
 body:
@@ -33,8 +33,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Minecraft, Fabric Loader, Fabric API and mobcrowd
-      placeholder: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2, mobcrowd 1.3.0
+      description: Minecraft, Fabric Loader, Fabric API and Mob Crowd
+      placeholder: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2, mobcrowd 1.4.0
     validations:
       required: true
   - type: textarea

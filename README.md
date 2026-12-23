@@ -167,7 +167,8 @@ Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster
 than the number of mobs.
 
-`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing.
+`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing. To use the mod without this
+pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
 and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
@@ -362,13 +363,16 @@ scripts/test_update.py    updates an old server folder through server.jar and ch
 scripts/build_dashboard.py compiles dashboard/ and crowd/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
 scripts/test_crowd.py     compares mob behavior with and without mobcrowd, bit for bit (used by CI)
+scripts/test_compat.py    runs mobcrowd together with other mods from Modrinth (by hand)
+scripts/build_crowd_release.py builds mobcrowd as its own jar and checks what a release needs
 crowd/                    source of the mobcrowd mod; crowd/test is its test helper and never shipped
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
 crafty/                   Scripts tab for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
-.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
+.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
+                          release-crowd.yml (mobcrowd as its own download, only starts by hand)
 ```
 
 ## Build locally
