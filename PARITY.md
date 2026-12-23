@@ -23,7 +23,7 @@ saved data of every entity. Two sides count as identical if all of that is the s
 
 | Worlds | Whole pack | Pack without Async, same dice (see below) |
 |---|---|---|
-| Redstone clocks and dust, pistons and flying machines, hoppers with item sorters, dropped items, XP and mending, water and lava | identical | not run, the whole pack is identical |
+| Redstone clocks and dust, pistons and flying machines, hoppers with item sorters, items in a water stream over hoppers, dropped items, XP and mending, water and lava | identical | not run, the whole pack is identical |
 | 18 random heaps of redstone parts | identical | not run, the whole pack is identical |
 | 2 random heaps that contain TNT | different | identical |
 | Trading, villagers with jobs and children, Nether portals | identical | identical |

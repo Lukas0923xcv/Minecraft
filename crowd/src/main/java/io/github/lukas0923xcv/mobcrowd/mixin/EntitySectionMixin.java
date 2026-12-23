@@ -50,9 +50,13 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
         return MobCrowd.ENABLED ? this.mobcrowd$size : original.call();
     }
 
+    /**
+     * Without mobs it asks the original: Lithium answers "not empty" there while hoppers wait for items in the
+     * section. If it were dropped, those hoppers would never hear of an item again.
+     */
     @WrapMethod(method = "isEmpty")
     private boolean mobcrowd$checkEmpty(Operation<Boolean> original) {
-        return MobCrowd.ENABLED ? this.mobcrowd$size == 0 : original.call();
+        return !(MobCrowd.ENABLED && this.mobcrowd$size > 0) && original.call();
     }
 
     @Inject(method = "add", at = @At("RETURN"))
