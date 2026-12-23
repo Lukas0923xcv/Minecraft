@@ -1,0 +1,60 @@
+name: Problem with Mob Crowd
+description: A crash, a mob that behaves differently from vanilla, or a conflict with another mod
+title: "mobcrowd: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please try once with `-Dmobcrowd.enabled=false` in the start command, before `-jar`. If the problem is
+        still there, another mod or vanilla causes it.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - The server crashes or doesn't start
+        - Mobs behave differently from vanilla
+        - It conflicts with another mod
+        - It doesn't make crowded mobs cheaper
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: disabled
+    attributes:
+      label: Does it also happen with -Dmobcrowd.enabled=false?
+      options:
+        - "No"
+        - "Yes"
+        - I couldn't try
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Minecraft, Fabric Loader, Fabric API and Mob Crowd
+      placeholder: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2, mobcrowd 1.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: The list that starts with "Loading ... mods" in logs/latest.log
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happens, and how can it be repeated?
+      description: Which mobs, about how many, in how much space, and what you expected instead
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Remove IP addresses and player names first. For low TPS, a spark profile helps.
+      render: text
