@@ -49,3 +49,35 @@ ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.ve
 name = "crowd-vanilla-2"
 run = "python scripts/test_crowd.py --minimal --part 2/2"
 ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+# The exactmobs prototype (exact/) against vanilla, bit for bit, also with random delays in its threads. It isn't
+# in the pack.
+[[test]]
+name = "exact-pack-1"
+run = "python scripts/test_exact.py --rounds 2 --part 1/3"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "exact-pack-2"
+run = "python scripts/test_exact.py --rounds 2 --part 2/3"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "exact-pack-3"
+run = "python scripts/test_exact.py --rounds 2 --part 3/3"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "exact-vanilla-1"
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 1/3"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "exact-vanilla-2"
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 2/3"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
+[[test]]
+name = "exact-vanilla-3"
+run = "python scripts/test_exact.py --minimal --rounds 2 --part 3/3"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
