@@ -10,7 +10,7 @@ Steps
   3. send /async stats and /spark tps over stdin and wait for their output
   4. optional load test: force-load 64 chunks, summon a few thousand mobs,
      measure MSPT with /spark tps + /tick query, then run a Chunky pre-generation
-     and record chunks/s
+     and record chunks/s; in between, run /mobtest and check that it cleans up
   5. send stop, then fail if
        - the server crashed, timed out, or exited non-zero
        - any expected mod is missing from the loaded-mod list
@@ -163,6 +163,27 @@ def dashboard_print(srv: Server) -> list[str]:
             if LOG_LINE.match(l) and "Server thread/INFO" in l]
 
 
+def mob_test(srv: Server, report: list[str]) -> list[str]:
+    """Run /mobtest without a player (needs force-loaded chunks at 0,0) and check it finishes and cleans up."""
+    report += ["", "### Mob capacity (`mobtest`)", ""]
+    mark = len(srv.lines)
+    srv.send("execute positioned 0 0 0 run mobtest")
+    done = srv.wait_for(r"\[mobtest\] (Result: .*|Mob test ended early: .*)", 900, mark)
+    time.sleep(1)
+    report += ["```"] + [l.split("[mobtest] ", 1)[1] for l in srv.lines[mark:] if "[mobtest] " in l] + ["```"]
+    if not done or not done.group(1).startswith("Result"):
+        srv.send("mobtest stop")
+        return [f"mobtest gave no result: {done.group(1) if done else 'timeout'}"]
+    left = srv.command("execute if entity @e[tag=perfdash_mobtest]", r"Test (passed|failed)", 20)
+    glass = srv.command("execute if blocks -6 149 -6 6 155 6 -6 170 -6 all", r"Test (passed|failed)", 20)
+    problems = []
+    if not left or left.group(1) != "failed":
+        problems.append("mobtest left mobs behind")
+    if not glass or glass.group(1) != "passed":
+        problems.append("mobtest left cage blocks behind")
+    return problems
+
+
 def load_test(srv: Server, report: list[str], problems: list[str], entities: int, chunky_radius: int):
     report += ["", "## Load test", ""]
     srv.command("time set day", r"Set the time")
@@ -202,6 +223,8 @@ def load_test(srv: Server, report: list[str], problems: list[str], entities: int
 
     # Chunk generation throughput (C2ME + ScalableLux)
     srv.send("kill @e[type=!minecraft:player]")
+    time.sleep(3)
+    problems += mob_test(srv, report)
     srv.send("forceload remove all")
     time.sleep(3)
     srv.send(f"chunky radius {chunky_radius}")

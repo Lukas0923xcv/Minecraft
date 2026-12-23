@@ -49,6 +49,7 @@ public final class PerfDash implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfig();
+        MobTest.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             sampler = new Sampler(1000);

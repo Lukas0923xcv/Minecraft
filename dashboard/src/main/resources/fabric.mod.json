@@ -16,6 +16,7 @@
     "minecraft": "${minecraft}",
     "java": ">=25",
     "fabric-command-api-v2": "*",
+    "fabric-entity-events-v1": "*",
     "fabric-lifecycle-events-v1": "*",
     "fabric-networking-api-v1": "*"
   }

@@ -89,6 +89,31 @@ thread. The sidebar refreshes every second, and only for players who have it ope
 `config/perfdash.properties`: `refreshTicks` (default 20) and `joinHint` (default true: tells
 players about the key combination when they join).
 
+### Mob capacity test (`/mobtest`)
+
+`mobtest` finds how many mobs fit into a small space before the server slows down. It needs operator
+rights and works in game and in the Crafty console:
+
+| Command | What it does |
+|---|---|
+| `mobtest` | zombified piglins until TPS drops below 15 |
+| `mobtest 18 minecraft:cow` | other target (2 to 19 TPS), other mob |
+| `mobtest stop` | stops and cleans up |
+
+It builds an 11×11 glass cage in the air above you (y=150 or higher), teleports you in, and adds mobs in
+steps of at most +50%, measuring each for 5 seconds, until a step misses the target. Then it starts over with
+new mobs that are already bunched up in the corners, and looks for the count that holds the target for
+90 seconds even then. At the end it prints both numbers, removes the mobs and the cage, and puts you back.
+A run takes 5 to 10 minutes. From the console with several players online, use `execute as <player> run mobtest`.
+
+The second number is the one to plan with. In tests on 4 cores, 1,780 zombified piglins ran at about 33 ms per tick
+for three minutes, then bunched up in the corners by themselves and stayed at 130 ms, at the same count.
+
+It also stops and cleans up when you leave the server, when you leave the cage and its chunks unload, or
+when the server shuts down. A step whose ticks take more than 3 times the target time is cut short. If the
+server crashes during a test, the mobs are not loaded again, but the glass cage stays and has to be removed by hand.
+The most it spawns is 5,000 mobs.
+
 ---
 
 ## What is not parallel, and why
@@ -321,7 +346,7 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
    for the Fabric launcher), builds the zip, and checks `SHA256SUMS`.
 2. **smoke-test** (Java 25): updates an old server folder through `server.jar` (`test_update.py`), then starts the server headless in a temp dir with `eula=true` and the flags from
    `jvm-flags.txt`, waits for `Done`, runs `async stats` and `spark tps` over stdin, then runs a
-   **load test**: summons 3000 mobs into 64 force-loaded chunks, then pre-generates about 3700 chunks
+   **load test**: summons 3000 mobs into 64 force-loaded chunks, runs `mobtest`, then pre-generates about 3700 chunks
    with Chunky. MSPT and chunks/s go to the job summary. It then sends `stop`. The job fails on a crash,
    a non-zero exit, a missing mod, any ERROR/FATAL log line, any incompatibility, mixin-failure or
    threading-violation warning, or missing pool start-up lines. For the dashboard, it checks that the
