@@ -25,8 +25,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,6 +60,7 @@ final class Bot {
     private final Queue<Runnable> answers = new ConcurrentLinkedQueue<>();
     private float yaw;
     private int ticks;
+    private boolean standing;
 
     static boolean isQuiet() {
         return quiet;
@@ -133,6 +136,11 @@ final class Bot {
         if (++ticks == 1) return;
         for (Runnable answer = answers.poll(); answer != null; answer = answers.poll()) answer.run();
         if (!isConnected()) return;
+        if (standing) {
+            player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.StatusOnly(true, false));
+            player.connection.handleClientTickEnd(new ServerboundClientTickEndPacket());
+            return;
+        }
         yaw += (player.getRandom().nextFloat() - 0.5F) * 10;
         double x = player.getX() - Mth.sin(yaw * Mth.DEG_TO_RAD) * SPEED;
         double z = player.getZ() + Mth.cos(yaw * Mth.DEG_TO_RAD) * SPEED;
@@ -145,6 +153,16 @@ final class Bot {
         player.connection.handleClientTickEnd(new ServerboundClientTickEndPacket());
     }
 
+    /** Stays where it is, with this in its hand. */
+    void stand(ItemStack weapon) {
+        standing = true;
+        player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+    }
+
+    ServerPlayer player() {
+        return player;
+    }
+
     boolean isConnected() {
         return connection.isConnected();
     }
@@ -152,11 +170,13 @@ final class Bot {
     void leave() {
         // Not in the list any more, or the server would handle the lost connection a second time.
         boolean listed = server.getConnection().getConnections().remove(connection);
+        server.getScoreboard().resetAllPlayerScores(player); // kills count in some objectives
         connection.disconnect(Component.literal("Load test ended"));
         if (listed) quietly(connection::handleDisconnection);
     }
 
-    private static void quietly(Runnable work) {
+    /** Also keeps advancements of a bot out of the chat. */
+    static void quietly(Runnable work) {
         quiet = true;
         try {
             work.run();

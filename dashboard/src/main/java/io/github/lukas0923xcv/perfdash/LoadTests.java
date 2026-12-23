@@ -25,6 +25,8 @@ final class LoadTests {
         DROPS("drops", 200, 10000, 20000, EntityTest.Drops::new),
         HOPPERS("hoppers", 160, 100000, 190000, BlockTest.Hoppers::new),
         REDSTONE("redstone", 10, 5000, 15000, BlockTest.Clocks::new),
+        ORBS("orbs", 100, 5000, 20000, EntityTest.Orbs::new),
+        GOLDFARM("goldfarm", 40, 1000, 2000, FarmTest::new),
         PLAYERS("players", 1, 200, 500, PlayerTest::new);
 
         final String name;
