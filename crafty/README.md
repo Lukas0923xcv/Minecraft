@@ -91,7 +91,7 @@ and the chunks as a whole. You can also run it by hand:
 python3 /usr/local/lib/crafty-scripts-tab/check_backup.py BACKUP.zip
 ```
 
-If the default backup job has no schedule, a button sets one up: daily at 04:00, the newest 14 are kept, and the
+If the default backup job has no schedule, a button sets one up: daily at 04:00 in the time zone of the machine, the newest 14 are kept, and the
 server pauses its own saving during the copy (`save-off`, `save-all flush`, then `save-on`). If Crafty itself is
 stopped in the middle of a backup, `save-on` is not sent. Then restart the server or send `save-on` yourself.
 
