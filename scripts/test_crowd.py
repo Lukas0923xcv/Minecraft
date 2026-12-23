@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Check that the mobcrowd mod (crowd/) leaves the behaviour of mobs exactly as it is.
+
+    python scripts/test_crowd.py
+
+Each scenario fills a cage with mobs and starts the server twice, with and without mobcrowd, using the same
+random seeds. After every 60 ticks the position, motion, rotation and health of every mob is hashed, bit
+for bit. The hashes of both runs have to be equal. A third run without mobcrowd shows that the
+scenario itself is repeatable; without that, equal or different hashes would mean nothing.
+
+Async is left out here: it ticks mobs on several threads, so two runs with it are never the same.
+Villagers and hoglins are left out of the hashes too, because their AI iterates over sets whose order
+Java randomizes at every start. For them the last scenario compares the index with a full
+scan at every single query instead.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import os
+import re
+import shutil
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_dashboard  # noqa: E402
+import modrinth as mr  # noqa: E402
+import smoke_test as st  # noqa: E402
+from build import fetch_verified  # noqa: E402
+
+MIXED = ("zombified_piglin,cow,sheep,chicken,zombie,slime,iron_golem,spider,bat,armor_stand,creeper,ghast,wolf,"
+         "parrot,horse,magma_cube")
+SCENARIOS = {
+    # name: (mobs, count, cage size, max_entity_cramming, commands after spawning)
+    "packed": ("zombified_piglin", 1500, 11, 0, []),
+    "mixed": (MIXED, 900, 14, 24, []),
+    "terrain": ("zombified_piglin,zombie,cow,spider", 1000, 24, 0, [
+        "fill 3 -59 3 20 -57 12 ladder", "fill 5 -59 16 20 -59 20 water",
+        "team add a", "team modify a collisionRule pushOwnTeam", "team join a @e[type=zombie]",
+        "team add b", "team modify b collisionRule never", "team join b @e[type=cow]"]),
+}
+VERIFY = ("villager,hoglin,piglin,frog,warden,creaking,shulker,allay", 900, 14, 24, [])
+
+
+def prepare(base: Path, cache: Path, minimal: bool) -> None:
+    pack = mr.load_modpack()
+    mc, fab = pack["minecraft"], pack["fabric"]
+    (base / "mods").mkdir(parents=True)
+    for mod in pack["mods"]:
+        if mod["slug"] == "async" or minimal and mod["slug"] != "fabric-api":
+            continue
+        (base / "mods" / mod["filename"]).write_bytes(
+            fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"]))
+    build_dashboard.build(pack, cache, base / "mods" / "mobcrowd.jar", "crowd")
+    build_dashboard.build(pack, cache, base / "mods" / "crowdtest.jar", "crowd/test")
+    # the plain Fabric launcher: the pack's own server.jar would put Async back
+    url = mr.fabric_launcher_url(mc["version"], fab["loader"], fab["installer"])
+    (base / "server.jar").write_bytes(fetch_verified(url, "sha256", fab["launcher_sha256"], cache, "fabric-launcher.jar"))
+    vanilla = base / ".fabric" / "server" / f"{mc['version']}-server.jar"
+    vanilla.parent.mkdir(parents=True)
+    shutil.copy2(cache / f"minecraft-server-{mc['version']}.jar", vanilla)
+    shutil.copytree(mr.ROOT / "server" / "config", base / "config")
+    shutil.copy2(mr.ROOT / "server" / "server.properties", base)
+    (base / "eula.txt").write_text("eula=true\n")  # accepted in the temp copy only
+    for key, value in {"pause-when-empty-seconds": "-1", "level-type": "minecraft\\\\:flat", "level-seed": "42",
+                       "max-tick-time": "-1"}.items():
+        st.set_property(base / "server.properties", key, value)
+
+
+def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: int) -> tuple[list[str], str]:
+    mobs, count, size, cramming, commands = scenario
+    shutil.copytree(base, work)
+    st.set_property(work / "server.properties", "server-port", str(st.free_port()))
+    # hashCode=2: identity hashes are otherwise random too
+    srv = st.Server([java, "-Xms1500M", "-Xmx1500M", "-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2", prop,
+                     "-jar", "server.jar", "--nogui"], work, work / "console.log")
+
+    def need(cmd: str, expect: str) -> str:
+        m = srv.command(cmd, expect, 300)
+        if not m:
+            raise SystemExit(f"no answer to '{cmd}', see {work / 'console.log'}")
+        return m.group(0)
+
+    if not srv.wait_for(r"Done \(", 300):
+        raise SystemExit(f"server did not start, see {work / 'console.log'}")
+    for cmd in ("gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false",
+                f"gamerule max_entity_cramming {cramming}", "time set noon"):
+        srv.send(cmd)
+    need("forceload add -32 -32 47 47", r"(?i)force.?load")
+    need("tick freeze", r"(?i)frozen")
+    need("kill @e[type=!player]", r"(?i)killed|no entity")
+    need(f"fill -1 -60 -1 {size} -55 {size} minecraft:glass hollow", r"(?i)filled")
+    need(f"crowdtest spawn {count} {size} {mobs}", r"crowdtest spawned")
+    for cmd in commands:
+        srv.send(cmd)
+    hashes = []
+    for _ in range(rounds):
+        need("tick sprint 60", r"Sprint completed")
+        hashes.append(need("crowdtest hash", r"crowdtest hash .*").removeprefix("crowdtest hash "))
+    srv.send("stop")
+    srv.proc.wait(timeout=180)
+    return hashes, "\n".join(srv.lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
+    ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
+    ap.add_argument("--minimal", action="store_true", help="only Fabric API and mobcrowd, no other mods")
+    args = ap.parse_args()
+
+    tmp = Path(tempfile.mkdtemp(prefix="mc-crowd-"))
+    prepare(tmp / "base", args.cache, args.minimal)
+    off, on, verify = "-Dmobcrowd.enabled=false", "-Dmobcrowd.enabled=true", "-Dmobcrowd.verify=true"
+    failed = False
+    results = []
+    # Server.send prints every command; with three servers at once that is only noise
+    with ThreadPoolExecutor(args.jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
+        def start(name, scenario, prop):
+            return pool.submit(run, tmp / "base", tmp / name, args.java, scenario, prop, args.rounds)
+
+        jobs = {name: [start(f"{name}-{i}", scenario, prop) for i, prop in enumerate((off, off, on))]
+                for name, scenario in SCENARIOS.items()}
+        checked = start("verify", VERIFY, verify)
+        for name, futures in jobs.items():
+            without, again, with_mod = (f.result()[0] for f in futures)
+            if without != again:
+                result = "FAIL: not repeatable even without mobcrowd"
+            elif without != with_mod:
+                result = "FAIL: mobcrowd changes the result"
+            else:
+                result = "same"
+            failed |= result != "same"
+            results.append(f"{name}: {result}")
+            for label, hashes in (("without", without), ("without", again), ("with", with_mod)):
+                results.append(f"  {label:8}" + " | ".join(hashes))
+        m = re.search(r"mobcrowd verify: (\d+) indexed queries, (\d+) neighbours, (\d+) mismatches", checked.result()[1])
+        results.append(m.group(0) if m else "FAIL: no verify line")
+        failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
+    print("\n".join(results))
+    if failed:
+        print(f"server folders kept at {tmp}")
+        return 1
+    shutil.rmtree(tmp, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
