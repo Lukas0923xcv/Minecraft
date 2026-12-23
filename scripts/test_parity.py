@@ -14,7 +14,7 @@ Sides
   again        the same once more (also again2, again3, ...): shows that a scenario is repeatable, without that a
                comparison means nothing
   pack         every mod of the pack with the pack's settings
-  same-dice    the pack without Async and without the parts of Lithium that roll the dice in another order; use --sort-chunks too
+  same-dice    the pack without Async and without the parts of Lithium in SAME_DICE; use --sort-chunks too
   +lithium     vanilla plus one mod (any mod id)
   pack-async   the pack without one mod (any mod id)
   pack-async~world.explosions~math.sine_lut
@@ -53,13 +53,17 @@ from scenarios import SCENARIOS, Scenario, State  # noqa: E402
 MOD_IDS = {"fabric-api": "fabric-api", "async": "async", "c2me-fabric": "c2me", "scalablelux": "scalablelux", "lithium": "lithium",
            "ferrite-core": "ferritecore", "vmp-fabric": "vmp", "spark": "spark", "chunky": "chunky"}
 OWN = {"mobcrowd": "crowd", "perfdash": "dashboard"}
-# These parts of Lithium roll the dice in another order: the same odds, but another result with the same seed. "same-dice" is the
-# pack without them and without Async, so whatever still differs from vanilla there is a real difference.
+# These parts of Lithium are switched off on the side "same-dice", which is the pack without them and without Async. Whatever still
+# differs from vanilla there is something new. PARITY.md says what each of them changes.
 SAME_DICE = "pack-async" + "".join(f"~{option}" for option in (
+    # the same odds, but the random numbers are used in another order, so the same seed gives another result
     "world.chunk_ticking.random_block_ticking",  # picks one of the blocks that can grow, vanilla tries any block of the section
     "world.explosions.block_raycast",  # hands over the blocks of a crater in another order before they are shuffled
     "entity.sprinting_particles",  # vanilla rolls for particles nobody sees on a server
-    "ai.task.run",  # goats and frogs pick a jump target with one roll, vanilla with another formula
+    "ai.task.run",  # goats and frogs pick a jump target with another formula
+    "ai.poi",  # search for beds and work places
+    # not only dice: a mob that changes what it does in the middle of a tick starts the new behaviors one tick later than in vanilla
+    "ai.task.launch",
 ))
 BAD_ANSWER = re.compile(r"<--\[HERE\]|Unknown or incomplete|Incorrect argument|Expected |Invalid |That position is not loaded|"
                         r"unexpected error|Too many |Unable to |No entity was found|out of this world|Unknown ")
@@ -123,7 +127,7 @@ class Side:
 
     def __init__(self, side: str, base: Path, work: Path, java: str, sort_chunks: bool = False):
         self.side, self.work = side, work
-        shutil.copytree(base / "server", work)
+        shutil.copytree(base / "server", work, dirs_exist_ok=True)
         (work / "mods").mkdir()
         mods = mods_of(side, base)
         for mod in mods:
@@ -250,7 +254,7 @@ def run_side(side: str, names: list[str], base: Path, tmp: Path, java: str, seed
         for seed in seeds:
             try:
                 if server is None:
-                    server = Side(side, base, tmp / f"{side}-{len(list(tmp.iterdir()))}", java, sort_chunks)
+                    server = Side(side, base, Path(tempfile.mkdtemp(prefix=f"{side[:40]}-", dir=tmp)), java, sort_chunks)
                 t0 = time.time()
                 results[name, seed] = server.run(name, scenario, seed, order.index(name) * 512)
                 print(f"{side}: {name} seed {seed} done in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
@@ -274,17 +278,24 @@ def statistics(sides: list[str], names: list[str], amount: int, base: Path, work
         parts += [(side, list(seeds[k:k + per_server])) for k in range(0, amount, per_server)]
     values: dict[str, dict[str, dict[str, list[float]]]] = {name: {side: {} for side in ["vanilla"] + sides} for name in names}
 
+    broken: list[str] = []
+
     def one_part(part: tuple[str, list[int]]) -> None:
         side, seeds = part
         for (name, _), files in run_side(side, names, base, work, java, seeds, None, False, end_only=True).items():
             if not isinstance(files, dict):
-                raise RuntimeError(f"{side} {name}: {files}")
+                broken.append(f"{side} {name}: {files}")
+                continue
             for key, value in SCENARIOS[name].measure(State.parse(files["state"])).items():
                 values[name][side].setdefault(key, []).append(value)  # append is atomic
 
     with ThreadPoolExecutor(jobs) as pool, contextlib.redirect_stdout(io.StringIO()):
         list(pool.map(one_part, parts))
+    if report:
+        report.with_suffix(".json").write_text(json.dumps(values))
 
+    if broken:
+        raise SystemExit("\n".join(["these runs gave no result:"] + broken))
     rows = []
     for name in names:
         for key, vanilla in values[name]["vanilla"].items():
@@ -308,7 +319,6 @@ def statistics(sides: list[str], names: list[str], amount: int, base: Path, work
     print("\n".join(lines))
     if report:
         report.write_text("\n".join(lines) + "\n")
-        report.with_suffix(".json").write_text(json.dumps(values))
     return failed
 
 
@@ -351,6 +361,7 @@ def main() -> int:
     ap.add_argument("--every", type=int, help="record the state every so many ticks (default: set per scenario)")
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
+    ap.add_argument("--strict", action="store_true", help="fail if any side differs from vanilla, not only if one gives no result")
     ap.add_argument("--stats", type=int, metavar="N", help="compare averages over N runs per side instead of tick by tick")
     ap.add_argument("--report", type=Path, help="with --stats: also write the table to this file, and the values next to it as JSON")
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
@@ -399,9 +410,10 @@ def main() -> int:
                     failed = True
                 else:
                     difference = first_difference(vanilla, other)
+                    failed |= args.strict and difference is not None
                     text = "identical" if difference is None else f"DIFFERENT, {difference}"
                 print(f"  {side:14} {text}")
-    if failed:
+    if failed and not args.strict:
         print(f"server folders kept at {tmp}")
     else:
         shutil.rmtree(tmp, ignore_errors=True)
