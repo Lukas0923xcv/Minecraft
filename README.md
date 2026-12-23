@@ -114,7 +114,7 @@ for three minutes, then bunched up in the corners by themselves and stayed at 13
 It also stops and cleans up when you leave the server, when you leave the cage and its chunks unload, or
 when the server shuts down. A step whose ticks take more than 3 times the target time is cut short. If the
 server crashes during a test, the mobs are not loaded again, but the glass cage stays and has to be removed by hand.
-The most it spawns is 5,000 mobs.
+The most it spawns is 20,000 mobs.
 
 ---
 
