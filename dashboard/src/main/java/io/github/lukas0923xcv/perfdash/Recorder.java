@@ -142,6 +142,8 @@ final class Recorder {
 
     private void finish() {
         boolean known = runningSeconds > 0;
+        // Started just before the sample ended: there is nothing to tell yet, and an empty TPS would look like a pause.
+        if (!known && !previousPaused) return;
         double tps = known ? Math.min(server.tickRateManager().tickrate(), sampleTicks / runningSeconds) : Double.NaN;
         boolean ticked = known && sampleTicks > 0;
         Counts c = counts;
