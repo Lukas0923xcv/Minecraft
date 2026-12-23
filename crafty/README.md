@@ -1,7 +1,12 @@
-# Scripts tab for Crafty Controller 4
+# Scripts and Performance tabs for Crafty Controller 4
 
-Adds a Scripts tab to every server in Crafty. Drag text files into it or write them there, then click Run to send
-the commands to the server. Tested with Crafty 4.11.2 (native Linux install) and Minecraft 26.3.
+The Scripts tab is on every server in Crafty. Drag text files into it or write them there, then click Run to send
+the commands to the server.
+
+The Performance tab is on servers with this pack's dashboard mod. It shows TPS, tick time, CPU, memory, mobs and
+players over time, warns about problems and checks every backup.
+
+Tested with Crafty 4.11.2 (native Linux install) and Minecraft 26.3.
 
 ## Install
 
@@ -16,7 +21,7 @@ The restart stops all Minecraft servers. Stop them in Crafty first. Servers with
 If Crafty is not in `/var/opt/minecraft/crafty/crafty-4`, put the folder in front of `bash`:
 `... | sudo CRAFTY=/path/to/crafty-4 bash`.
 
-Run the install command again to get a newer version of the tab.
+Run the install command again to get a newer version of the tabs.
 
 ## Writing scripts
 
@@ -58,14 +63,46 @@ servers a script is on can edit or delete it.
 Scripts for one server are stored in that server's `scripts` folder, so Crafty's backups of the server include them.
 Shared scripts are stored in Crafty's `app/config/shared_scripts` folder, which those backups do not cover.
 
-## Crafty updates
+## Performance tab
 
-A Crafty update resets Crafty's files and drops the tab. The installer adds a step to `crafty.service` that puts it
-back each time Crafty starts. If a new Crafty version is too different, that step changes nothing and Crafty starts
-without the tab. The reason is in the log:
+The graphs need perfdash 1.6.0 or newer. The mod writes one line every 10 seconds to `perfdash/history` in the server
+folder and keeps 14 days, and Crafty only reads those files. Load tests are shaded gray and their values stay hidden
+until you tick "Show load test values". Users need the Logs permission.
+
+| Warning | When |
+|---|---|
+| Low TPS | Below 15 for 2 minutes |
+| Java memory | More than 90% full for 5 minutes, garbage collections included |
+| Machine memory | Less than 5% available for 2 minutes |
+| Crash | The server ended with an exit code that is not in its "ignored exits" setting |
+| Backup | A backup failed, or the check found damage in it |
+
+Warnings are listed on the page, put a mark on the tab and pop up while Crafty is open. The same warning pops up at
+most once an hour. During a load test and for 2 minutes after it, TPS and memory don't warn.
+
+### Backups
+
+After each zip backup, `check_backup.py` reads the file with low priority: checksums, `level.dat` and every chunk. The
+page shows the result, and `perfdash/backup-check.json` in the server folder has a copy. It finds damaged files and
+chunks, but it can't know about a file that never made it into the zip, other than `server.properties`, `level.dat`
+and the chunks as a whole. You can also run it by hand:
 
 ```sh
-sudo journalctl -u crafty -b | grep "Scripts tab"
+python3 /usr/local/lib/crafty-scripts-tab/check_backup.py BACKUP.zip
+```
+
+If the default backup job has no schedule, a button sets one up: daily at 04:00, the newest 14 are kept, and the
+server pauses its own saving during the copy (`save-off`, `save-all flush`, then `save-on`). If Crafty itself is
+stopped in the middle of a backup, `save-on` is not sent. Then restart the server or send `save-on` yourself.
+
+## Crafty updates
+
+A Crafty update resets Crafty's files and drops the tabs. The installer adds a step to `crafty.service` that puts them
+back each time Crafty starts. If one tab doesn't fit a new Crafty version, it is left out, and Crafty starts with the
+other one. The reason is in the log:
+
+```sh
+sudo journalctl -u crafty -b | grep " tab:"
 ```
 
 ## Remove
@@ -74,4 +111,4 @@ sudo journalctl -u crafty -b | grep "Scripts tab"
 curl -fsSL https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty/install.sh | sudo bash -s -- --remove && sudo systemctl restart crafty
 ```
 
-The scripts themselves stay where they are (see above).
+The scripts themselves stay where they are (see above), and so do the warnings in `app/config/performance`.
