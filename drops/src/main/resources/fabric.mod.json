@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "dropindex",
+  "version": "${version}",
+  "name": "dropindex",
+  "description": "Dropped items and XP orbs find what they can merge with through an index instead of testing every drop of the chunk section. Same merges, same order as vanilla.",
+  "authors": ["Lukas0923xcv"],
+  "environment": "server",
+  "entrypoints": {
+    "main": ["io.github.lukas0923xcv.dropindex.DropMerge"]
+  },
+  "mixins": ["dropindex.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "${minecraft}",
+    "java": ">=25"
+  }
+}

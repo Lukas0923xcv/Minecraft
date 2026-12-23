@@ -15,6 +15,7 @@ work over all CPU cores **by type of workload**, not by world region:
 | Pre-generation | Chunky | drives C2ME |
 | Library | Fabric API | — |
 | Crowded mobs pushing each other | **mobcrowd** (built in this repo, `crowd/`) | wherever the mob ticks (makes it cheaper) |
+| Piles of dropped items and XP orbs | **dropindex** (built in this repo, `drops/`) | wherever the drop ticks (makes it cheaper) |
 | **In-game load dashboard** | **perfdash** (built in this repo, `dashboard/`) | own low-priority sampler thread |
 
 Everything is **server-side only**, so vanilla 26.3 clients can join without installing anything.
@@ -265,6 +266,30 @@ the Async jar; mobcrowd works the same without it.
 `exact/` holds a prototype that is not part of the pack: mobs tick in vanilla's order on the main thread, and
 other cores calculate their pushes. `scripts/test_exact.py` compares it with vanilla bit for bit. It switches itself off
 when Async is installed.
+
+---
+
+## Piles of drops (dropindex)
+
+Dropped items and XP orbs regularly look for others to merge with. Vanilla tests every item or orb of the
+16x16x16 chunk section each time, also the ones that can never merge. dropindex keeps them grouped: items by type
+and count, orbs by value and by the part of their id that vanilla compares. A search only gets the drops that could
+merge, in vanilla's order, and vanilla's own conditions still decide.
+
+`scripts/test_drops.py` (in CI) runs piles of items and orbs with and without dropindex and compares everything the
+drops would save to disk, in the pack without Async and in plain vanilla. It includes named items, other stack sizes,
+water, hoppers and stacks that change while they lie there.
+
+Measured on 2 cores with the whole pack, 11x11 blocks, average ms per tick:
+
+| Drops | without | with |
+|---|---|---|
+| 3,000 gold nugget stacks that don't fit together | 10 | 5 |
+| 10,000 gold nugget stacks that don't fit together | 89 | 20 |
+| 3,000 XP orbs with different values | 16 | 9 |
+| 10,000 XP orbs with different values | 163 | 28 |
+
+What remains is mostly the movement of the drops. `-Ddropindex.enabled=false` in the start command switches the mod off.
 
 ---
 

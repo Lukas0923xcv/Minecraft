@@ -44,6 +44,10 @@ version = "1.10.0"
 # against the same jars as the dashboard.
 version = "1.6.0"
 
+[drops]
+# dropindex: merge index for dropped items and XP orbs, built from drops/ the same way.
+version = "1.0.0"
+
 [[dashboard.compile]]
 coord = "net.fabricmc:fabric-loader:0.20.1"
 repo = "https://maven.fabricmc.net/"
