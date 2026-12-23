@@ -38,7 +38,7 @@ Every player can open a live load panel in the sidebar on the right of the scree
   sneaking, F opens the dashboard and does not swap your hands. Without sneaking, F swaps hands as usual.
   Pressing both keys at the same moment works too. If you changed the keys in Options > Controls, use
   your own keys; the message on join shows them.
-* Or press **G** (Quick Actions) and click **Dashboard**. You can change this key in Options > Controls too.
+* Or press **G** (Quick Actions) and click **Live panel on/off**. You can change this key in Options > Controls too.
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
@@ -77,6 +77,55 @@ The types are:
 * **GC / JIT**: JVM-internal garbage collector and JIT compiler
 * **Other**: spark, Chunky, misc. threads
 
+### Pages: start page and history
+
+**G** > **Dashboard**, or `/dashboard menu`, opens the start page: one sentence on how the server is doing, the
+current numbers, the two busiest types of work and the tick time of the last 10 minutes. From there, **History**
+shows graphs of TPS, tick time, CPU, memory, mobs and players over the last 10 minutes, hour or 24 hours. Point
+at a column to see its time and values. Empty columns mean that the server was off, or paused because nobody
+was online. Times with a load test such as `/mobtest` are gray and left out of the numbers until you click
+**Show load tests**.
+
+The pages are vanilla dialogs, so they work without a client mod. They can't update themselves: click Refresh, or
+use the live panel. In the Crafty console, `dashboard menu` and `dashboard history 1h` print them as text.
+
+The numbers are saved every 10 seconds to `perfdash/history/<UTC day>.csv` in the server folder, so the graphs
+survive a restart. Files older than 14 days are deleted. Columns:
+`time,tps,mspt,mspt_max,cpu,cpu_host,heap_used,heap_max,mobs,entities,chunks,players,test`, with `time` in Unix
+seconds, `cpu` in percent of one core, `cpu_host` in percent of the whole machine and memory in MiB. `test` is 1
+if a load test ran at that time. TPS and tick times are empty while the server is paused.
+
+What it costs with nobody looking, measured with 4,700 mobs on 4 cores: less than 0.1 ms every 10 seconds on the
+main thread to count the mobs, and about 1 ms per second on the sampler thread. Opening a page takes less than 1 ms.
+
+### Lag finder
+
+**G** > **Dashboard** > **Lag finder**, or `/dashboard lag`, shows what keeps the server busy:
+
+* **How many**: which kinds of mobs, items and block entities there are, and the chunks with the most of them.
+  Block entities that Lithium lets sleep, such as idle hoppers, cost nothing and are left out.
+* **How long it takes**: how many milliseconds per tick each kind and chunk needs. An operator starts it with
+  **Measure** (`/dashboard lag measure`); it runs for 10 seconds and then opens the result. Async ticks mobs on
+  several cores and the times are added up, so they can be longer than the tick itself.
+
+Operators see the chunks with a place to click, which teleports them to the nearest spot above or below where they
+can stand. Other players only see the kinds, because places give away bases. Redstone, plant growth and
+chunk loading are not in the list.
+
+Without a measurement, the lag finder costs one or two checks of a variable per mob and block entity.
+
+### Settings
+
+**G** > **Dashboard** > **Settings**, or `/dashboard settings`, lists the settings worth changing with their current
+value, the pack's default and vanilla's: simulation and view distance, how far mobs are visible, the pause when
+nobody is online, what Async runs on several cores, and the settings of the dashboard and `/mobtest`. A star marks
+values with which the game plays differently from vanilla. All changes apply at once and are saved.
+
+This is for operators of level 4 only, which is the default for `/op`. In the console:
+`dashboard settings simulation-distance 8`, or `reset` instead of a number for the pack's default.
+
+### More about the live panel
+
 `dashboard print` has the same layout, plus the exact percentage per core.
 
 `dashboard profile 20` (operators and console) records the server for 20 seconds and writes which methods took
@@ -95,8 +144,9 @@ host). The workload split comes from the JVM's per-thread CPU clocks, grouped by
 the process CPU time minus all Java threads. Sampling runs once a second on its own minimum-priority
 thread. The sidebar refreshes every second, and only for players who have it open.
 
-`config/perfdash.properties`: `refreshTicks` (default 20) and `joinHint` (default true: tells
-players about the key combination when they join).
+`config/perfdash.properties`: `refreshTicks` (default 20), `joinHint` (default true: tells players about the key
+combination when they join), `mobTestTps` (15) and `mobTestMaximum` (20000), which `/mobtest` uses if you leave the
+numbers out. They are on the settings page too.
 
 ### Mob capacity test (`/mobtest`)
 
@@ -167,11 +217,20 @@ Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster
 than the number of mobs.
 
-`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing.
+`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing. To use the mod without this
+pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
-and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
-behavior, set `disabled = true` in `config/async.toml`; mobcrowd works the same without it.
+and two threads that push the same mob at the same moment can lose one of the pushes. `disabled = true` in
+`config/async.toml` stops the parallel ticking, but four of its other changes stay active (tested with
+0.2.5+alpha-26.3): the same block event queued twice in a tick runs twice, mobs take no fall damage while their feet
+are in a climbable block such as a ladder, breeding does nothing if the animal with the higher entity id starts
+it, and a random source keeps its stored Gaussian number after it gets a new seed. For strict vanilla behavior, remove
+the Async jar; mobcrowd works the same without it.
+
+`exact/` holds a prototype that is not part of the pack: mobs tick in vanilla's order on the main thread, and
+other cores calculate their pushes. `scripts/test_exact.py` compares it with vanilla bit for bit. It switches itself off
+when Async is installed.
 
 ---
 
@@ -242,7 +301,8 @@ Details, rollback and what is kept: [`UPDATING.md`](UPDATING.md).
 
 ### Run saved scripts from Crafty
 
-[crafty/](crafty/README.md) adds a Scripts tab to Crafty: drag in text files with commands, click Run.
+[crafty/](crafty/README.md) adds two tabs to Crafty: Scripts runs text files with commands, and Performance shows graphs,
+warnings and checked backups.
 
 ## Thread tuning
 
@@ -314,11 +374,12 @@ They are not errors, and the CI smoke test allows exactly these two.
 
 ## server.properties
 
-Only performance-related values differ from vanilla:
+Performance-related values, and why:
 
-* `simulation-distance=6`: entity, block and redstone ticking is the expensive per-chunk work
-  and, apart from entities, stays on the main thread. 6 gives 13×13 ticking chunks per player,
-  instead of 21×21 at 10.
+* `simulation-distance=10` (vanilla default, 6 in older versions of this pack): mobs, crops and redstone run
+  as far from a player as in vanilla. That is the expensive per-chunk work and, apart from entities, stays on the
+  main thread. A server with many players far apart can lower it on the settings page of the dashboard: 6 gives
+  13×13 ticking chunks per player, instead of 21×21. Updates keep the value of an existing server.
 * `view-distance=10`: chunks beyond the simulation distance are only loaded, lit and sent.
   That's C2ME and ScalableLux work on worker threads, so it's cheap for the main thread.
 * `sync-chunk-writes=true` (vanilla default) is kept for safety on crashes and power loss.
@@ -364,13 +425,16 @@ scripts/test_update.py    updates an old server folder through server.jar and ch
 scripts/build_dashboard.py compiles dashboard/ and crowd/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
 scripts/test_crowd.py     compares mob behavior with and without mobcrowd, bit for bit (used by CI)
+scripts/test_compat.py    runs mobcrowd together with other mods from Modrinth (by hand)
+scripts/build_crowd_release.py builds mobcrowd as its own jar and checks what a release needs
 crowd/                    source of the mobcrowd mod; crowd/test is its test helper and never shipped
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
-crafty/                   Scripts tab for Crafty (installer, not part of the pack)
+crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
-.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
+.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
+                          release-crowd.yml (mobcrowd as its own download, only starts by hand)
 ```
 
 ## Build locally
