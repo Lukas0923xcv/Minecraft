@@ -28,6 +28,15 @@ run = "python scripts/smoke_test.py dist/*.zip --prefetch-vanilla --load-test --
 name = "mobtest"
 run = "python scripts/smoke_test.py dist/*.zip --prefetch-vanilla --mob-test --heap 4G"
 
+# /loadtest and /mobtest run, stop and leave nothing behind, also after a crash. Small counts, no speed.
+[[test]]
+name = "loadtests-1"
+run = "python scripts/test_loadtests.py dist/*.zip --only blocks,players"
+
+[[test]]
+name = "loadtests-2"
+run = "python scripts/test_loadtests.py dist/*.zip --only entities,crash"
+
 # Same mob behavior with and without mobcrowd, bit for bit: once with the pack's mods except Async, once
 # against vanilla without the other mods. Each in two halves.
 [[test]]

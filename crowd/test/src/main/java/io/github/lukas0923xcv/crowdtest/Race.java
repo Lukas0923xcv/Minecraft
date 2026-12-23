@@ -59,6 +59,7 @@ final class Race {
             move(mob, true, random);
             this.guests.add(mob);
         }
+        this.addWhileLocked(create(level));
         long end = System.nanoTime() + NANOS;
         List<Thread> threads = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
@@ -72,6 +73,28 @@ final class Race {
             thread.join();
         }
         return "crowdtest race: " + this.searches + " searches during " + this.moves + " moves, " + this.wrong + " wrong";
+    }
+
+    /**
+     * Async holds the monitor of an entity while it is removed, and that waits for its section. So nothing
+     * that may run with the section locked can wait for an entity, or the server freezes.
+     */
+    private void addWhileLocked(Entity mob) throws InterruptedException {
+        Thread thread = new Thread(() -> {
+            CrowdIndex other = new CrowdIndex();
+            other.add(mob);
+            mob.setPos(3, 0, 3);
+            other.remove(mob);
+        }, "race-locked");
+        thread.setDaemon(true);
+        synchronized (mob) {
+            thread.start();
+            thread.join(5_000);
+            if (thread.isAlive()) {
+                this.fail(new IllegalStateException("adding a mob waits for the monitor of the mob"));
+            }
+        }
+        thread.join();
     }
 
     private static Entity create(ServerLevel level) {

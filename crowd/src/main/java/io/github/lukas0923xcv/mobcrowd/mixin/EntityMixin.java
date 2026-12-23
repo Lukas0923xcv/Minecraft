@@ -30,16 +30,27 @@ public abstract class EntityMixin implements IndexedEntity {
     private Vec3 deltaMovement;
     @Unique
     private volatile Body mobcrowd$body;
+    @Unique
+    private boolean mobcrowd$isPositionSet;
 
     @Inject(method = "setBoundingBox", at = @At("RETURN"))
     private void mobcrowd$onBoxChanged(AABB box, CallbackInfo ci) {
-        Body.onBoxChanged((Entity) (Object) this);
+        this.mobcrowd$isPositionSet = false;
+        Body.onMoved((Entity) (Object) this);
+    }
+
+    /** It sets the position and then the box, and between the two they don't match. */
+    @Inject(method = "setPos(DDD)V", at = @At("HEAD"))
+    private void mobcrowd$beforePositionAndBox(double x, double y, double z, CallbackInfo ci) {
+        this.mobcrowd$isPositionSet = true;
     }
 
     @Inject(method = "setPosRaw", at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,
         target = "Lnet/minecraft/world/entity/Entity;position:Lnet/minecraft/world/phys/Vec3;"))
     private void mobcrowd$onPositionChanged(double x, double y, double z, CallbackInfo ci) {
-        Body.onPositionChanged((Entity) (Object) this);
+        if (!this.mobcrowd$isPositionSet) {
+            Body.onMoved((Entity) (Object) this);
+        }
     }
 
     @Inject(method = {"setPosRaw", "baseTick"}, at = @At(value = "FIELD", opcode = PUTFIELD, shift = At.Shift.AFTER,

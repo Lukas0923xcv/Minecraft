@@ -53,9 +53,14 @@ SCENARIOS = {
         "execute as @e[type=zombie] at @s run ride @s mount @e[type=cow,sort=nearest,limit=1]",
         "execute as @e[type=sheep] at @s run ride @s mount @e[type=zombified_piglin,sort=nearest,limit=1]",
         "later: execute as @e[type=sheep] run ride @s dismount"]),
+    # Boats pick up mobs, push boats and mobs by different rules, and are solid. At different heights they lie
+    # on top of each other. Some mobs get out again later.
+    "boats": ("oak_boat,zombified_piglin,birch_chest_boat,cow,oak_boat,zombified_piglin,bamboo_raft,minecart", 700, 11, 24, [
+        "execute as @e[type=oak_boat,limit=60] at @s run tp @s ~ ~1.5 ~",
+        "later: execute as @e[type=cow] run ride @s dismount"], "corners"),
 }
 VERIFYING = "-Dmobcrowd.verify=true"
-VERIFY = ("villager,hoglin,piglin,frog,warden,creaking,shulker,allay", 900, 14, 24, [])
+VERIFY = ("villager,hoglin,piglin,frog,oak_boat,warden,creaking,shulker,allay", 900, 14, 24, [])
 
 
 def prepare(base: Path, cache: Path, minimal: bool) -> None:
