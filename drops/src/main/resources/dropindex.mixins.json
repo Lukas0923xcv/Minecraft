@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.lukas0923xcv.dropindex.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "server": [
+    "EntitySectionMixin",
+    "ExperienceOrbMixin",
+    "ItemEntityMixin",
+    "ItemStackMixin",
+    "PersistentEntitySectionManagerAccessor",
+    "ServerLevelAccessor"
+  ],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "droptest",
+  "version": "${version}",
+  "name": "droptest",
+  "description": "Test helper for dropindex, never shipped: repeatable piles of drops and a hash of their state.",
+  "environment": "server",
+  "entrypoints": {"main": ["io.github.lukas0923xcv.droptest.DropTest"]},
+  "mixins": ["droptest.mixins.json"],
+  "depends": {"minecraft": "${minecraft}", "fabric-command-api-v2": "*"}
+}

@@ -15,6 +15,7 @@ work over all CPU cores **by type of workload**, not by world region:
 | Pre-generation | Chunky | drives C2ME |
 | Library | Fabric API | — |
 | Crowded mobs pushing each other | **mobcrowd** (built in this repo, `crowd/`) | wherever the mob ticks (makes it cheaper) |
+| Piles of dropped items and XP orbs | **dropindex** (built in this repo, `drops/`) | wherever the drop ticks (makes it cheaper) |
 | **In-game load dashboard** | **perfdash** (built in this repo, `dashboard/`) | own low-priority sampler thread |
 
 Everything is **server-side only**, so vanilla 26.3 clients can join without installing anything.
