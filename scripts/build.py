@@ -116,6 +116,8 @@ def release_notes(pack: dict, tag: str, zip_name: str) -> str:
                  "In-game load dashboard: Sneak + Swap-offhand (Shift+F) or `/dashboard` |")
     lines.append(f"| mobcrowd (this repo, `crowd/`) | {pack['crowd']['version']} | built from source | "
                  "Neighbour index for crowded mobs, same behaviour as vanilla |")
+    lines.append(f"| dropindex (this repo, `drops/`) | {pack['drops']['version']} | built from source | "
+                 "Merge index for dropped items and XP orbs, same behaviour as vanilla |")
     threads = pack["tuning"]["worker_threads"]
     lines += [
         "",
@@ -177,6 +179,9 @@ def main() -> int:
     crowd_jar = stage / "mods" / f"mobcrowd-{pack['crowd']['version']}+mc{mc['version']}.jar"
     print(f"mod       {crowd_jar.name} (built from crowd/)")
     build_dashboard.build(pack, args.cache, crowd_jar, "crowd")
+    drops_jar = stage / "mods" / f"dropindex-{pack['drops']['version']}+mc{mc['version']}.jar"
+    print(f"mod       {drops_jar.name} (built from drops/)")
+    build_dashboard.build(pack, args.cache, drops_jar, "drops")
 
     shutil.copytree(SERVER_DIR / "config", stage / "config")
     shutil.copy2(SERVER_DIR / "server.properties", stage / "server.properties")

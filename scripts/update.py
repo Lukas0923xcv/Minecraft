@@ -56,6 +56,7 @@ def bootstrap(mc_version: str) -> dict:
         "tuning": {"worker_threads": 0},
         "dashboard": {"version": "1.0.0", "compile": []},
         "crowd": {"version": "1.0.0"},
+        "drops": {"version": "1.0.0"},
         "mods": mods,
     }
 

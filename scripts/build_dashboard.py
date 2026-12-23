@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile the mods of this repo (dashboard/ and crowd/) into Fabric mod jars.
+"""Compile the mods of this repo (dashboard/, crowd/ and drops/) into Fabric mod jars.
 
 No Gradle/Loom needed: Minecraft 26.x ships unobfuscated, so the mods are
 compiled with plain `javac` (JDK 25) against the exact classes the server runs:
@@ -99,8 +99,9 @@ def build(pack: dict, cache: Path, out_jar: Path, mod: str = "dashboard") -> Pat
                     target.write_bytes(zf.read(n))
                     cp.append(target)
 
-        if mod == "crowd/test":
-            cp.append(build(pack, cache, work / "crowd.jar", "crowd"))
+        if mod.endswith("/test"):
+            tested = mod.split("/")[0]
+            cp.append(build(pack, cache, work / f"{tested}.jar", tested))
 
         sources = sorted(str(p) for p in (src / "java").rglob("*.java"))
         classes = work / "classes"
@@ -135,7 +136,7 @@ def build(pack: dict, cache: Path, out_jar: Path, mod: str = "dashboard") -> Pat
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mod", choices=("dashboard", "crowd", "crowd/test", "exact"), default="dashboard")
+    ap.add_argument("--mod", choices=("dashboard", "crowd", "crowd/test", "drops", "drops/test", "exact"), default="dashboard")
     ap.add_argument("--out", type=Path, help="default: dist/<mod>.jar")
     ap.add_argument("--cache", type=Path, default=ROOT / ".cache")
     args = ap.parse_args()

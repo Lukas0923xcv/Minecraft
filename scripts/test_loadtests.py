@@ -208,6 +208,8 @@ def main() -> int:
     st.set_property(base / "server.properties", "level-type", "minecraft\\\\:flat")
     st.set_property(base / "server.properties", "generator-settings",
                     '{"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":3}]}')
+    # The seed is random, and a village next to the test drops items of its own
+    st.set_property(base / "server.properties", "generate-structures", "false")
     st.prefetch_vanilla(base)
 
     def run(part) -> list[str]:
