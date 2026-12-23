@@ -6,8 +6,8 @@ sys.path.insert(0, str(R/"scripts"))
 import smoke_test as st
 JAVA = os.environ.get("JAVA_BIN", "java")
 LAB = Path(os.environ.get("MC_LAB", "/tmp/mc-lab")); BASE = LAB/"base"; OUT = LAB/"out"; OUT.mkdir(parents=True, exist_ok=True)
-SPEED = "async,c2me,scalablelux,lithium,ferritecore,vmp,mobcrowd"
-MODES = {"pack": "", "vanilla": SPEED, "nolith": "lithium", "noasync": "async,mobcrowd", "itemmerge": "",
+SPEED = "async,c2me,scalablelux,lithium,ferritecore,vmp,mobcrowd,dropindex"
+MODES = {"pack": "", "vanilla": SPEED, "nolith": "lithium", "noasync": "async,mobcrowd", "nodrops": "dropindex", "itemmerge": "",
          "noc2me": "c2me", "novmp": "vmp", "nocrowd": "mobcrowd", "nolux": "scalablelux", "noferrite": "ferritecore", "onlyasync": SPEED.replace("async,", ""),
          "onlylith": SPEED.replace("lithium,", ""), "onlyc2me": SPEED.replace("c2me,", "")}
 # the whole experimental group is off by default, so the option alone does nothing; block_caching stays off
