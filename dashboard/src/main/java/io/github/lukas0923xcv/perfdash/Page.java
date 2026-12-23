@@ -44,6 +44,7 @@ final class Page {
     private final List<Input> inputs = new ArrayList<>();
     private final List<ActionButton> buttons = new ArrayList<>();
     private final int columns;
+    private int widest;
 
     Page(Component title, int columns) {
         this.title = title;
@@ -56,12 +57,18 @@ final class Page {
     }
 
     Page line(Row row) {
+        widest = Math.max(widest, row.width());
         return line(row.build(WIDTH));
     }
 
     Page lines(List<? extends Component> more) {
         lines.addAll(more);
         return this;
+    }
+
+    /** Width of the widest row. More than {@link #WIDTH} would wrap. */
+    int widest() {
+        return widest;
     }
 
     Page blank() {

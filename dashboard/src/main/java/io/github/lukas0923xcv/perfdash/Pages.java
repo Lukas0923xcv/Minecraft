@@ -32,7 +32,7 @@ final class Pages {
     // ------------------------------------------------------------------ start page
 
     static Page start(Component title, Now now, History history, boolean panelOpen) {
-        Page page = new Page(title, 3);
+        Page page = new Page(title, 2);
         page.line(verdict(now.tps(), now.mspt())).blank();
 
         Sampler.Snapshot load = now.load();
@@ -60,10 +60,11 @@ final class Pages {
         busiest.text(loads.isEmpty() ? "nothing, the server is idle" : "cores", ChatFormatting.GRAY);
         page.line(busiest).blank();
 
-        chart(page, history.series(Range.TEN_MINUTES, Metric.MSPT, epoch()));
+        chart(page, history.series(Range.TEN_MINUTES, Metric.MSPT, epoch(), false));
         page.line(axis(Range.TEN_MINUTES));
 
         page.button("History", "Graphs of the last 10 minutes, hour and day", "/dashboard history 10m");
+        page.button("Lag finder", "Which mobs, machines and chunks keep the server busy", "/dashboard lag");
         page.button(panelOpen ? "Hide live panel" : "Show live panel",
                 "The small panel on the right side of the screen. Sneak + swap hands does the same.", "/dashboard panel");
         page.button("Refresh", "Load the current numbers", "/dashboard menu");
@@ -84,13 +85,14 @@ final class Pages {
 
     // ------------------------------------------------------------------ history
 
-    static Page history(Component title, History history, Range range) {
+    /** tests: include the load tests, which are only marked otherwise. */
+    static Page history(Component title, History history, Range range, boolean tests) {
         Page page = new Page(title, 3);
         Row ranges = new Row().text("Last", ChatFormatting.GRAY);
         for (Range r : Range.values()) {
             ranges.to(ranges.width() + 12);
             if (r == range) ranges.text("[" + r.label + "]", ChatFormatting.WHITE, ChatFormatting.BOLD);
-            else ranges.text(r.label, Page.link("/dashboard history " + r.id, "Show the last " + r.label)
+            else ranges.text(r.label, Page.link("/dashboard history " + r.id + (tests ? " tests" : ""), "Show the last " + r.label)
                     .applyFormats(ChatFormatting.AQUA, ChatFormatting.UNDERLINE));
         }
         ranges.endingAt(Page.WIDTH, "Back", Page.link("/dashboard menu", "To the start page")
@@ -98,14 +100,22 @@ final class Pages {
         page.line(ranges).line(new Row().text("Point at a column to see its time and values.", ChatFormatting.GRAY)).blank();
 
         long now = epoch();
+        boolean hidden = false;
         for (Metric metric : Metric.values()) {
-            chart(page, history.series(range, metric, now));
+            Series series = history.series(range, metric, now, tests);
+            for (boolean h : series.hiddenTest()) hidden |= h;
+            chart(page, series);
             page.blank();
         }
         page.line(axis(range)); // the same for all graphs
+        if (hidden) page.line(new Row().text("Gray: a load test ran. Its numbers are hidden.", ChatFormatting.GRAY));
 
         page.button("Back", "To the start page", "/dashboard menu");
-        page.button("Refresh", "Load the newest values", "/dashboard history " + range.id);
+        page.button("Refresh", "Load the newest values", "/dashboard history " + range.id + (tests ? " tests" : ""));
+        if (tests || hidden) {
+            page.button(tests ? "Hide load tests" : "Show load tests", "Load tests such as /mobtest",
+                    "/dashboard history " + range.id + (tests ? "" : " tests"));
+        }
         return page;
     }
 
@@ -127,7 +137,13 @@ final class Pages {
         }
         page.line(caption);
         double[] average = s.average();
-        page.lines(Chart.render(average, top(m, average), CHART_ROWS, i -> color(m, average[i], s.worst()[i]), i -> tip(s, i)));
+        double top = top(m, average);
+        double[] shown = average.clone();
+        for (int i = 0; i < shown.length; i++) {
+            if (Double.isNaN(shown[i]) && s.hiddenTest()[i]) shown[i] = 0; // the lowest column, in gray
+        }
+        page.lines(Chart.render(shown, top, CHART_ROWS,
+                i -> Double.isNaN(average[i]) ? ChatFormatting.GRAY : color(m, average[i], s.worst()[i]), i -> tip(s, i)));
     }
 
     private static Component tip(Series s, int i) {
@@ -139,7 +155,9 @@ final class Pages {
             tip.append(" to " + format.format(Instant.ofEpochSecond(start + s.range().columnSeconds).atZone(zone)));
         }
         tip.withStyle(ChatFormatting.GRAY);
+        if (s.hiddenTest()[i]) tip.append("\nA load test ran, its numbers are hidden");
         if (Double.isNaN(s.average()[i])) {
+            if (s.hiddenTest()[i]) return tip;
             return tip.append(Component.literal("\nNo data: the server was off or paused").withStyle(ChatFormatting.WHITE));
         }
         tip.append(Component.literal("\n" + name(s.metric()) + " " + value(s.metric(), s.average()[i])).withStyle(ChatFormatting.WHITE));

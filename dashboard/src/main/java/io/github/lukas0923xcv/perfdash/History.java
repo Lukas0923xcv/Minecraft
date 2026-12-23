@@ -7,9 +7,12 @@ import java.util.List;
  * Server load over the last 10 minutes, hour and day.
  *
  * One {@link Sample} arrives every {@link #SAMPLE_SECONDS}. Each range has {@link #COLUMNS} columns with a
- * sum, a count and the worst value per metric, so the memory use is fixed (about 20 KB) no matter how long the
+ * sum, a count and the worst value per metric, so the memory use is fixed (about 40 KB) no matter how long the
  * server runs. A column belongs to a fixed piece of wall-clock time; columns nothing was written to
  * (server off or paused) stay empty.
+ *
+ * Load tests are kept apart: they would drown the normal load, and their results should not surprise anybody who
+ * wants to run the test first. Without them, their columns are only marked.
  */
 final class History {
     static final int SAMPLE_SECONDS = 10;
@@ -70,8 +73,11 @@ final class History {
         }
     }
 
-    /** One metric of one range, oldest column first. NaN = no data. startTime: Unix seconds of the first column. */
-    record Series(Range range, Metric metric, long startTime, double[] average, double[] worst) {
+    /**
+     * One metric of one range, oldest column first. NaN = no data. startTime: Unix seconds of the first column.
+     * hiddenTest: a load test ran in this column and its values were left out.
+     */
+    record Series(Range range, Metric metric, long startTime, double[] average, double[] worst, boolean[] hiddenTest) {
         double latest() {
             for (int i = average.length - 1; i >= 0; i--) {
                 if (!Double.isNaN(average[i])) return average[i];
@@ -98,19 +104,26 @@ final class History {
         private final float[][] sum = new float[Metric.values().length][COLUMNS];
         private final float[][] worst = new float[Metric.values().length][COLUMNS];
         private final short[][] count = new short[Metric.values().length][COLUMNS];
+        private final boolean[] hiddenTest = new boolean[COLUMNS];
 
         Ring(int columnSeconds) {
             this.columnSeconds = columnSeconds;
             Arrays.fill(column, -1);
         }
 
-        void add(Sample s) {
+        /** hide: only note that a load test ran. */
+        void add(Sample s, boolean hide) {
             long id = s.time() / columnSeconds;
             int slot = (int) (id % COLUMNS);
             if (id < column[slot]) return; // the clock was set back
             if (id > column[slot]) {
                 column[slot] = id;
                 for (short[] c : count) c[slot] = 0;
+                hiddenTest[slot] = false;
+            }
+            if (hide) {
+                hiddenTest[slot] = true;
+                return;
             }
             for (Metric m : Metric.values()) {
                 double average = s.average(m);
@@ -126,6 +139,7 @@ final class History {
             long last = now / columnSeconds;
             double[] averages = new double[COLUMNS];
             double[] worsts = new double[COLUMNS];
+            boolean[] hidden = new boolean[COLUMNS];
             int m = metric.ordinal();
             for (int i = 0; i < COLUMNS; i++) {
                 long id = last - COLUMNS + 1 + i;
@@ -133,16 +147,23 @@ final class History {
                 boolean known = column[slot] == id && count[m][slot] > 0;
                 averages[i] = known ? sum[m][slot] / count[m][slot] : Double.NaN;
                 worsts[i] = known ? worst[m][slot] : Double.NaN;
+                hidden[i] = column[slot] == id && hiddenTest[slot];
             }
-            return new Series(range, metric, (last - COLUMNS + 1) * columnSeconds, averages, worsts);
+            return new Series(range, metric, (last - COLUMNS + 1) * columnSeconds, averages, worsts, hidden);
         }
     }
 
-    private final Ring[] rings = Arrays.stream(Range.values()).map(r -> new Ring(r.columnSeconds)).toArray(Ring[]::new);
+    private final Ring[] everything = rings();
+    private final Ring[] withoutTests = rings();
     private Sample latest;
 
+    private static Ring[] rings() {
+        return Arrays.stream(Range.values()).map(r -> new Ring(r.columnSeconds)).toArray(Ring[]::new);
+    }
+
     synchronized void add(Sample sample) {
-        for (Ring ring : rings) ring.add(sample);
+        for (Ring ring : everything) ring.add(sample, false);
+        for (Ring ring : withoutTests) ring.add(sample, sample.test());
         latest = sample;
     }
 
@@ -156,8 +177,8 @@ final class History {
     }
 
     /** now: Unix seconds. Ends at the newest sample if that one is recent, so the last column has data. */
-    synchronized Series series(Range range, Metric metric, long now) {
+    synchronized Series series(Range range, Metric metric, long now, boolean tests) {
         boolean recent = latest != null && now - latest.time() < 3 * SAMPLE_SECONDS;
-        return rings[range.ordinal()].series(range, metric, recent ? latest.time() : now - SAMPLE_SECONDS);
+        return (tests ? everything : withoutTests)[range.ordinal()].series(range, metric, recent ? latest.time() : now - SAMPLE_SECONDS);
     }
 }
