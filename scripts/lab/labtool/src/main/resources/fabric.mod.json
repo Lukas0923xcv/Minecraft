@@ -1,2 +1,0 @@
-{"schemaVersion": 1, "id": "labtool", "version": "${version}", "environment": "*",
- "entrypoints": {"main": ["io.github.lukas0923xcv.labtool.LabTool"]}, "depends": {"minecraft": "${minecraft}", "fabric-api": "*"}}
