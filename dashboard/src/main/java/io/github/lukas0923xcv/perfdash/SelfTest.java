@@ -100,6 +100,7 @@ final class SelfTest {
         int commands = 0;
         int largest = 0;
         for (Page page : pages) {
+            if (page.widest() > Page.WIDTH) throw new IllegalStateException("a line is too long: " + page.toText());
             RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
             Dialog dialog = page.toDialog();
             ClientboundShowDialogPacket.STREAM_CODEC.encode(buf, new ClientboundShowDialogPacket(Holder.direct(dialog)));

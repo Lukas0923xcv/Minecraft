@@ -32,7 +32,7 @@ final class Pages {
     // ------------------------------------------------------------------ start page
 
     static Page start(Component title, Now now, History history, boolean panelOpen) {
-        Page page = new Page(title, 3);
+        Page page = new Page(title, 2);
         page.line(verdict(now.tps(), now.mspt())).blank();
 
         Sampler.Snapshot load = now.load();
@@ -64,6 +64,7 @@ final class Pages {
         page.line(axis(Range.TEN_MINUTES));
 
         page.button("History", "Graphs of the last 10 minutes, hour and day", "/dashboard history 10m");
+        page.button("Lag finder", "Which mobs, machines and chunks keep the server busy", "/dashboard lag");
         page.button(panelOpen ? "Hide live panel" : "Show live panel",
                 "The small panel on the right side of the screen. Sneak + swap hands does the same.", "/dashboard panel");
         page.button("Refresh", "Load the current numbers", "/dashboard menu");
