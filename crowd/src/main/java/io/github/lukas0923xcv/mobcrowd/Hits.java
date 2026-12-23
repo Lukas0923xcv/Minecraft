@@ -97,15 +97,113 @@ final class Hits {
      * @param except the mob that searches
      */
     void accept(int from, Body except, PushScope scope) {
-        int highest = 0;
+        int common = -1;
+        int combined = 0; // at least as high as the highest tag
         for (int i = from; i < this.count; i++) {
-            highest = Math.max(highest, this.tags[i]);
+            common &= this.tags[i];
+            combined |= this.tags[i];
         }
-        int words = (highest >>> Cell.FLAG_BITS + 6) + 1;
+        int words = (combined >>> Cell.FLAG_BITS + 6) + 1;
         if (words > this.marks.length) {
             this.marks = new long[Math.max(words, this.marks.length * 2)]; // all marks are cleared at this point
             this.places = new int[this.marks.length * Long.SIZE];
         }
+        if (scope.isQuick() && this.areInTickingChunk(from, scope)) {
+            this.commonFlags &= common;
+            this.markQuickly(from, except, scope, (common & Body.TARGET) == 0 || (combined & Cell.GONE) != 0);
+        } else {
+            this.markOneByOne(from, except, scope);
+        }
+        long[] marks = this.marks;
+        int[] places = this.places;
+        int[] sequence = this.sequence;
+        int accepted = this.accepted;
+        for (int word = 0; word < words; word++) {
+            long marked = marks[word];
+            if (marked != 0L) {
+                marks[word] = 0L;
+                int base = word << 6;
+                do {
+                    sequence[accepted++] = places[base + Long.numberOfTrailingZeros(marked)];
+                    marked &= marked - 1;
+                } while (marked != 0L);
+            }
+        }
+        this.accepted = accepted;
+    }
+
+    /**
+     * Whether all hits are in one chunk that ticks. As long as {@code x - minX} and {@code maxX - x} aren't
+     * negative, their sign bits are 0; that way the loop has no branches.
+     */
+    private boolean areInTickingChunk(int from, PushScope scope) {
+        if (from == this.count) {
+            return false;
+        }
+        if (scope.tickingMinX == Double.POSITIVE_INFINITY) {
+            Body first = this.bodies[from];
+            if (first == null || !scope.isTicking(first.entity, this.xs[from], this.zs[from])) {
+                return false;
+            }
+        }
+        double minX = scope.tickingMinX;
+        double maxX = Math.nextDown(scope.tickingMaxX);
+        double minZ = scope.tickingMinZ;
+        double maxZ = Math.nextDown(scope.tickingMaxZ);
+        double[] xs = this.xs;
+        double[] zs = this.zs;
+        int count = this.count;
+        long signs = 0L;
+        for (int i = from; i < count; i++) {
+            signs |= Double.doubleToRawLongBits(xs[i] - minX) | Double.doubleToRawLongBits(maxX - xs[i])
+                | Double.doubleToRawLongBits(zs[i] - minZ) | Double.doubleToRawLongBits(maxZ - zs[i]);
+        }
+        return signs >= 0L;
+    }
+
+    /**
+     * The same as {@link #markOneByOne}, for hits that are nearly all ordinary mobs in one ticking chunk. Marks
+     * them all first and corrects the others afterwards.
+     *
+     * @param others whether any hit isn't a {@link Body#TARGET} or has left
+     */
+    private void markQuickly(int from, Body except, PushScope scope, boolean others) {
+        long[] marks = this.marks;
+        int[] places = this.places;
+        int[] tags = this.tags;
+        Body[] bodies = this.bodies;
+        double[] overlaps = this.overlaps;
+        int count = this.count;
+        for (int i = from; i < count; i++) {
+            int order = tags[i] >>> Cell.FLAG_BITS;
+            marks[order >> 6] = marks[order >> 6] & ~(1L << order) | isPositive(overlaps[i]) << order;
+            places[order] = i;
+        }
+        for (int i = from; i < count; i++) {
+            // null: it left while the cell was copied
+            if (bodies[i] == except || bodies[i] == null) {
+                this.unmark(i);
+            }
+        }
+        for (int i = from; others && i < count; i++) {
+            int tag = tags[i];
+            if ((tag & (Body.TARGET | Cell.GONE)) != Body.TARGET && ((tag & Cell.GONE) != 0
+                || !(overlaps[i] > 0.0) || bodies[i] == except || bodies[i] == null
+                || places[tag >>> Cell.FLAG_BITS] == i && !scope.accepts(bodies[i], tag, this.xs[i], this.zs[i]))) {
+                this.unmark(i);
+            }
+        }
+    }
+
+    /** Unless the mob was found again later: its last hit counts. */
+    private void unmark(int hit) {
+        int order = this.tags[hit] >>> Cell.FLAG_BITS;
+        if (this.places[order] == hit) {
+            this.marks[order >> 6] &= ~(1L << order);
+        }
+    }
+
+    private void markOneByOne(int from, Body except, PushScope scope) {
         // local copies, because the compiler reads fields again after every call it can't look into
         long[] marks = this.marks;
         int[] places = this.places;
@@ -148,20 +246,6 @@ final class Hits {
             common &= tag | (int) accepted - 1;
         }
         this.commonFlags = common;
-        int[] sequence = this.sequence;
-        int accepted = this.accepted;
-        for (int word = 0; word < words; word++) {
-            long marked = marks[word];
-            if (marked != 0L) {
-                marks[word] = 0L;
-                int base = word << 6;
-                do {
-                    sequence[accepted++] = places[base + Long.numberOfTrailingZeros(marked)];
-                    marked &= marked - 1;
-                } while (marked != 0L);
-            }
-        }
-        this.accepted = accepted;
     }
 
     /** 1 if {@code value > 0.0} and otherwise 0, also for NaN. The bits of positive doubles are 1 to INFINITY. */

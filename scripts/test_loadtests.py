@@ -94,8 +94,8 @@ class Case:
         for tag in TAGS:
             if left := self.count(f"tag={tag}"):
                 raise Failed(f"{after}: {left} entities left behind")
-        if self.count("type=item"):
-            raise Failed(f"{after}: items left behind")
+        if self.count("type=item") or self.count("type=experience_orb"):
+            raise Failed(f"{after}: items or XP orbs left behind")
         # The layers far above are empty, so every difference is a block that was left.
         self.ask(f"execute if blocks {AREA} -16 300 -16 all", r"Test passed")
         if (self.dir / "world/perfdash-loadtest.properties").exists():
@@ -151,6 +151,7 @@ def blocks(case: Case):
 def entities(case: Case):
     case.full("loadtest items 10 500", lambda: case.expect("items", case.count("type=item"), 500))
     case.full("loadtest drops 10 200")
+    case.full("loadtest orbs 10 300", lambda: case.expect("orbs", case.count("type=experience_orb"), 300))
     case.full("loadtest villagers 10 40",
               lambda: case.expect("villagers", case.count("type=villager"), 40),
               lambda: case.expect("villagers with a job", case.count('type=villager,nbt={VillagerData:{profession:"minecraft:fletcher"}}'), 30),
@@ -163,6 +164,8 @@ def players(case: Case):
     case.full("loadtest players 10 12", lambda: case.expect("players", case.count("type=player"), 12))
     if case.count("type=player"):
         raise Failed("simulated players are still online")
+    case.full("loadtest goldfarm 10 40", lambda: case.expect("dropped items", case.count("type=item"), 1),
+              lambda: case.ask("execute if entity @e[type=zombified_piglin]", "Test failed"))  # killed at once
     case.full("mobtest 10 300", lambda: case.expect("mobs", case.count("tag=perfdash_mobtest"), 300))
     case.stop()
     if any("moved too quickly" in line or "moved wrongly" in line for line in case.lines):
