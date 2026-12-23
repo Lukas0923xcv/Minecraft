@@ -13,6 +13,7 @@
     "PersistentEntitySectionManagerAccessor",
     "PersistentEntitySectionManagerMixin",
     "ScoreboardMixin",
+    "SculkSpreaderMixin",
     "ServerChunkCacheMixin",
     "ServerEntityMixin",
     "ServerLevelAccessor",

@@ -15,7 +15,7 @@
 [pack]
 # Release version of this pack. A new number on main makes build.yml test, build and
 # publish the release v<version>; without a new number nothing is published.
-version = "1.15.0"
+version = "1.15.1"
 
 [minecraft]
 version = "26.3"
@@ -42,7 +42,7 @@ version = "1.10.0"
 [crowd]
 # mobcrowd: neighbour index for crowded mobs, built from crowd/ by build_dashboard.py
 # against the same jars as the dashboard.
-version = "1.6.0"
+version = "1.6.1"
 
 [drops]
 # dropindex: merge index for dropped items and XP orbs, built from drops/ the same way.
