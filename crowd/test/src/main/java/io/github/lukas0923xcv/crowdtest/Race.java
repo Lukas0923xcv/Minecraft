@@ -145,6 +145,7 @@ final class Race {
         try {
             PushScope scope = PushScope.get();
             while (System.nanoTime() < end) {
+                scope.begin(pusher); // without it, the shortcuts for ordinary mobs are off
                 scope.search(pusher, entity -> true);
                 boolean usable = this.index.collect(pusher, BOX, scope);
                 List<Entity> found = scope.finish();
