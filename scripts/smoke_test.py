@@ -190,25 +190,31 @@ def check_history(srv: Server) -> list[str]:
 
 
 def check_lag_finder(srv: Server) -> list[str]:
-    """Spawners and a mob in one chunk: both must be found, counted and timed."""
-    srv.command("forceload add 0 0", r"(?i)forceload|marked|chunks", 60)
-    srv.command("fill 0 200 0 15 200 7 spawner", r"Successfully filled 128", 30)
-    srv.command('summon minecraft:pig 8 201 8 {NoAI:1b,NoGravity:1b,Tags:["lagtest"]}', r"Summoned", 20)
+    """Spawners and a mob in one chunk: both must be found, counted and timed.
+
+    In the void between the islands of the End, so that no other mobs or dungeons get into the lists."""
+    end = "execute in minecraft:the_end run "
+    srv.command(end + "forceload add 600 600", r"(?i)forceload|marked|chunks", 60)
+    srv.command(end + "fill 592 200 592 607 200 599 spawner", r"Successfully filled 128", 30)
+    srv.command(end + 'summon minecraft:pig 600 202 600 {NoAI:1b,NoGravity:1b,Tags:["lagtest"]}', r"Summoned", 20)
     problems = []
     if not srv.command("dashboard lag", r"pig +1 ", 20):
         problems.append("/dashboard lag does not list the mob")
     mark = len(srv.lines)
     srv.send("dashboard lag measure")
     # Lithium puts idle hoppers to sleep, which takes away their position in the middle of a tick.
-    srv.command("fill 0 200 8 15 200 15 hopper", r"Successfully filled 128", 30)
+    srv.command(end + "fill 592 200 600 607 200 607 hopper", r"Successfully filled 128", 30)
     srv.wait_for(r"Measured at .* A tick took", 40, mark)
     time.sleep(1)
-    page = "\n".join(srv.lines[mark:])
-    if not re.search(r"mob spawner +128 +\d+\.\d\d", page) or not re.search(r"pig +1 +\d+\.\d\d", page):
-        problems.append(f"/dashboard lag measure did not time the spawners and the mob: {page[-1500:]}")
+    page = [l.split("System chat: ", 1)[1] for l in srv.lines[mark:] if "System chat: " in l]
+    for expected in (r"mob spawner +128 +\d+\.\d\d", r"pig +1 +\d+\.\d\d"):
+        if not any(re.match(expected, l) for l in page):
+            problems.append(f"/dashboard lag measure has no line like {expected}")
+    if problems:
+        print("\n".join(page))
     srv.command("kill @e[tag=lagtest]", r"Killed", 20)
-    srv.command("fill 0 200 0 15 200 15 air", r"Successfully filled", 30)
-    srv.command("forceload remove 0 0", r"(?i)forceload|marked|chunks", 30)
+    srv.command(end + "fill 592 200 592 607 200 607 air", r"Successfully filled", 30)
+    srv.command(end + "forceload remove 600 600", r"(?i)forceload|marked|chunks", 30)
     return problems
 
 
