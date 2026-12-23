@@ -28,6 +28,12 @@ public final class Body {
     /** A boat. It is pushable everywhere, and {@code push(Entity)} compares heights before its arithmetic. */
     static final int BOAT = 16;
 
+    /**
+     * Held while an entity gets its body, and nothing else is locked under it. The monitor of the entity won't
+     * do: Async holds it while the entity leaves its section, and a search may hold the section here.
+     */
+    private static final Object CREATION = new Object();
+
     final Entity entity;
 
     // Only written under the monitor of the cell, and moved to another cell only under the lock of the index.
@@ -51,7 +57,7 @@ public final class Body {
     public static Body of(Entity entity) {
         Body body = ((IndexedEntity) entity).mobcrowd$body();
         if (body == null) {
-            synchronized (entity) {
+            synchronized (CREATION) {
                 body = ((IndexedEntity) entity).mobcrowd$body();
                 if (body == null) {
                     body = new Body(entity);
