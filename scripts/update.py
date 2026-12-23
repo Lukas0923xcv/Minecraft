@@ -50,6 +50,7 @@ def bootstrap(mc_version: str) -> dict:
             "filename": "", "url": "", "sha512": "",
         })
     return {
+        "pack": {"version": "1.0.0"},
         "minecraft": {"version": mc_version, "java": 0, "server_sha1": ""},
         "fabric": {"loader": "", "installer": "", "launcher_sha256": ""},
         "tuning": {"worker_threads": 0},
