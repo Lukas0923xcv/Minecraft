@@ -64,23 +64,36 @@ def redstone(mode, cpus):
     clone_up(pist,6,2,[50,200,700],"clocks with a piston","piston")
     L.stop()
 def sorters(mode,cpus):
-    L=Lab("sorters",mode,"3G",cpus); L.force(-48,47); L.measure("empty")
-    S=96
-    for lay in range(2):
-        y=-58+lay*8
-        L.cmd(f"fill -48 {y-2} -48 47 {y-2} 47 barrel","filled")
-        L.cmd(f"fill -48 {y-1} -48 47 {y-1} 47 stone","filled")
+    def layer(y):
+        t=[f"fill -48 {y-2} -48 47 {y-2} 47 barrel",f"fill -48 {y-1} -48 47 {y-1} 47 stone"]
+        fl=",".join(f'{{Slot:{i}b,id:"minecraft:stick",count:1,components:{{"minecraft:custom_name":"f"}}}}' for i in range(1,5))
         for z in range(-48,46,3):
-            fl=",".join(f'{{Slot:{i}b,id:"minecraft:stick",count:1,components:{{"minecraft:custom_name":"f"}}}}' for i in range(1,5))
-            # locked hopper, filter hopper over it (41 swords-free nuggets), items streaming over the top, comparator reading the filter
-            L.cmd(f"fill -48 {y-1} {z} 47 {y-1} {z} hopper[enabled=false]","filled"); L.cmd(f"fill -48 {y-1} {z+1} 47 {y-1} {z+1} redstone_block","filled")
-            L.cmd(f'fill -48 {y} {z} 47 {y} {z} hopper[facing=down]{{Items:[{{Slot:0b,id:"minecraft:gold_nugget",count:41}},{fl}]}}',"filled")
-            L.cmd(f"fill -48 {y} {z+1} 47 {y} {z+1} comparator[facing=north]","filled")
-            for x in range(-48,48,2):
-                for d,xx in (("east",x),("west",x+1)):
-                    L.cmd(f'setblock {xx} {y+1} {z} hopper[facing={d}]{{Items:[{{Slot:0b,id:"minecraft:rotten_flesh",count:32}}]}}',"(?i)changed|could not")
-        if lay==0: L.warm(5)
-        ms=L.measure(f"sorter slices, items streaming {32*96*(lay+1)}",100,60)
+            # locked hopper, filter hopper over it, items streaming over the top, comparator reading the filter
+            t+=[f"fill -48 {y-1} {z} 47 {y-1} {z} hopper[enabled=false]",f"fill -48 {y-1} {z+1} 47 {y-1} {z+1} redstone_block",
+                f'fill -48 {y} {z} 47 {y} {z} hopper[facing=down]{{Items:[{{Slot:0b,id:"minecraft:gold_nugget",count:41}},{fl}]}}',
+                f"fill -48 {y} {z+1} 47 {y} {z+1} comparator[facing=north]"]
+            t+=[f'setblock {xx} {y+1} {z} hopper[facing={d}]{{Items:[{{Slot:0b,id:"minecraft:rotten_flesh",count:32}}]}}'
+                for x in range(-48,48,2) for d,xx in (("east",x),("west",x+1))]
+        return t
+    L=Lab("sorters",mode,"3G",cpus,{f"layer{i}":layer(-58+i*8) for i in range(3)}); L.force(-48,47); L.measure("empty")
+    for i in range(3):
+        L.cmd(f"function lab:layer{i}","(?i)executed|function",120)
+        if i==0: L.warm(5)
+        ms=L.measure(f"sorter slices, items streaming {32*96*(i+1)}",100,60)
     L.profile("top",ms); L.stop()
-JOBS.update(sorters=sorters,carts=carts,villagers=villagers,redstone=redstone)
+def overhead(mode, cpus):
+    # a fixed amount of redstone and moving hoppers, to compare modes; two readings each
+    pairs=[(x,z) for z in range(-48,-10,2) for x in range(-48,46,4)][:400]
+    reps=[(x,z) for z in range(0,48,3) for x in range(-48,46,4)][:300]
+    def rep(x,z): return [f"setblock {x} -60 {z} redstone_wire",f"setblock {x+2} -60 {z} redstone_wire",f"setblock {x} -60 {z+1} redstone_wire",f"setblock {x+2} -60 {z+1} redstone_wire",
+        f"setblock {x+1} -60 {z} repeater[facing=west,delay=2]",f"setblock {x+1} -60 {z+1} repeater[facing=east,delay=2,powered=true]"]
+    item='{Items:[{Slot:0b,id:"minecraft:gold_nugget",count:32}]}'
+    hop=[f"fill {x+d} -40 -48 {x+d} -40 47 hopper[facing={f}]{item}" for x in range(-48,48,2) for d,f in ((0,"east"),(1,"west"))]
+    L=Lab("overhead",mode,"3G",cpus,{"obs":[c for p in pairs for c in PAIR(*p)],"rep":[c for p in reps for c in rep(*p)],"hop":hop}); L.force(-48,47); L.warm(3)
+    for f,label,clear in (("rep","300 repeater clocks","-48 -60 0 47 -60 47"),("obs","400 observer clocks","-48 -60 -48 47 -60 -10"),("hop","9216 hoppers passing items","-48 -40 -48 47 -40 47")):
+        L.cmd(f"function lab:{f}","(?i)executed|function",60); time.sleep(.5); L.warm(6)
+        a=L.sprint(150); b=L.sprint(150); L.rows.append({"load":label,"ms":min(a,b),"other":max(a,b)}); L.log(label,f"{a:.1f} {b:.1f} ms"); L.profile(f,a,5)
+        L.cmd(f"fill {clear} air strict","(?i)filled"); L.sprint(20)
+    L.stop()
+JOBS.update(overhead=overhead,sorters=sorters,carts=carts,villagers=villagers,redstone=redstone)
 if __name__=="__main__": JOBS[sys.argv[1]](sys.argv[2], sys.argv[3] if len(sys.argv)>3 else None)

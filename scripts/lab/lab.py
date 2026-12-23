@@ -1,5 +1,5 @@
 """Measuring harness: starts a local copy of the built pack in a flat world and ramps a load. See README.md."""
-import sys, re, os, time, math, shutil, json, tempfile
+import sys, re, os, time, math, shutil, json, tempfile, signal, atexit
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R/"scripts"))
@@ -7,17 +7,26 @@ import smoke_test as st
 JAVA = os.environ.get("JAVA_BIN", "java")
 LAB = Path(os.environ.get("MC_LAB", "/tmp/mc-lab")); BASE = LAB/"base"; OUT = LAB/"out"; OUT.mkdir(parents=True, exist_ok=True)
 SPEED = "async,c2me,scalablelux,lithium,ferritecore,vmp,mobcrowd"
-MODES = {"pack": "", "vanilla": SPEED, "nolith": "lithium", "noasync": "async,mobcrowd"}
+MODES = {"pack": "", "vanilla": SPEED, "nolith": "lithium", "noasync": "async,mobcrowd", "itemmerge": "",
+         "noc2me": "c2me", "novmp": "vmp", "nocrowd": "mobcrowd", "nolux": "scalablelux", "noferrite": "ferritecore", "onlyasync": SPEED.replace("async,", ""),
+         "onlylith": SPEED.replace("lithium,", ""), "onlyc2me": SPEED.replace("c2me,", "")}
+# the whole experimental group is off by default, so the option alone does nothing; block_caching stays off
+ITEMMERGE = "\nmixin.experimental=true\nmixin.experimental.entity.block_caching=false\nmixin.experimental.entity.item_entity_merging=true\n"
 
 def flags(heap):
     return [f for f in st.jvm_flags(heap) if "AlwaysPreTouch" not in f]
 
+# timeout sends SIGTERM to Python only; without this the Java process would keep running
+signal.signal(signal.SIGTERM, lambda *a: sys.exit(143))
+
 class Lab:
-    def __init__(self, name, mode="pack", heap="4G", cpus=None, funcs=None, props=None, jvm=()):
+    def __init__(self, name, mode="pack", heap="4G", cpus=None, funcs=None, props=None, jvm=(), extra=None, tool=False, dims=None):
         self.name, self.mode = name, mode
         self.dir = LAB/"run"/f"{name}-{mode}"
         shutil.rmtree(self.dir, ignore_errors=True)
         shutil.copytree(BASE, self.dir)
+        if mode == "itemmerge": (self.dir/"config/lithium.properties").open("a").write(ITEMMERGE)
+        for n, t in (extra or {}).items(): (self.dir/n).write_text(t)
         p = self.dir/"server.properties"
         self.port = st.free_port()
         for k, v in {"server-port": str(self.port), "pause-when-empty-seconds": "-1", "level-type": "minecraft\\\\:flat",
@@ -27,10 +36,14 @@ class Lab:
         d = self.dir/"world/datapacks/lab"; f = d/"data/lab/function"; f.mkdir(parents=True)
         (d/"pack.mcmeta").write_text(json.dumps({"pack": {"description": "lab", "min_format": [121, 0], "max_format": [121, 0]}}))
         for n, t in (funcs or {}).items(): (f/f"{n}.mcfunction").write_text("\n".join(t)+"\n")
+        for n, t in (dims or {}).items():
+            g = d/"data/minecraft/dimension"; g.mkdir(parents=True, exist_ok=True); (g/f"{n}.json").write_text(json.dumps(t))
+        if tool: shutil.copy(LAB/"labtool.jar", self.dir/"mods")
         cmd = (["taskset", "-c", cpus] if cpus else []) + [JAVA] + flags(heap) + list(jvm)
         if MODES[mode]: cmd.append("-Dfabric.debug.disableModIds="+MODES[mode])
         import contextlib, io
         self.s = st.Server(cmd+["-jar", "server.jar", "--nogui"], self.dir, OUT/f"{name}-{mode}.log")
+        atexit.register(lambda: self.s.proc.poll() is None and self.s.proc.kill())
         self.s.send = lambda c: (self.s.proc.stdin.write(c+"\n"), self.s.proc.stdin.flush())
         if not self.s.wait_for(r"Done \(", 200): raise SystemExit(f"{name}-{mode} no start")
         for c in ("gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false",
@@ -64,6 +77,9 @@ class Lab:
         ok = self.s.wait_for(r"Profile (written|failed)", 90, mark)
         self.s.wait_for(r"Sprint completed", 200, mark)
         if ok: shutil.copy(self.dir/"config/perfdash-profile.txt", OUT/f"{self.name}-{self.mode}-{tag}.txt")
+    def profile_live(self, tag, secs=8):
+        mark = len(self.s.lines); self.s.send(f"dashboard profile {secs}")
+        if self.s.wait_for(r"Profile (written|failed)", 60, mark): shutil.copy(self.dir/"config/perfdash-profile.txt", OUT/f"{self.name}-{self.mode}-{tag}.txt")
     def spark(self, tag, ms, secs=10):
         self.cmd("spark profiler start --thread *", r"(?i)profiler is now|started|running", 30)
         self.sprint(max(20, int(secs*1000/max(ms,.05))))
