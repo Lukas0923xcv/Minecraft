@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
@@ -51,6 +52,8 @@ record TestSite(ServerLevel level, BlockPos min, BlockPos max) {
     }
 
     void clear() {
+        // Left behind, the planned ticks of old repeaters would disturb new ones in the same place.
+        level.getBlockTicks().clearArea(BoundingBox.fromCorners(min, max));
         // chunk by chunk, which is much faster than x by x in a wide box
         for (int cx = SectionPos.blockToSectionCoord(min.getX()); cx <= SectionPos.blockToSectionCoord(max.getX()); cx++) {
             for (int cz = SectionPos.blockToSectionCoord(min.getZ()); cz <= SectionPos.blockToSectionCoord(max.getZ()); cz++) {

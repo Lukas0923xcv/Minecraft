@@ -139,7 +139,7 @@ abstract class AreaTest extends LoadTest {
     @Override
     String startMessage() {
         String title = title();
-        return String.format(Locale.ROOT, "%s started at y=%d: %s until TPS drops below %d, at most %d. Usually takes 3 to 6 minutes. Stop: loadtest stop",
+        return String.format(Locale.ROOT, "%s started at y=%d: %s. Adds more until TPS drops below %d, at most %d. Usually takes 3 to 6 minutes. Stop: loadtest stop",
                 Character.toUpperCase(title.charAt(0)) + title.substring(1), site.min().getY(), description(), targetTps, max);
     }
 

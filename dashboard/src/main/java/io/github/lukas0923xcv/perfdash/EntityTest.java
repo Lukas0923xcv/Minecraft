@@ -172,7 +172,7 @@ abstract class EntityTest extends AreaTest {
 
         @Override
         String description() {
-            return "golden swords on the floor, which can't stack";
+            return "golden swords on the floor that can't stack";
         }
 
         @Override
@@ -235,7 +235,7 @@ abstract class EntityTest extends AreaTest {
 
         @Override
         String description() {
-            return "gold nuggets dropped per second, which merge and are collected after 5 seconds,";
+            return "gold nuggets that drop, merge and are collected after 5 seconds";
         }
 
         @Override

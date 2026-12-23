@@ -57,6 +57,7 @@ final class Bot {
     private final ServerPlayer player;
     private final Queue<Runnable> answers = new ConcurrentLinkedQueue<>();
     private float yaw;
+    private int ticks;
 
     static boolean isQuiet() {
         return quiet;
@@ -87,6 +88,8 @@ final class Bot {
 
         SinkChannel channel = new SinkChannel(bytes);
         connection = Connection.fromChannel(channel, PacketFlow.SERVERBOUND, null);
+        // Its network thread sets the channel in the connection, possibly after fromChannel has returned.
+        channel.eventLoop().submit(() -> { }).syncUninterruptibly();
         // Nothing ever arrives here, which would count as a lost connection after 30 seconds.
         channel.pipeline().remove("timeout");
         // Last in the pipeline: outgoing packets pass it first, before they are encoded.
@@ -126,6 +129,8 @@ final class Bot {
 
     /** Server thread, once per tick: answers, one step forward, end of the client's tick. */
     void tick() {
+        // The server compares every position with the one from its own last tick of the player, so wait for the first.
+        if (++ticks == 1) return;
         for (Runnable answer = answers.poll(); answer != null; answer = answers.poll()) answer.run();
         if (!isConnected()) return;
         yaw += (player.getRandom().nextFloat() - 0.5F) * 10;
