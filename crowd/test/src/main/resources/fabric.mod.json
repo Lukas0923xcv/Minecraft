@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "crowdtest",
+  "version": "${version}",
+  "name": "crowdtest",
+  "description": "Test helper for mobcrowd, never shipped: spawns a repeatable crowd and prints a hash of its state.",
+  "environment": "server",
+  "entrypoints": {"main": ["io.github.lukas0923xcv.crowdtest.CrowdTest"]},
+  "mixins": ["crowdtest.mixins.json"],
+  "depends": {"minecraft": "${minecraft}", "fabric-command-api-v2": "*"}
+}

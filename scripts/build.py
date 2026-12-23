@@ -114,6 +114,8 @@ def release_notes(pack: dict, tag: str, zip_name: str) -> str:
                      f"[`{m['version_id']}`](https://modrinth.com/mod/{m['slug']}/version/{m['version_id']}) | {m['workload']} |")
     lines.append(f"| perfdash (this repo, `dashboard/`) | {pack['dashboard']['version']} | built from source | "
                  "In-game load dashboard: Sneak + Swap-offhand (Shift+F) or `/dashboard` |")
+    lines.append(f"| mobcrowd (this repo, `crowd/`) | {pack['crowd']['version']} | built from source | "
+                 "Neighbour index for crowded mobs, same behaviour as vanilla |")
     threads = pack["tuning"]["worker_threads"]
     lines += [
         "",
@@ -172,6 +174,9 @@ def main() -> int:
     dash_jar = stage / "mods" / f"perfdash-{pack['dashboard']['version']}+mc{mc['version']}.jar"
     print(f"mod       {dash_jar.name} (built from dashboard/)")
     build_dashboard.build(pack, args.cache, dash_jar)
+    crowd_jar = stage / "mods" / f"mobcrowd-{pack['crowd']['version']}+mc{mc['version']}.jar"
+    print(f"mod       {crowd_jar.name} (built from crowd/)")
+    build_dashboard.build(pack, args.cache, crowd_jar, "crowd")
 
     shutil.copytree(SERVER_DIR / "config", stage / "config")
     shutil.copy2(SERVER_DIR / "server.properties", stage / "server.properties")

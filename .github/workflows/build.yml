@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "25" # javac for the dashboard mod
+          java-version: "25" # javac for the mods in this repo
       - name: Build server zip (fails on any hash mismatch)
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="ci-${GITHUB_SHA::7}"; fi
@@ -76,9 +76,26 @@ jobs:
           path: /tmp/mc-smoke-*/
           if-no-files-found: ignore
 
+  crowd-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Same mob behaviour with and without mobcrowd
+        run: python scripts/test_crowd.py
+      - name: Same check against vanilla without the other mods
+        run: python scripts/test_crowd.py --minimal
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, smoke-test]
+    needs: [build, smoke-test, crowd-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write

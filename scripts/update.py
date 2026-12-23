@@ -54,6 +54,7 @@ def bootstrap(mc_version: str) -> dict:
         "fabric": {"loader": "", "installer": "", "launcher_sha256": ""},
         "tuning": {"worker_threads": 0},
         "dashboard": {"version": "1.0.0", "compile": []},
+        "crowd": {"version": "1.0.0"},
         "mods": mods,
     }
 
