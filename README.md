@@ -100,6 +100,8 @@ rights and works in game and in the Crafty console:
 |---|---|
 | `mobtest` | zombified piglins until TPS drops below 15 |
 | `mobtest 18 minecraft:cow` | other target (2 to 19 TPS), other mob |
+| `mobtest 19 8000` | stops at 8,000 mobs (10 to 100,000; 20,000 if left out) |
+| `mobtest 19 8000 minecraft:cow` | target, maximum and mob |
 | `mobtest stop` | stops and cleans up |
 
 It builds an 11×11 glass cage in the air above you (y=150 or higher), teleports you in, and adds mobs in
@@ -114,7 +116,7 @@ for three minutes, then bunched up in the corners by themselves and stayed at 13
 It also stops and cleans up when you leave the server, when you leave the cage and its chunks unload, or
 when the server shuts down. A step whose ticks take more than 3 times the target time is cut short. If the
 server crashes during a test, the mobs are not loaded again, but the glass cage stays and has to be removed by hand.
-The most it spawns is 20,000 mobs.
+It spawns at most 20,000 mobs unless you give another maximum.
 
 ---
 

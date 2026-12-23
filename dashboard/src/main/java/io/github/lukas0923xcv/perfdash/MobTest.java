@@ -58,7 +58,8 @@ final class MobTest {
     private static final int HEIGHT = 5;       // inside height
     private static final int MIN_CAGE_Y = 150; // above terrain and the Nether roof
     private static final int FIRST_STEP = 100;
-    private static final int MAX_MOBS = 20000;
+    private static final int DEFAULT_MAX = 20000;
+    private static final int HIGHEST_MAX = 100000;
     private static final int SPAWNS_PER_TICK = 100;
     private static final int SETTLE_TICKS = 60;
     private static final int MEASURE_TICKS = 100;
@@ -99,7 +100,7 @@ final class MobTest {
     private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registries) {
         dispatcher.register(Commands.literal("mobtest")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(ctx -> start(ctx.getSource(), 15, EntityTypes.ZOMBIFIED_PIGLIN))
+                .executes(ctx -> start(ctx.getSource(), 15, DEFAULT_MAX, EntityTypes.ZOMBIFIED_PIGLIN))
                 .then(Commands.literal("stop").executes(ctx -> {
                     if (current == null) {
                         ctx.getSource().sendFailure(Component.literal("No mob test is running."));
@@ -110,13 +111,22 @@ final class MobTest {
                 }))
                 .then(Commands.argument("tps", IntegerArgumentType.integer(2, 19))
                         .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tps"),
-                                EntityTypes.ZOMBIFIED_PIGLIN))
+                                DEFAULT_MAX, EntityTypes.ZOMBIFIED_PIGLIN))
+                        // No range here: with the mob name as the other option, Minecraft would only say
+                        // "Incorrect argument". start() names the allowed range.
+                        .then(Commands.argument("max", IntegerArgumentType.integer())
+                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tps"),
+                                        IntegerArgumentType.getInteger(ctx, "max"), EntityTypes.ZOMBIFIED_PIGLIN))
+                                .then(Commands.argument("mob", ResourceArgument.resource(registries, Registries.ENTITY_TYPE))
+                                        .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tps"),
+                                                IntegerArgumentType.getInteger(ctx, "max"),
+                                                ResourceArgument.getSummonableEntityType(ctx, "mob").value()))))
                         .then(Commands.argument("mob", ResourceArgument.resource(registries, Registries.ENTITY_TYPE))
                                 .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tps"),
-                                        ResourceArgument.getSummonableEntityType(ctx, "mob").value())))));
+                                        DEFAULT_MAX, ResourceArgument.getSummonableEntityType(ctx, "mob").value())))));
     }
 
-    private static int start(CommandSourceStack source, int targetTps, EntityType<?> type) {
+    private static int start(CommandSourceStack source, int targetTps, int maxMobs, EntityType<?> type) {
         String problem = null;
         MinecraftServer server = source.getServer();
         List<ServerPlayer> online = server.getPlayerList().getPlayers();
@@ -126,6 +136,8 @@ final class MobTest {
 
         if (current != null) {
             problem = "A mob test is already running. Stop it with: mobtest stop";
+        } else if (maxMobs < 10 || maxMobs > HIGHEST_MAX) {
+            problem = "The maximum must be between 10 and " + HIGHEST_MAX + " mobs.";
         } else if (player == null && !online.isEmpty()) {
             problem = "Several players are online. Pick one: execute as <player> run mobtest";
         } else if (!server.tickRateManager().runsNormally() || server.tickRateManager().tickrate() != 20) {
@@ -140,7 +152,7 @@ final class MobTest {
             source.sendFailure(Component.literal(problem));
             return 0;
         }
-        current = new MobTest(server, level, player, base, type, targetTps);
+        current = new MobTest(server, level, player, base, type, targetTps, maxMobs);
         current.begin();
         return 1;
     }
@@ -177,6 +189,7 @@ final class MobTest {
     private final String mobName;
     private final int targetTps;
     private final double targetMspt;
+    private final int maxMobs;
     private final RandomSource random = RandomSource.create();
     private final List<Mob> mobs = new ArrayList<>();
     private final long[] recent = new long[GUARD_TICKS];
@@ -195,7 +208,7 @@ final class MobTest {
     private Sample slowest; // slowest window of this hold
 
     private MobTest(MinecraftServer server, ServerLevel level, ServerPlayer player, BlockPos base,
-                    EntityType<?> type, int targetTps) {
+                    EntityType<?> type, int targetTps, int maxMobs) {
         this.server = server;
         this.level = level;
         this.playerId = player == null ? null : player.getUUID();
@@ -207,6 +220,7 @@ final class MobTest {
         this.mobName = type.getDescription().getString();
         this.targetTps = targetTps;
         this.targetMspt = 1000.0 / targetTps;
+        this.maxMobs = maxMobs;
     }
 
     private void begin() {
@@ -220,8 +234,8 @@ final class MobTest {
             player.teleportTo(level, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, Set.of(),
                     returnYaw, returnPitch, true);
         }
-        say(ChatFormatting.GOLD, "Mob test started: %s until TPS drops below %d. Takes 5 to 10 minutes. Stop: mobtest stop",
-                mobName, targetTps);
+        say(ChatFormatting.GOLD, "Mob test started: %s until TPS drops below %d, at most %d mobs. Takes 5 to 10 minutes. Stop: mobtest stop",
+                mobName, targetTps, maxMobs);
     }
 
     private void tick(long nanos) {
@@ -328,14 +342,14 @@ final class MobTest {
                 return;
             }
             good = sample;
-            goal = FIRST_STEP;
+            goal = Math.min(FIRST_STEP, maxMobs);
         } else {
             if (sample.tps >= targetTps) good = sample;
             else bad = sample;
 
-            if (bad == null && goal < MAX_MOBS) {
+            if (bad == null && goal < maxMobs) {
                 double factor = Math.clamp(Math.sqrt(targetMspt / sample.mspt), 1.1, 1.5);
-                goal = Math.min(MAX_MOBS, (int) Math.ceil(goal * factor / 10) * 10);
+                goal = Math.min(maxMobs, (int) Math.ceil(goal * factor / 10) * 10);
             } else if (bad == null || bad.mobs - good.mobs <= Math.max(10, bad.mobs / 10)) {
                 if (good.mobs == 0) {
                     end("Not even " + bad.mobs + " mobs hold the target.");
@@ -415,8 +429,8 @@ final class MobTest {
         cleanUp();
         say(ChatFormatting.GREEN, "Result: %d %s hold %d TPS, even bunched up in the corners (slowest 5 seconds: %.1f TPS, %.1f ms per tick).",
                 good.mobs, mobName, targetTps, good.tps, good.mspt);
-        if (good.mobs >= MAX_MOBS) {
-            say(ChatFormatting.GREEN, "That is the most this test spawns.");
+        if (good.mobs >= maxMobs) {
+            say(ChatFormatting.GREEN, "That is the maximum of this test, so more may fit. Higher maximum: mobtest <tps> <maximum>");
         } else if (good.mobs < spreadGood.mobs) {
             say(ChatFormatting.GREEN, "Spread out, %d also held it for 5 seconds, but that many can bunch up later.", spreadGood.mobs);
         }
