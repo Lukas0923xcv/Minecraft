@@ -63,6 +63,10 @@ abstract class AreaTest extends LoadTest {
     /** What exactly is tested, for the start message. */
     abstract String description();
 
+    String usualMinutes() {
+        return "3 to 6";
+    }
+
     // ---- where
 
     /** Lowest free spot from MIN_Y up, or null. */
@@ -163,8 +167,8 @@ abstract class AreaTest extends LoadTest {
     @Override
     String startMessage() {
         String title = title();
-        return String.format(Locale.ROOT, "%s started at y=%d: %s. Adds more until TPS drops below %d, at most %d. Usually takes 3 to 6 minutes. Stop: loadtest stop",
-                Character.toUpperCase(title.charAt(0)) + title.substring(1), site.min().getY(), description(), targetTps, max);
+        return String.format(Locale.ROOT, "%s started at y=%d: %s. Adds more until TPS drops below %d, at most %d. Usually takes %s minutes. Stop: loadtest stop",
+                Character.toUpperCase(title.charAt(0)) + title.substring(1), site.min().getY(), description(), targetTps, max, usualMinutes());
     }
 
     /** Things the load makes by itself (iron golems, drops) belong to the test; mobs of the world stay out. */

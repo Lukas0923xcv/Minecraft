@@ -188,6 +188,8 @@ Crafty console:
 | `loadtest drops` | gold nuggets per second that merge and disappear after 5 seconds | 10,000 / 20,000 | the hoppers or water that collect them in a real farm |
 | `loadtest hoppers` | rings of 16 hoppers that pass items on forever | 100,000 / 190,000 | sleeping or blocked hoppers, sorters, chests |
 | `loadtest redstone` | clocks of two repeaters and four dust | 5,000 / 15,000 | pistons, observers, lamps, large circuits |
+| `loadtest orbs` | XP orbs of different values in an 11x11 room, so none of them merge | 5,000 / 20,000 | orbs that merge or fly to a player |
+| `loadtest goldfarm` | zombified piglins killed per second by one simulated player with Looting III, above 11x11 hoppers and barrels | 1,000 / 2,000 | portals, piglins walking or waiting, other floor sizes, pile-ups that take longer than 2 minutes |
 | `loadtest players` | simulated players walking around together | 200 / 500 | the real network, encryption, logging in, players spread out or exploring |
 | `loadtest stop` | stops and cleans up | | |
 | `loadtest results` | shows the last 10 results | | |

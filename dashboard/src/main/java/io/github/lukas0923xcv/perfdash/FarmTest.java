@@ -77,6 +77,11 @@ final class FarmTest extends AreaTest {
     }
 
     @Override
+    String usualMinutes() {
+        return "6 to 12";
+    }
+
+    @Override
     boolean quickSteps() {
         return false;
     }
