@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * A load test that builds its load in the air, in floors of 3x3 chunks lined up with the chunk grid.
  *
- * It loads its own chunks, as many as tick around one player with the pack's simulation distance,
+ * It loads its own chunks, as many as tick around one player with the server's simulation distance,
  * so a run without a player ticks the same area. The ticket is not saved, so nothing stays loaded
  * after a crash.
  */
@@ -29,11 +29,11 @@ abstract class AreaTest extends LoadTest {
     static final String TAG = "perfdash_loadtest";
     static final Block BED = Blocks.BED.white();
     static final int SIZE = 48;
-    private static final int TICKET_RADIUS = 8; // loads 17x17 chunks, entities tick in the inner 13x13
     private static final TicketType TICKET = new TicketType(TicketType.NO_TIMEOUT,
             TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
 
     private final ChunkPos chunk;
+    private final int ticketRadius;
     private CompletableFuture<?> loading;
     private boolean ticket;
     TestSite site; // set by findSite, before the test starts
@@ -41,6 +41,7 @@ abstract class AreaTest extends LoadTest {
 
     AreaTest(CommandSourceStack source, int targetTps, int max) {
         super(source.getServer(), source.getLevel(), source.getEntity() instanceof ServerPlayer p ? p : null, targetTps, max);
+        this.ticketRadius = server.getPlayerList().getSimulationDistance() + 2; // entities don't tick in the outer two
         this.chunk = ChunkPos.containing(BlockPos.containing(source.getPosition()));
     }
 
@@ -75,7 +76,7 @@ abstract class AreaTest extends LoadTest {
     @Override
     boolean ready() {
         if (loading == null) {
-            loading = level.getChunkSource().addTicketAndLoadWithRadius(TICKET, chunk, TICKET_RADIUS);
+            loading = level.getChunkSource().addTicketAndLoadWithRadius(TICKET, chunk, ticketRadius);
             ticket = true;
         }
         if (!loading.isDone()) return false;
@@ -165,7 +166,7 @@ abstract class AreaTest extends LoadTest {
 
     @Override
     void removeAll() {
-        if (ticket) level.getChunkSource().removeTicketWithRadius(TICKET, chunk, TICKET_RADIUS);
+        if (ticket) level.getChunkSource().removeTicketWithRadius(TICKET, chunk, ticketRadius);
         ticket = false;
     }
 
