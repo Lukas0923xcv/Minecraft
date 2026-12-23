@@ -21,15 +21,12 @@ public final class Body {
     // Flags, copied into the cell. All of them are off when the answer is unknown, and vanilla is asked then.
     /** Pushable by a mob without a team, provided that its chunk ticks. */
     static final int TARGET = 1;
-    /** {@code push(Entity)} does nothing but its arithmetic: ordinary class, no vehicle, awake, with physics. */
+    /** {@code push(Entity)} does nothing but its arithmetic: ordinary class, awake, with physics. */
     static final int PLAIN = 2;
     /** Nobody rides on it. */
     static final int UNRIDDEN = 4;
-
-    // What an update is about.
-    static final int BOX = 0;
-    static final int POSITION = 1;
-    static final int FLAGS = 2;
+    /** A boat. It is pushable everywhere, and {@code push(Entity)} compares heights before its arithmetic. */
+    static final int BOAT = 16;
 
     final Entity entity;
 
@@ -65,8 +62,8 @@ public final class Body {
         return body;
     }
 
-    /** Called after the bounding box of the entity changed. */
-    public static void onBoxChanged(Entity entity) {
+    /** Called after the bounding box of the entity changed, or its position without the box. */
+    public static void onMoved(Entity entity) {
         Body body = ((IndexedEntity) entity).mobcrowd$body();
         if (body == null) {
             VarHandle.fullFence(); // pairs with the one in Cell.add
@@ -85,27 +82,19 @@ public final class Body {
         }
     }
 
-    public static void onPositionChanged(Entity entity) {
-        update(entity, POSITION);
-    }
-
     /** Called after anything changed that {@link #readFlags} reads. */
     public static void onStateChanged(Entity entity) {
-        update(entity, FLAGS);
-    }
-
-    private static void update(Entity entity, int what) {
         Body body = ((IndexedEntity) entity).mobcrowd$body();
         if (body == null) {
             VarHandle.fullFence(); // pairs with the one in Cell.add
             body = ((IndexedEntity) entity).mobcrowd$body();
         }
         if (body != null) {
-            body.update(what);
+            body.updateFlags();
         }
     }
 
-    void update(int what) {
+    private void updateFlags() {
         Cell cell = this.cell;
         if (cell == null) {
             VarHandle.fullFence();
@@ -113,7 +102,20 @@ public final class Body {
         }
         // If the mob is moved to another cell in between, that cell reads the current values itself.
         if (cell != null) {
-            cell.update(this, what);
+            cell.updateFlags(this);
+        }
+    }
+
+    /** Tells the cell that the entity has moved within it. */
+    void updateBox() {
+        Cell cell = this.cell;
+        if (cell == null) {
+            VarHandle.fullFence();
+            cell = this.cell;
+        }
+        // see above
+        if (cell != null) {
+            cell.updateBox(this);
         }
     }
 
@@ -123,7 +125,7 @@ public final class Body {
         int flags = entity.isVehicle() ? 0 : UNRIDDEN;
         if (entity instanceof LivingEntity && PushScope.isPlain(type)) {
             LivingState living = (LivingState) entity;
-            if (!entity.isPassenger() && !entity.noPhysics && !living.mobcrowd$readSleeping()) {
+            if (!entity.noPhysics && !living.mobcrowd$readSleeping()) {
                 flags |= PLAIN;
             }
             if (PushScope.isPlainTarget(type) && !entity.isRemoved() && living.mobcrowd$readHasHealth()) {
@@ -132,6 +134,8 @@ public final class Body {
                     flags |= TARGET;
                 }
             }
+        } else if (PushScope.isBoat(type) && !entity.noPhysics) {
+            flags |= PLAIN | BOAT;
         }
         return flags;
     }

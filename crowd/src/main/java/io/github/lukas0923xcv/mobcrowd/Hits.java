@@ -14,6 +14,9 @@ final class Hits {
     double[] xs = new double[64];
     double[] zs = new double[64];
     Body[] bodies = new Body[64];
+    /** The lower edges of the boxes. Only filled in for cells with boats, unless {@link #withHeights} is set. */
+    double[] heights = new double[64];
+    boolean withHeights;
     /** Above 0 if the boxes touch. */
     double[] overlaps = new double[64];
 
@@ -65,6 +68,7 @@ final class Hits {
             this.xs = Arrays.copyOf(this.xs, length);
             this.zs = Arrays.copyOf(this.zs, length);
             this.bodies = Arrays.copyOf(this.bodies, length);
+            this.heights = Arrays.copyOf(this.heights, length);
             this.overlaps = Arrays.copyOf(this.overlaps, length);
             this.sequence = Arrays.copyOf(this.sequence, length);
         }
@@ -73,15 +77,16 @@ final class Hits {
     /** The mob with this order has left; any earlier hit of it no longer counts. */
     void addGone(int order) {
         this.ensureRoom(1);
-        this.add(null, order << Cell.FLAG_BITS | Cell.GONE, 0.0, 0.0);
+        this.add(null, order << Cell.FLAG_BITS | Cell.GONE, 0.0, 0.0, 0.0);
     }
 
-    void add(Body body, int tag, double x, double z) {
+    void add(Body body, int tag, double x, double z, double height) {
         int i = this.count++;
         this.tags[i] = tag;
         this.xs[i] = x;
         this.zs[i] = z;
         this.bodies[i] = body;
+        this.heights[i] = height;
         this.overlaps[i] = 1.0;
     }
 
@@ -166,10 +171,10 @@ final class Hits {
     }
 
     /** For a hit that already comes in the right order. */
-    void addAccepted(Body body, int tag, double x, double z) {
+    void addAccepted(Body body, int tag, double x, double z, double height) {
         this.ensureRoom(1);
         this.commonFlags &= tag;
         this.sequence[this.accepted++] = this.count;
-        this.add(body, tag, x, z);
+        this.add(body, tag, x, z, height);
     }
 }
