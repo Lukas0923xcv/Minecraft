@@ -131,15 +131,20 @@ public final class PushScope {
      * @param x its position, like the flags as they were when the boxes were compared
      */
     boolean accepts(Body body, int flags, double x, double z) {
+        return this.quick && (flags & Body.TARGET) != 0 && !MobCrowd.VERIFY
+            && x >= this.tickingMinX && x < this.tickingMaxX && z >= this.tickingMinZ && z < this.tickingMaxZ
+            || this.lookUp(body, flags, x, z);
+    }
+
+    private boolean lookUp(Body body, int flags, double x, double z) {
+        Entity neighbour = body.entity;
         if (this.quick && (flags & Body.TARGET) != 0) {
-            boolean accepted = x >= this.tickingMinX && x < this.tickingMaxX && z >= this.tickingMinZ && z < this.tickingMaxZ
-                || this.isTicking(body.entity, x, z);
+            boolean accepted = this.isTicking(neighbour, x, z);
             if (MobCrowd.VERIFY) {
-                MobCrowd.verify(body.entity, accepted == (!body.entity.isSpectator() && this.filter.test(body.entity)));
+                MobCrowd.verify(neighbour, accepted == (!neighbour.isSpectator() && this.filter.test(neighbour)));
             }
             return accepted;
         }
-        Entity neighbour = body.entity;
         return !neighbour.isSpectator() && !(neighbour instanceof EnderDragon) && this.filter.test(neighbour);
     }
 

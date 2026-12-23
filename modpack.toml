@@ -15,7 +15,7 @@
 [pack]
 # Release version of this pack. A new number on main makes build.yml test, build and
 # publish the release v<version>; without a new number nothing is published.
-version = "1.9.0"
+version = "1.10.0"
 
 [minecraft]
 version = "26.3"
@@ -37,12 +37,12 @@ worker_threads = 0
 [dashboard]
 # perfdash: the in-game load dashboard built from dashboard/ by build_dashboard.py.
 # compile = jars it is compiled against (not shipped); sha256 pinned after a Maven .sha1 check.
-version = "1.4.0"
+version = "1.5.0"
 
 [crowd]
 # mobcrowd: neighbour index for crowded mobs, built from crowd/ by build_dashboard.py
 # against the same jars as the dashboard.
-version = "1.2.0"
+version = "1.3.0"
 
 [[dashboard.compile]]
 coord = "net.fabricmc:fabric-loader:0.20.1"

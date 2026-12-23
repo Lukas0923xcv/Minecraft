@@ -79,6 +79,10 @@ The types are:
 
 `dashboard print` has the same layout, plus the exact percentage per core.
 
+`dashboard profile 20` (operators and console) records the server for 20 seconds and writes which methods took
+the time to `config/perfdash-profile.txt`, one list per kind of thread. It is plain text, so it can be read in
+Crafty's file list, and nothing is uploaded.
+
 The version in the title is read from `pack/installed.txt` when the server starts, so it is the release
 that is really running, also right after an update.
 
@@ -139,7 +143,7 @@ of others, every tick:
 * The arithmetic of the pushes runs without branches, so the CPU does several neighbours at once.
 * "Does this chunk tick?" and "is this mob pushable?" are answered once instead of several times per push, and
   a server-wide lock that Async puts around every team lookup is gone.
-* Each thread remembers the last chunks it looked up. Vanilla does that on its main thread; C2ME and Async
+* Each thread remembers the last chunks and entity sections it looked up. Vanilla does that for chunks on its main thread; C2ME and Async
   search again every time.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.

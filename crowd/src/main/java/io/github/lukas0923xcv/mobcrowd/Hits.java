@@ -57,31 +57,41 @@ final class Hits {
     /**
      * Keeps the hits from {@code from} on that the scope accepts, in the order of the section list. That
      * order is known from the tags, so this sorts by marking one bit per hit and reading the bits back.
+     *
+     * @param orders one more than the highest order there can be
      */
-    void accept(int from, PushScope scope) {
-        int firstWord = Integer.MAX_VALUE;
-        int lastWord = -1;
-        for (int i = from; i < this.count; i++) {
-            if (!scope.accepts(this.bodies[i], this.tags[i], this.xs[i], this.zs[i])) {
-                continue;
-            }
-            int order = this.tags[i] >>> Cell.FLAG_BITS;
-            int word = order >> 6;
-            if (word >= this.marks.length) {
-                this.marks = Arrays.copyOf(this.marks, Math.max(word + 1, this.marks.length * 2));
-                this.places = Arrays.copyOf(this.places, this.marks.length * Long.SIZE);
-            }
-            this.marks[word] |= 1L << order;
-            this.places[order] = i;
-            firstWord = Math.min(firstWord, word);
-            lastWord = Math.max(lastWord, word);
+    void accept(int from, int orders, PushScope scope) {
+        int words = (orders + Long.SIZE - 1) / Long.SIZE;
+        if (words > this.marks.length) {
+            this.marks = new long[Math.max(words, this.marks.length * 2)]; // all marks are cleared at this point
+            this.places = new int[this.marks.length * Long.SIZE];
         }
+        // local copies, because the compiler reads fields again after every call it can't look into
+        long[] marks = this.marks;
+        int[] places = this.places;
+        int[] tags = this.tags;
+        double[] xs = this.xs;
+        double[] zs = this.zs;
+        int count = this.count;
+        for (int i = from; i < count; i++) {
+            int tag = tags[i];
+            if (scope.accepts(this.bodies[i], tag, xs[i], zs[i])) {
+                int order = tag >>> Cell.FLAG_BITS;
+                marks[order >> 6] |= 1L << order;
+                places[order] = i;
+            }
+        }
+        int[] sequence = this.sequence;
         int accepted = this.accepted;
-        for (int word = firstWord; word <= lastWord; word++) {
-            long marked = this.marks[word];
-            this.marks[word] = 0L;
-            for (; marked != 0L; marked &= marked - 1) {
-                this.sequence[accepted++] = this.places[(word << 6) + Long.numberOfTrailingZeros(marked)];
+        for (int word = 0; word < words; word++) {
+            long marked = marks[word];
+            if (marked != 0L) {
+                marks[word] = 0L;
+                int base = word << 6;
+                do {
+                    sequence[accepted++] = places[base + Long.numberOfTrailingZeros(marked)];
+                    marked &= marked - 1;
+                } while (marked != 0L);
             }
         }
         this.accepted = accepted;
