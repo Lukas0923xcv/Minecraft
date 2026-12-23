@@ -53,9 +53,14 @@ SCENARIOS = {
         "execute as @e[type=zombie] at @s run ride @s mount @e[type=cow,sort=nearest,limit=1]",
         "execute as @e[type=sheep] at @s run ride @s mount @e[type=zombified_piglin,sort=nearest,limit=1]",
         "later: execute as @e[type=sheep] run ride @s dismount"]),
+    # Boats pick up mobs, push boats and mobs by different rules, and are solid. At different heights they lie
+    # on top of each other. Some mobs get out again later.
+    "boats": ("oak_boat,zombified_piglin,birch_chest_boat,cow,oak_boat,zombified_piglin,bamboo_raft,minecart", 700, 11, 24, [
+        "execute as @e[type=oak_boat,limit=60] at @s run tp @s ~ ~1.5 ~",
+        "later: execute as @e[type=cow] run ride @s dismount"], "corners"),
 }
 VERIFYING = "-Dmobcrowd.verify=true"
-VERIFY = ("villager,hoglin,piglin,frog,warden,creaking,shulker,allay", 900, 14, 24, [])
+VERIFY = ("villager,hoglin,piglin,frog,oak_boat,warden,creaking,shulker,allay", 900, 14, 24, [])
 
 
 def prepare(base: Path, cache: Path, minimal: bool) -> None:
@@ -132,7 +137,15 @@ def main() -> int:
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
     ap.add_argument("--minimal", action="store_true", help="only Fabric API and mobcrowd, no other mods")
+    ap.add_argument("--part", default="1/1", metavar="N/M", help="only every Mth scenario, starting with the Nth")
     args = ap.parse_args()
+    part, parts = map(int, args.part.split("/"))
+    if not 1 <= part <= parts:
+        ap.error("--part must look like 1/2")
+    # The names come from SCENARIOS, so a new scenario always lands in one of the parts
+    names = [*SCENARIOS, "verify"][part - 1::parts]
+    if not names:
+        ap.error(f"--part {args.part} has no scenario")
 
     tmp = Path(tempfile.mkdtemp(prefix="mc-crowd-"))
     prepare(tmp / "base", args.cache, args.minimal)
@@ -145,8 +158,8 @@ def main() -> int:
             return pool.submit(run, tmp / "base", tmp / name, args.java, scenario, prop, args.rounds)
 
         jobs = {name: [start(f"{name}-{i}", scenario, prop) for i, prop in enumerate((off, off, on))]
-                for name, scenario in SCENARIOS.items()}
-        checked = start("verify", VERIFY, VERIFYING)
+                for name, scenario in SCENARIOS.items() if name in names}
+        checked = start("verify", VERIFY, VERIFYING) if "verify" in names else None
         for name, futures in jobs.items():
             without, again, with_mod = (f.result()[0] for f in futures)
             if without != again:
@@ -159,12 +172,13 @@ def main() -> int:
             results.append(f"{name}: {result}")
             for label, hashes in (("without", without), ("without", again), ("with", with_mod)):
                 results.append(f"  {label:8}" + " | ".join(hashes))
-        m = re.search(r"mobcrowd verify: (\d+) indexed queries, (\d+) neighbours, (\d+) mismatches", checked.result()[1])
-        results.append(m.group(0) if m else "FAIL: no verify line")
-        failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
-        m = re.search(r"crowdtest race: (\d+) searches during (\d+) moves, (\d+) wrong", checked.result()[1])
-        results.append(m.group(0) if m else "FAIL: no race line")
-        failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
+        if checked:
+            m = re.search(r"mobcrowd verify: (\d+) indexed queries, (\d+) neighbours, (\d+) mismatches", checked.result()[1])
+            results.append(m.group(0) if m else "FAIL: no verify line")
+            failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
+            m = re.search(r"crowdtest race: (\d+) searches during (\d+) moves, (\d+) wrong", checked.result()[1])
+            results.append(m.group(0) if m else "FAIL: no race line")
+            failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
     print("\n".join(results))
     if failed:
         print(f"server folders kept at {tmp}")

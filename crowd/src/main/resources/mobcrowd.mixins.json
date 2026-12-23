@@ -4,6 +4,7 @@
   "package": "io.github.lukas0923xcv.mobcrowd.mixin",
   "compatibilityLevel": "JAVA_25",
   "server": [
+    "AbstractBoatMixin",
     "EntityMixin",
     "EntitySectionMixin",
     "EntitySectionStorageMixin",

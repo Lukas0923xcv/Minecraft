@@ -1,0 +1,445 @@
+{% extends ../base.html %}
+
+{% block meta %}
+{% end %}
+
+{% block title %}Crafty Controller - Performance{% end %}
+
+{% block content %}
+
+<div class="content-wrapper">
+
+  <div class="row page-title-header">
+    <div class="col-12">
+      <div class="page-header">
+        <h4 class="page-title">
+          {{ translate('serverDetails', 'serverDetails', data['lang']) }} - {{
+          data['server_stats']['server_id']['server_name'] }}
+          <br />
+          <small>UUID: {{ data['server_stats']['server_id']['server_id'] }}</small>
+        </h4>
+      </div>
+    </div>
+  </div>
+
+  {% include "parts/details_stats.html" %}
+
+  <div class="row">
+    <div class="col-sm-12 grid-margin">
+      <div class="card">
+        <div class="card-body pt-0">
+
+          <span class="d-none d-sm-block">
+            {% include "parts/server_controls_list.html" %}
+          </span>
+          <span class="d-block d-sm-none">
+            {% include "parts/m_server_controls_list.html" %}
+          </span>
+
+          <div id="performance_page" data-server="{{ data['server_stats']['server_id']['server_id'] }}">
+            <div id="message" class="alert d-none mt-3" role="status"></div>
+
+            <h4 class="card-title mt-4"><i class="ph-fill ph-warning"></i> Warnings</h4>
+            <div class="table-responsive">
+              <table class="table" aria-label="Warnings">
+                <tbody id="warning_list"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-sm btn-light d-none" id="all_warnings"></button>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
+              <h4 class="card-title mb-2"><i class="ph-bold ph-chart-line"></i> Performance</h4>
+              <div class="d-flex align-items-center flex-wrap">
+                <label class="mb-2 mr-3 d-none" id="test_label"><input type="checkbox" id="show_tests"> Show load test values (gray)</label>
+                <div class="btn-group mb-2" role="group" aria-label="Time range" id="ranges">
+                  <button type="button" class="btn btn-sm btn-outline-info" data-hours="1">1 hour</button>
+                  <button type="button" class="btn btn-sm btn-outline-info" data-hours="6">6 hours</button>
+                  <button type="button" class="btn btn-sm btn-outline-info" data-hours="24">24 hours</button>
+                  <button type="button" class="btn btn-sm btn-outline-info" data-hours="168">7 days</button>
+                </div>
+              </div>
+            </div>
+            <p class="text-muted d-none" id="no_data">No data in this time range. The dashboard mod records it while the server is running (perfdash 1.6.0 or newer).</p>
+            <div id="charts"></div>
+            <details id="table_view" class="mt-3">
+              <summary>Values as a table</summary>
+              <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                <table class="table table-sm" aria-label="Performance values"><thead id="value_head"></thead><tbody id="value_rows"></tbody></table>
+              </div>
+            </details>
+
+            <div id="backup_part" class="d-none">
+              <h4 class="card-title mt-5"><i class="ph-fill ph-floppy-disk"></i> Backups</h4>
+              <div id="backup_list"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  #charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px 32px; }
+  #charts .plot { position: relative; height: 190px; }
+  #charts .legend { display: inline-flex; align-items: center; margin-right: 14px; }
+  #charts .swatch { width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; }
+  #warning_list td, #value_rows td { white-space: normal; }
+</style>
+{% end %}
+
+{% block js %}
+<script src="/static/assets/vendors/js/chartjs-adapter-moment.min.js"></script>
+<script>
+  // Global on purpose: details_stats.html reads it.
+  const serverId = document.getElementById("performance_page").dataset.server;
+
+  (function () {
+    const el = (id) => document.getElementById(id);
+    const REFRESH = { 1: 10, 6: 30, 24: 120, 168: 600 }; // seconds
+    const SHORT_LIST = 5;
+    const number = (digits, unit) => (v) => `${v.toLocaleString(undefined, { maximumFractionDigits: digits })}${unit || ""}`;
+    const gib = (mib) => mib / 1024;
+    // One axis per chart. "of" turns the columns of the API into the shown value.
+    const CHARTS = [
+      { title: "TPS", max: 20, format: number(1), lines: [["Average", "tps"], ["Lowest", "tps_min"]] },
+      { title: "Tick time", format: number(1, " ms"), lines: [["Average", "mspt"], ["Slowest tick", "mspt_max"]] },
+      { title: "CPU, share of the whole machine", max: 100, format: number(0, " %"), lines: [["Whole machine", "cpu_host"], ["This server", "cpu", (v, data) => v / data.cores]] },
+      { title: "Java memory", format: number(1, " GiB"), lines: [["Used", "heap_used", gib], ["Limit", "heap_max", gib]] },
+      { title: "Mobs", format: number(0), lines: [["Mobs", "mobs"]] },
+      { title: "Players", format: number(0), whole: true, lines: [["Players", "players"]] },
+    ];
+    let hours = 1;
+    let data = null;
+    let warnings = [];
+    let allWarnings = false;
+    let loaded = 0; // time of the last history request, 0 if a new one is due
+
+    function xsrf() {
+      const match = document.cookie.match(/\b_xsrf=([^;]*)/);
+      return match ? match[1] : "";
+    }
+
+    async function api(method, path, body) {
+      const res = await fetch(`/api/v2/servers/${serverId}/${path}`, {
+        method,
+        headers: { "X-XSRFToken": xsrf(), "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      let answer;
+      try {
+        answer = await res.json();
+      } catch {
+        throw new Error(`Crafty answered with HTTP ${res.status}`);
+      }
+      if (answer.status !== "ok") {
+        throw new Error(typeof answer.error_data === "string" ? answer.error_data : answer.error || `HTTP ${res.status}`);
+      }
+      return answer.data;
+    }
+
+    function show(text, kind) {
+      el("message").textContent = text;
+      el("message").className = `alert mt-3 alert-${kind || "success"}${text ? "" : " d-none"}`;
+    }
+
+    function node(tag, className, text) {
+      const made = document.createElement(tag);
+      if (className) made.className = className;
+      if (text !== undefined) made.textContent = text;
+      return made;
+    }
+
+    // ------------------------------------------------------------- graphs
+
+    const css = (name, from) => getComputedStyle(from || document.documentElement).getPropertyValue(name).trim();
+
+    function isDark() {
+      const [r, g, b] = getComputedStyle(document.querySelector("#performance_page").closest(".card")).backgroundColor.match(/\d+/g).map(Number);
+      return r + g + b < 380;
+    }
+    const COLORS = isDark() ? ["#338ced", "#e76624"] : ["#257de0", "#f47230"];
+
+    const hideTests = () => !el("show_tests").checked;
+
+    function points(line) {
+      const [, column, of] = line;
+      return data.time.map((time, i) => {
+        const value = data[column][i];
+        const hidden = value === null || (hideTests() && data.test[i]);
+        return { x: time * 1000, y: hidden ? null : of ? of(value, data) : value };
+      });
+    }
+
+    // Shades load tests and draws the line under the mouse pointer.
+    const marks = {
+      id: "marks",
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea: area, scales: { x } } = chart;
+        if (!data) return;
+        const step = (data.time[1] - data.time[0]) * 1000;
+        ctx.save();
+        ctx.fillStyle = "rgba(128, 128, 128, 0.22)";
+        for (let i = 0; i < data.test.length; i++) {
+          if (!data.test[i]) continue;
+          const first = i;
+          while (data.test[i + 1]) i++;
+          const from = Math.max(area.left, x.getPixelForValue(data.time[first] * 1000));
+          const to = Math.min(area.right, x.getPixelForValue(data.time[i] * 1000 + step));
+          ctx.fillRect(from, area.top, Math.max(0, to - from), area.bottom - area.top);
+        }
+        const active = chart.tooltip && chart.tooltip.getActiveElements()[0];
+        if (active) {
+          ctx.strokeStyle = "rgba(128, 128, 128, 0.7)";
+          ctx.beginPath();
+          ctx.moveTo(active.element.x, area.top);
+          ctx.lineTo(active.element.x, area.bottom);
+          ctx.stroke();
+        }
+        ctx.restore();
+      },
+    };
+
+    function buildChart(spec) {
+      const box = node("div");
+      const head = node("div", "d-flex justify-content-between flex-wrap");
+      head.append(node("strong", "", spec.title));
+      const legend = node("div");
+      spec.latest = spec.lines.map((line, i) => {
+        const item = node("span", "legend");
+        if (spec.lines.length > 1) {
+          const swatch = node("span", "swatch");
+          swatch.style.background = COLORS[i];
+          item.append(swatch, `${line[0]}\u00a0`);
+        }
+        const value = node("span");
+        item.append(value);
+        legend.append(item);
+        return value;
+      });
+      head.append(legend);
+      const plot = node("div", "plot");
+      const canvas = node("canvas");
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", `${spec.title} over time. The same values are in the table below.`);
+      plot.append(canvas);
+      box.append(head, plot);
+      el("charts").append(box);
+      const ink = css("--base-text");
+      spec.chart = new Chart(canvas, {
+        type: "line",
+        plugins: [marks],
+        data: {
+          datasets: spec.lines.map((line, i) => ({
+            label: line[0], data: [], borderColor: COLORS[i], backgroundColor: COLORS[i],
+            borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0, spanGaps: false,
+          })),
+        },
+        options: {
+          animation: false,
+          maintainAspectRatio: false,
+          parsing: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (item) => ` ${item.dataset.label}: ${spec.format(item.parsed.y)}` } },
+          },
+          scales: {
+            x: {
+              type: "time",
+              time: { tooltipFormat: "DD.MM. HH:mm:ss", displayFormats: { minute: "HH:mm", hour: "HH:mm", day: "DD.MM." } },
+              ticks: { color: ink, maxTicksLimit: 7, maxRotation: 0 },
+              grid: { display: false },
+            },
+            y: {
+              min: 0, suggestedMax: spec.max || 1,
+              ticks: { color: ink, maxTicksLimit: 5, precision: spec.whole ? 0 : undefined },
+              grid: { color: "rgba(128, 128, 128, 0.2)" },
+            },
+          },
+        },
+      });
+    }
+
+    function draw() {
+      const columns = Object.keys(data).filter((name) => Array.isArray(data[name]) && name !== "time" && name !== "test");
+      const empty = columns.every((name) => data[name].every((v) => v === null));
+      el("no_data").classList.toggle("d-none", !empty);
+      el("charts").classList.toggle("d-none", empty);
+      el("table_view").classList.toggle("d-none", empty);
+      el("test_label").classList.toggle("d-none", !data.test.some(Boolean));
+      if (empty) return;
+      for (const spec of CHARTS) {
+        spec.lines.forEach((line, i) => {
+          const values = points(line);
+          spec.chart.data.datasets[i].data = values;
+          // The newest step may still be empty, so take the last of the newest three.
+          const last = values.slice(-3).filter((p) => p.y !== null).pop();
+          spec.latest[i].textContent = last ? spec.format(last.y) : "";
+        });
+        spec.chart.options.scales.x.min = data.time[0] * 1000;
+        spec.chart.options.scales.x.max = data.time[data.time.length - 1] * 1000;
+        spec.chart.update();
+      }
+      if (el("table_view").open) fillTable();
+    }
+
+    function fillTable() {
+      const lines = CHARTS.flatMap((spec) => spec.lines.map((line) => ({
+        name: spec.lines.length > 1 ? `${spec.title}: ${line[0]}` : spec.title, format: spec.format, points: points(line),
+      })));
+      const head = node("tr");
+      head.append(node("th", "", "Time"), ...lines.map((line) => node("th", "", line.name)));
+      el("value_head").replaceChildren(head);
+      const rows = data.time.map((time, i) => {
+        const row = node("tr");
+        const hidden = hideTests() && data.test[i];
+        row.append(node("td", "", moment(time * 1000).format("DD.MM. HH:mm:ss") + (hidden ? " (load test)" : "")));
+        row.append(...lines.map((line) => node("td", "", line.points[i].y === null ? "" : line.format(line.points[i].y))));
+        return row;
+      });
+      el("value_rows").replaceChildren(...rows.reverse());
+    }
+
+    async function loadHistory() {
+      const wanted = hours;
+      loaded = Date.now();
+      const answer = await api("GET", `performance?hours=${wanted}`);
+      if (wanted !== hours) return; // another range was picked meanwhile
+      data = answer;
+      draw();
+    }
+
+    // ----------------------------------------------------------- warnings
+
+    const when = (seconds) => moment(seconds * 1000).format("DD.MM.YYYY HH:mm");
+
+    function drawWarnings() {
+      const shown = allWarnings ? warnings : warnings.slice(0, SHORT_LIST);
+      el("warning_list").replaceChildren(...shown.map((entry) => {
+        const row = node("tr");
+        const state = node("td", entry.end === null ? "text-danger" : "text-muted");
+        state.append(node("i", entry.end === null ? "ph-fill ph-warning" : "ph-bold ph-check"), entry.end === null ? " Active" : " Over");
+        const time = entry.end === null ? `since ${when(entry.start)}` : `${when(entry.start)} to ${when(entry.end)}`;
+        row.append(state, node("td", "", entry.text), node("td", "text-muted", time));
+        return row;
+      }));
+      if (!warnings.length) {
+        const row = node("tr");
+        row.append(node("td", "text-muted", "None so far. TPS, memory, crashes and backups are being watched."));
+        el("warning_list").append(row);
+      }
+      el("all_warnings").classList.toggle("d-none", warnings.length <= SHORT_LIST);
+      el("all_warnings").textContent = allWarnings ? "Show fewer" : `Show all ${warnings.length}`;
+    }
+
+    // ------------------------------------------------------------ backups
+
+    const size = (bytes) => (bytes < 2 ** 30 ? `${Math.round(bytes / 2 ** 20)} MiB` : `${(bytes / 2 ** 30).toFixed(1)} GiB`);
+
+    function drawBackups(status) {
+      el("backup_part").classList.toggle("d-none", !status.backups);
+      if (!status.backups) return;
+      el("backup_list").replaceChildren(...status.backups.map((job) => {
+        const box = node("div", "mb-4");
+        box.append(node("strong", "", job.name));
+        const check = job.check;
+        const result = node("p", "mb-1");
+        if (job.error !== undefined && job.error !== null) {
+          result.className = "mb-1 text-danger";
+          result.append(node("i", "ph-fill ph-warning"), ` The last backup failed: ${job.error || "Crafty gives no reason"}`);
+        } else if (check && check.ok) {
+          result.append(node("i", "ph-bold ph-check"), ` ${check.file} was checked on ${when(check.checked)}: ${check.files.toLocaleString()} files and ${check.chunks.toLocaleString()} chunks are readable, so it can be restored.`);
+        } else if (check) {
+          result.className = "mb-1 text-danger";
+          result.append(node("i", "ph-fill ph-warning"), ` ${check.file} has ${check.problem_count} ${check.problem_count === 1 ? "problem" : "problems"}: ${check.problems.slice(0, 3).join("; ")}`);
+        } else if (job.zip === false) {
+          result.append("Snapshot backups can't be checked, only zip backups.");
+        } else {
+          result.append(job.count ? "The newest backup has not been checked yet." : "There is no backup yet.");
+        }
+        box.append(result);
+        const facts = [];
+        if (job.count) facts.push(`${job.count} ${job.count === 1 ? "file" : "files"}, ${size(job.bytes)}`);
+        if (job.free_gib !== undefined) facts.push(`${job.free_gib} GiB free on the disk`);
+        facts.push(job.keep ? `keeps the newest ${job.keep}` : "never deletes old backups");
+        facts.push(job.scheduled ? "has a schedule" : "has no schedule");
+        box.append(node("p", "text-muted mb-2", facts.join(", ")));
+        if (job.default && job.zip !== false && !job.scheduled && status.can_schedule) {
+          const setup = node("button", "btn btn-sm btn-info", `Back up daily at ${status.plan.time}, keep ${status.plan.keep}`);
+          setup.type = "button";
+          setup.addEventListener("click", () => planBackups(job, status.plan));
+          box.append(setup);
+        }
+        return box;
+      }));
+    }
+
+    function planBackups(job, plan) {
+      const surplus = Math.max(0, (job.count || 0) + 1 - plan.keep);
+      const text = node("div", "", `Crafty will back up this server every day at ${plan.time} (${plan.zone} time, the time zone of the machine) and keep the newest ${plan.keep} backups. `
+        + (surplus ? `The next backup deletes the ${surplus} oldest. ` : "")
+        + "During a backup the server keeps running and pauses its own saving, so that no file changes while it is copied.");
+      bootbox.confirm({
+        title: "Daily backups",
+        message: text.outerHTML,
+        buttons: { confirm: { label: "Set up", className: "btn-success" } },
+        callback: async (yes) => {
+          if (!yes) return;
+          try {
+            await api("POST", "performance/daily_backup");
+            show("Daily backups are set up. You can change them under Backup and Schedule.");
+          } catch (why) {
+            show(why.message, "danger");
+          }
+          await refresh();
+        },
+      });
+    }
+
+    // ------------------------------------------------------------ refresh
+
+    async function loadStatus() {
+      const status = await api("GET", "performance/status");
+      const isNew = JSON.stringify(status.warnings) !== JSON.stringify(warnings);
+      warnings = status.warnings;
+      drawWarnings();
+      drawBackups(status);
+      if (isNew) await api("POST", "performance/seen");
+    }
+
+    let failed = false;
+    async function refresh() {
+      try {
+        if (Date.now() - loaded >= REFRESH[hours] * 1000 - 500) await loadHistory();
+        await loadStatus();
+        if (failed) show("");
+        failed = false;
+      } catch (why) {
+        failed = true;
+        show(why.message, "danger");
+      }
+    }
+
+    function pick(button) {
+      hours = Number(button.dataset.hours);
+      for (const other of el("ranges").children) {
+        other.classList.toggle("active", other === button);
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      loaded = 0;
+      refresh();
+    }
+
+    for (const button of el("ranges").children) button.addEventListener("click", () => pick(button));
+    el("show_tests").addEventListener("change", draw);
+    el("table_view").addEventListener("toggle", () => { if (el("table_view").open && data) fillTable(); });
+    el("all_warnings").addEventListener("click", () => { allWarnings = !allWarnings; drawWarnings(); });
+    CHARTS.forEach(buildChart);
+    drawWarnings();
+    pick(el("ranges").children[0]);
+    setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  })();
+</script>
+{% end %}

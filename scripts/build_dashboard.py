@@ -116,7 +116,7 @@ def build(pack: dict, cache: Path, out_jar: Path, mod: str = "dashboard") -> Pat
             if p.is_file():
                 data = p.read_bytes()
                 if p.name == "fabric.mod.json":
-                    data = (data.decode().replace("${version}", pack[mod.split("/")[0]]["version"])
+                    data = (data.decode().replace("${version}", pack.get(mod.split("/")[0], {}).get("version", ""))
                             .replace("${minecraft}", f"~{mc['version']}").encode())
                 entries[p.relative_to(src / "resources").as_posix()] = data
         entries["META-INF/MANIFEST.MF"] = b"Manifest-Version: 1.0\r\n\r\n"
@@ -135,7 +135,7 @@ def build(pack: dict, cache: Path, out_jar: Path, mod: str = "dashboard") -> Pat
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mod", choices=("dashboard", "crowd", "crowd/test"), default="dashboard")
+    ap.add_argument("--mod", choices=("dashboard", "crowd", "crowd/test", "exact"), default="dashboard")
     ap.add_argument("--out", type=Path, help="default: dist/<mod>.jar")
     ap.add_argument("--cache", type=Path, default=ROOT / ".cache")
     args = ap.parse_args()

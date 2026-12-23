@@ -38,7 +38,7 @@ Every player can open a live load panel in the sidebar on the right of the scree
   sneaking, F opens the dashboard and does not swap your hands. Without sneaking, F swaps hands as usual.
   Pressing both keys at the same moment works too. If you changed the keys in Options > Controls, use
   your own keys; the message on join shows them.
-* Or press **G** (Quick Actions) and click **Dashboard**. You can change this key in Options > Controls too.
+* Or press **G** (Quick Actions) and click **Live panel on/off**. You can change this key in Options > Controls too.
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
@@ -77,6 +77,55 @@ The types are:
 * **GC / JIT**: JVM-internal garbage collector and JIT compiler
 * **Other**: spark, Chunky, misc. threads
 
+### Pages: start page and history
+
+**G** > **Dashboard**, or `/dashboard menu`, opens the start page: one sentence on how the server is doing, the
+current numbers, the two busiest types of work and the tick time of the last 10 minutes. From there, **History**
+shows graphs of TPS, tick time, CPU, memory, mobs and players over the last 10 minutes, hour or 24 hours. Point
+at a column to see its time and values. Empty columns mean that the server was off, or paused because nobody
+was online. Times with a load test such as `/mobtest` are gray and left out of the numbers until you click
+**Show load tests**.
+
+The pages are vanilla dialogs, so they work without a client mod. They can't update themselves: click Refresh, or
+use the live panel. In the Crafty console, `dashboard menu` and `dashboard history 1h` print them as text.
+
+The numbers are saved every 10 seconds to `perfdash/history/<UTC day>.csv` in the server folder, so the graphs
+survive a restart. Files older than 14 days are deleted. Columns:
+`time,tps,mspt,mspt_max,cpu,cpu_host,heap_used,heap_max,mobs,entities,chunks,players,test`, with `time` in Unix
+seconds, `cpu` in percent of one core, `cpu_host` in percent of the whole machine and memory in MiB. `test` is 1
+if a load test ran at that time. TPS and tick times are empty while the server is paused.
+
+What it costs with nobody looking, measured with 4,700 mobs on 4 cores: less than 0.1 ms every 10 seconds on the
+main thread to count the mobs, and about 1 ms per second on the sampler thread. Opening a page takes less than 1 ms.
+
+### Lag finder
+
+**G** > **Dashboard** > **Lag finder**, or `/dashboard lag`, shows what keeps the server busy:
+
+* **How many**: which kinds of mobs, items and block entities there are, and the chunks with the most of them.
+  Block entities that Lithium lets sleep, such as idle hoppers, cost nothing and are left out.
+* **How long it takes**: how many milliseconds per tick each kind and chunk needs. An operator starts it with
+  **Measure** (`/dashboard lag measure`); it runs for 10 seconds and then opens the result. Async ticks mobs on
+  several cores and the times are added up, so they can be longer than the tick itself.
+
+Operators see the chunks with a place to click, which teleports them to the nearest spot above or below where they
+can stand. Other players only see the kinds, because places give away bases. Redstone, plant growth and
+chunk loading are not in the list.
+
+Without a measurement, the lag finder costs one or two checks of a variable per mob and block entity.
+
+### Settings
+
+**G** > **Dashboard** > **Settings**, or `/dashboard settings`, lists the settings worth changing with their current
+value, the pack's default and vanilla's: simulation and view distance, how far mobs are visible, the pause when
+nobody is online, what Async runs on several cores, and the settings of the dashboard and `/mobtest`. A star marks
+values with which the game plays differently from vanilla. All changes apply at once and are saved.
+
+This is for operators of level 4 only, which is the default for `/op`. In the console:
+`dashboard settings simulation-distance 8`, or `reset` instead of a number for the pack's default.
+
+### More about the live panel
+
 `dashboard print` has the same layout, plus the exact percentage per core.
 
 `dashboard profile 20` (operators and console) records the server for 20 seconds and writes which methods took
@@ -95,8 +144,9 @@ host). The workload split comes from the JVM's per-thread CPU clocks, grouped by
 the process CPU time minus all Java threads. Sampling runs once a second on its own minimum-priority
 thread. The sidebar refreshes every second, and only for players who have it open.
 
-`config/perfdash.properties`: `refreshTicks` (default 20) and `joinHint` (default true: tells
-players about the key combination when they join).
+`config/perfdash.properties`: `refreshTicks` (default 20), `joinHint` (default true: tells players about the key
+combination when they join), `mobTestTps` (15) and `mobTestMaximum` (20000), which `/mobtest` uses if you leave the
+numbers out. They are on the settings page too.
 
 ### Mob capacity test (`/mobtest`)
 
@@ -123,8 +173,42 @@ for three minutes, then bunched up in the corners by themselves and stayed at 13
 
 It also stops and cleans up when you leave the server, when you leave the cage and its chunks unload, or
 when the server shuts down. A step whose ticks take more than 3 times the target time is cut short. If the
-server crashes during a test, the mobs are not loaded again, but the glass cage stays and has to be removed by hand.
+server crashes during a test, the mobs are not loaded again, and the next start removes the glass cage.
 It spawns at most 20,000 mobs unless you give another maximum.
+
+### Other load tests (`/loadtest`)
+
+`loadtest` runs the same search with other things than mobs in a cage, also for operators only and also from the
+Crafty console:
+
+| Command | What it adds | Default / highest maximum | What it can't show |
+|---|---|---|---|
+| `loadtest villagers` | villagers walking freely, each with a bed and a fletching table | 2,000 / 5,000 | trading, breeding and farming; day and night cost differently |
+| `loadtest items` | golden swords lying on the floor, which can't stack | 20,000 / 50,000 | items that move or lie in water |
+| `loadtest drops` | gold nuggets per second that merge and disappear after 5 seconds | 10,000 / 20,000 | the hoppers or water that collect them in a real farm |
+| `loadtest hoppers` | rings of 16 hoppers that pass items on forever | 100,000 / 190,000 | sleeping or blocked hoppers, sorters, chests |
+| `loadtest redstone` | clocks of two repeaters and four dust | 5,000 / 15,000 | pistons, observers, lamps, large circuits |
+| `loadtest orbs` | XP orbs of different values in an 11x11 room, so none of them merge | 5,000 / 20,000 | orbs that merge or fly to a player |
+| `loadtest goldfarm` | zombified piglins killed per second by one simulated player with Looting III, above 11x11 hoppers and barrels | 1,000 / 2,000 | portals, piglins walking or waiting, other floor sizes, pile-ups that take longer than 2 minutes |
+| `loadtest players` | simulated players walking around together | 200 / 500 | the real network, encryption, logging in, players spread out or exploring |
+| `loadtest stop` | stops and cleans up | | |
+| `loadtest results` | shows the last 10 results | | |
+
+Target and maximum can follow the name: `loadtest hoppers 19 60000` looks for the count that holds 19 TPS and stops
+at 60,000 hoppers. Without them the target is 15 TPS.
+
+A test builds in 48x48 blocks of free air (3x3 chunks) at y=150 or higher, above you or, from the console, above the
+world spawn. For another place, use `execute positioned <x> <y> <z> run loadtest ...`. If blocks or players are in
+the way it looks further up, and refuses if there is no room. It loads its chunks itself, and
+everything it made is removed at the end, also after `loadtest stop`, a shutdown or a crash. Only one test runs at a time.
+
+Simulated players exist only inside the server. Packets for them are encoded and compressed as usual and then
+thrown away. They don't show up in the chat and leave no files. They can make the server generate chunks around
+the test, so don't run this one in a place where you want the terrain to stay new.
+
+Results of both commands are added to `config/perfdash-loadtests.csv` with count, tick time, TPS, pack version,
+cores and whether a player was nearby. Compare only runs of the same test with the same target, both with a player nearby or
+both without.
 
 ---
 
@@ -167,11 +251,20 @@ Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster
 than the number of mobs.
 
-`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing.
+`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing. To use the mod without this
+pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
-and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
-behavior, set `disabled = true` in `config/async.toml`; mobcrowd works the same without it.
+and two threads that push the same mob at the same moment can lose one of the pushes. `disabled = true` in
+`config/async.toml` stops the parallel ticking, but four of its other changes stay active (tested with
+0.2.5+alpha-26.3): the same block event queued twice in a tick runs twice, mobs take no fall damage while their feet
+are in a climbable block such as a ladder, breeding does nothing if the animal with the higher entity id starts
+it, and a random source keeps its stored Gaussian number after it gets a new seed. For strict vanilla behavior, remove
+the Async jar; mobcrowd works the same without it.
+
+`exact/` holds a prototype that is not part of the pack: mobs tick in vanilla's order on the main thread, and
+other cores calculate their pushes. `scripts/test_exact.py` compares it with vanilla bit for bit. It switches itself off
+when Async is installed.
 
 ---
 
@@ -242,7 +335,8 @@ Details, rollback and what is kept: [`UPDATING.md`](UPDATING.md).
 
 ### Run saved scripts from Crafty
 
-[crafty/](crafty/README.md) adds a Scripts tab to Crafty: drag in text files with commands, click Run.
+[crafty/](crafty/README.md) adds two tabs to Crafty: Scripts runs text files with commands, and Performance shows graphs,
+warnings and checked backups.
 
 ## Thread tuning
 
@@ -314,11 +408,12 @@ They are not errors, and the CI smoke test allows exactly these two.
 
 ## server.properties
 
-Only performance-related values differ from vanilla:
+Performance-related values, and why:
 
-* `simulation-distance=6`: entity, block and redstone ticking is the expensive per-chunk work
-  and, apart from entities, stays on the main thread. 6 gives 13×13 ticking chunks per player,
-  instead of 21×21 at 10.
+* `simulation-distance=10` (vanilla default, 6 in older versions of this pack): mobs, crops and redstone run
+  as far from a player as in vanilla. That is the expensive per-chunk work and, apart from entities, stays on the
+  main thread. A server with many players far apart can lower it on the settings page of the dashboard: 6 gives
+  13×13 ticking chunks per player, instead of 21×21. Updates keep the value of an existing server.
 * `view-distance=10`: chunks beyond the simulation distance are only loaded, lit and sent.
   That's C2ME and ScalableLux work on worker threads, so it's cheap for the main thread.
 * `sync-chunk-writes=true` (vanilla default) is kept for safety on crashes and power loss.
@@ -355,20 +450,26 @@ smoke test (below).
 modpack.toml              single source of truth: MC/Java/Fabric versions, mods + pins + sha512, thread knob
 server/                   copied into the zip: config/, server.properties, eula.txt (eula=false)
 scripts/build.py          modpack.toml -> dist/<zip>, server.jar, SHA256SUMS, release-notes.md (fails on any hash mismatch)
+tests.toml                the tests CI runs
+scripts/plan_tests.py     picks the tests CI still has to run
 scripts/release_version.py decides in CI whether a run publishes a release
 scripts/update.py         finds newer compatible builds on Modrinth/Fabric and rewrites modpack.toml
 scripts/build_launcher.py builds server.jar: Fabric launcher + all pack files + launcher/
 scripts/test_update.py    updates an old server folder through server.jar and checks what is kept (used by CI)
 scripts/build_dashboard.py compiles dashboard/ and crowd/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
+scripts/test_loadtests.py runs /loadtest and /mobtest, checks that they clean up (used by CI)
 scripts/test_crowd.py     compares mob behavior with and without mobcrowd, bit for bit (used by CI)
+scripts/test_compat.py    runs mobcrowd together with other mods from Modrinth (by hand)
+scripts/build_crowd_release.py builds mobcrowd as its own jar and checks what a release needs
 crowd/                    source of the mobcrowd mod; crowd/test is its test helper and never shipped
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
-crafty/                   Scripts tab for Crafty (installer, not part of the pack)
+crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
-.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
+.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
+                          release-crowd.yml (mobcrowd as its own download, only starts by hand)
 ```
 
 ## Build locally
@@ -380,7 +481,7 @@ python scripts/build.py --tag dev
 ```
 
 ```bash
-python scripts/smoke_test.py dist/minecraft-server-26.3-dev.zip --load-test
+python scripts/smoke_test.py dist/minecraft-server-26.3-dev.zip --load-test --mob-test
 ```
 
 The build is reproducible: same commit, same zip (sorted entries, fixed timestamps, pinned hashes).
@@ -399,8 +500,11 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
   missing, so there's no silent downgrade and no partial pack. Then check that the config keys still exist,
   and that `server/server.properties` still matches the defaults of the new version.
 * **Release:** raise `[pack] version` in [`modpack.toml`](modpack.toml), usually in the pull request with the change.
-  Once that is on `main`, CI runs all tests, builds the files, creates the tag and publishes the release, about
-  10 minutes later. If a test fails, nothing is published. Without a new version number, nothing is released.
+  Once that is on `main`, CI builds the files, creates the tag and publishes the release. That takes about a
+  minute if the pull request was up to date with `main`, because its test results still count. Otherwise the
+  affected tests run again first. If a test fails, nothing is published. Without a new version number, nothing
+  is released. Several merges in a row are fine: each new version gets its release, and only the highest
+  version becomes "latest".
 
 ## CI checks
 
@@ -408,14 +512,26 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
 
 1. **build**: downloads every file and verifies it against `modpack.toml` (sha512 for mods, sha256
    for the Fabric launcher), builds the zip, and checks `SHA256SUMS`.
-2. **smoke-test** (Java 25): updates an old server folder through `server.jar` (`test_update.py`), then starts the server headless in a temp dir with `eula=true` and the flags from
-   `jvm-flags.txt`, waits for `Done`, runs `async stats` and `spark tps` over stdin, then runs a
-   **load test**: summons 3000 mobs into 64 force-loaded chunks, runs `mobtest`, then pre-generates about 3700 chunks
-   with Chunky. MSPT and chunks/s go to the job summary. It then sends `stop`. The job fails on a crash,
-   a non-zero exit, a missing mod, any ERROR/FATAL log line, any incompatibility, mixin-failure or
-   threading-violation warning, or missing pool start-up lines. For the dashboard, it checks that the
-   Shift+F hook was applied, renders the panel with `dashboard print` (idle and under load, shown
-   in the job summary), and runs `dashboard selftest`, which round-trips every sidebar packet through
-   the game's network codecs.
-3. **crowd-test**: `test_crowd.py`, once with the pack's mods except Async and once with plain vanilla.
-4. **release** (only on `main` with a new `[pack] version`, and only if 1 to 3 passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.
+2. **The tests in [`tests.toml`](tests.toml)**, each in its own job, all at the same time (Java 25):
+   * **update**: updates an old server folder through `server.jar` (`test_update.py`).
+   * **load**: `smoke_test.py` starts the server headless in a temp dir with `eula=true` and the flags from
+     `jvm-flags.txt`, waits for `Done`, runs `async stats` and `spark tps` over stdin, summons 3000 mobs into
+     64 force-loaded chunks, then pre-generates about 3700 chunks with Chunky. MSPT and chunks/s go to the job
+     summary. It then sends `stop`. The job fails on a crash, a non-zero exit, a missing mod, any ERROR/FATAL
+     log line, any incompatibility, mixin-failure or threading-violation warning, or missing pool start-up
+     lines. For the dashboard, it checks that the Shift+F hook was applied, renders the panel with
+     `dashboard print` (idle and under load, shown in the job summary), and runs `dashboard selftest`, which
+     round-trips every sidebar packet through the game's network codecs.
+   * **mobtest**: the same start and checks, with a full `/mobtest` instead of the load test.
+   * **crowd-pack-1/2, crowd-vanilla-1/2**: `test_crowd.py` in two halves, with the pack's mods except Async
+     and with plain vanilla.
+3. **release** (only on `main` with a new `[pack] version`, and only if every test passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.
+
+A test that already passed with exactly the same input isn't repeated. The input is every file in the repo that
+can change its result, plus the JDK version; `python scripts/plan_tests.py --list` shows the files. That way the
+run on `main` reuses the results of the pull request, and a change to the README runs no test at all. The job
+summary links to the run where a skipped test passed. To repeat all of them, start the **build** workflow by hand
+on the Actions page.
+
+**Add a test:** write a script that exits with 0 if it passed and add an entry to `tests.toml`. The workflow
+doesn't change, and releases wait for the new test automatically. Keep it under about 4 minutes or split it.
