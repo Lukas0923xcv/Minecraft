@@ -35,6 +35,8 @@ Every player can open a live load panel in the sidebar on the right of the scree
 
 * **Sneak + Swap item with offhand**, i.e. **Shift + F** with default controls, toggles it. While
   sneaking, F opens the dashboard and does not swap your hands. Without sneaking, F swaps hands as usual.
+  Pressing both keys at the same moment works too. If you changed the keys in Options > Controls, use
+  your own keys; the message on join shows them.
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
@@ -85,7 +87,7 @@ the process CPU time minus all Java threads. Sampling runs once a second on its 
 thread. The sidebar refreshes every second, and only for players who have it open.
 
 `config/perfdash.properties`: `refreshTicks` (default 20) and `joinHint` (default true: tells
-players about Shift+F when they join).
+players about the key combination when they join).
 
 ---
 

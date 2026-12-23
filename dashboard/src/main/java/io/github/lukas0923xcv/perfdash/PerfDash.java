@@ -83,8 +83,11 @@ public final class PerfDash implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (joinHint) {
                 handler.player.sendSystemMessage(Component.literal("[perfdash] ").withStyle(ChatFormatting.GOLD)
-                        .append(Component.literal("Sneak + Swap-offhand (Shift+F) or /dashboard toggles the server load dashboard.")
-                                .withStyle(ChatFormatting.GRAY)));
+                        // keybind components show the player's own keys, also when they were rebound
+                        .append(Component.empty().withStyle(ChatFormatting.GRAY)
+                                .append(Component.keybind("key.sneak")).append(" + ")
+                                .append(Component.keybind("key.swapOffhand"))
+                                .append(" or /dashboard toggles the server load dashboard.")));
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> VIEWERS.remove(handler.player.getUUID()));
