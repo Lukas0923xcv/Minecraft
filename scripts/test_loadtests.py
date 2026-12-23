@@ -167,7 +167,7 @@ def players(case: Case):
     case.stop()
     if any("moved too quickly" in line or "moved wrongly" in line for line in case.lines):
         raise Failed("the server rejected moves of simulated players")
-    saved = [p for p in (case.dir / "world").rglob("*") if p.is_file() and "players" in p.parts]
+    saved = [p for p in (case.dir / "world").rglob("*") if p.is_file() and "players" in p.relative_to(case.dir).parts]
     cache = case.dir / "usercache.json"
     if saved or cache.exists() and "loadtest_" in cache.read_text():
         raise Failed(f"data of simulated players was saved: {saved or cache}")
