@@ -56,7 +56,7 @@ SETTINGS = ["gamerule spawn_mobs false", "gamerule advance_time false", "gamerul
             "gamerule spawn_phantoms false", "time set noon", "weather clear", "difficulty normal"]
 
 
-def prepare(base: Path, cache: Path) -> None:
+def prepare(base: Path, cache: Path, simulation_distance: int | None = None) -> None:
     """base/<side> can be put together from base/mods, one file per mod id."""
     pack = mr.load_modpack()
     pack["parity"] = {"version": "1"}
@@ -80,6 +80,8 @@ def prepare(base: Path, cache: Path) -> None:
     for key, value in {"pause-when-empty-seconds": "-1", "level-type": "minecraft\\\\:flat", "level-seed": "42", "max-tick-time": "-1",
                        "online-mode": "false", "white-list": "false", "generate-structures": "false"}.items():
         st.set_property(server / "server.properties", key, value)
+    if simulation_distance:
+        st.set_property(server / "server.properties", "simulation-distance", str(simulation_distance))
     java = Path(build_dashboard.javac()).with_name("java")
     subprocess.run([java, PARITY / "FixSetOrder.java", base / "jdk"], check=True)
 
@@ -163,7 +165,6 @@ class Side:
         while "ready" not in self.ask("probe ready", r"probe (ready|loading)"):
             if time.time() > deadline:
                 raise RuntimeError(f"{self.side} {name}: the chunks did not finish loading")
-        chunks = self.ask("probe chunks", r"probe chunks .*").removeprefix("probe chunks ")
         self.ask("seed", r"Seed")
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line)]:
             raise RuntimeError(f"{self.side} {name}: a build command failed: {bad[0]}")
@@ -175,8 +176,8 @@ class Side:
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line) and "No entity was found" not in line]:
             raise RuntimeError(f"{self.side} {name}: a command failed: {bad[0]}")
         self.ask(f"forceload remove {area}", r"(?i)force.?load|no chunks")
-        out = {"chunks": chunks}
-        for kind in ("trace", "blocks", "entities", "state"):
+        out = {}
+        for kind in ("trace", "blocks", "entities", "chunks", "state"):
             path = self.work / "probe" / f"{files}.{kind}"
             out[kind] = path.read_text(encoding="utf-8")
         return out
@@ -199,8 +200,10 @@ def first_difference(a: dict[str, str], b: dict[str, str]) -> str | None:
     if all(a[k] == b[k] for k in a):
         return None
     parts = []
-    if a["chunks"] != b["chunks"]:
-        parts.append(f"chunks: '{a['chunks']}' / '{b['chunks']}'")
+    for one, two in zip(a["chunks"].splitlines(), b["chunks"].splitlines()):
+        if one != two:
+            parts.append(f"chunks: '{one}' / '{two}'")
+            break
     for one, two in zip(a["trace"].splitlines(), b["trace"].splitlines()):
         if one != two:
             fa, fb = one.split(), two.split()
@@ -253,6 +256,7 @@ def main() -> int:
     ap.add_argument("--sides", nargs="+", default=["again", "pack-async", "pack"], help="compared with vanilla")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
     ap.add_argument("--sort-chunks", action="store_true", help="tick chunks in the same order on all sides (C2ME changes it)")
+    ap.add_argument("--simulation-distance", type=int, help="on all sides (default: the pack's)")
     ap.add_argument("--ticks", type=int, help="stop after this many ticks, to look at the first difference")
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
@@ -264,7 +268,7 @@ def main() -> int:
         raise SystemExit(f"unknown scenario {unknown}, there are {', '.join(SCENARIOS)}")
 
     tmp = Path(tempfile.mkdtemp(prefix="mc-parity-"))
-    prepare(tmp / "base", args.cache)
+    prepare(tmp / "base", args.cache, args.simulation_distance)
     work = tmp / "work"
     work.mkdir()
     sides = ["vanilla"] + args.sides

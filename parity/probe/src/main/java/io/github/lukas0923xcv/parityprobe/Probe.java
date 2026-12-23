@@ -70,6 +70,8 @@ public final class Probe {
     private static PrintWriter trace;
     private static PrintWriter blocks;
     private static PrintWriter mobs;
+    private static PrintWriter chunks;
+    private static String lastChunks;
     private static int blockCount;
     private static long blockHash;
     private static Connection playerConnection;
@@ -107,10 +109,12 @@ public final class Probe {
         tick = 0;
         blockCount = 0;
         blockHash = 0;
+        lastChunks = "";
         try {
             Files.createDirectories(DIR);
             trace = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".trace"), StandardCharsets.UTF_8));
             mobs = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".entities"), StandardCharsets.UTF_8));
+            chunks = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".chunks"), StandardCharsets.UTF_8));
             blocks = new PrintWriter(Files.newBufferedWriter(DIR.resolve(name + ".blocks"), StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -177,6 +181,7 @@ public final class Probe {
             trace.close();
             blocks.close();
             mobs.close();
+            chunks.close();
             dump(server, DIR.resolve(name + ".state"));
         }
     }
@@ -245,6 +250,11 @@ public final class Probe {
     }
 
     private static void record(MinecraftServer server) {
+        String nowChunks = chunks(server.overworld());
+        if (!nowChunks.equals(lastChunks)) {
+            chunks.println(tick + " " + nowChunks);
+            lastChunks = nowChunks;
+        }
         long blockEntityHash = 7;
         for (BlockEntity blockEntity : blockEntities(server.overworld())) {
             blockEntityHash = blockEntityHash * 1099511628211L ^ blockEntity.saveWithFullMetadata(server.registryAccess()).hashCode();
@@ -329,18 +339,19 @@ public final class Probe {
     }
 
     /** How many chunks get mob spawning and random ticks, whether they are the same ones, and in which order. */
-    static String chunks(ServerLevel level) {
+    private static String chunks(ServerLevel level) {
         List<LevelChunk> spawning = new ArrayList<>();
         List<LevelChunk> ticking = new ArrayList<>();
         level.getChunkSource().chunkMap.collectSpawningChunks(spawning);
         level.getChunkSource().chunkMap.forEachBlockTickingChunk(ticking::add);
         StringBuilder text = new StringBuilder();
-        for (List<LevelChunk> chunks : List.of(spawning, ticking)) {
-            List<Long> keys = chunks.stream().map(chunk -> chunk.getPos().pack()).toList();
-            text.append(chunks == spawning ? "spawning " : " ticking ").append(keys.size())
+        for (List<LevelChunk> list : List.of(spawning, ticking)) {
+            List<Long> keys = list.stream().map(chunk -> chunk.getPos().pack()).toList();
+            text.append(list == spawning ? "spawning " : " ticking ").append(keys.size())
                 .append(" set ").append(Integer.toHexString(keys.stream().sorted().toList().hashCode()))
                 .append(" order ").append(Integer.toHexString(keys.hashCode()));
         }
+        text.append(" mobs can spawn in ").append(spawning.stream().filter(chunk -> level.canSpawnEntitiesInChunk(chunk.getPos())).count());
         return text.toString();
     }
 
