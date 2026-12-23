@@ -169,6 +169,55 @@ def dashboard_print(srv: Server) -> list[str]:
             if LOG_LINE.match(l) and "Server thread/INFO" in l]
 
 
+def check_history(srv: Server) -> list[str]:
+    """The dashboard pages as text, and the history file that Crafty's performance page reads too."""
+    problems = []
+    for command, expect in (("dashboard menu", r"Busiest"), ("dashboard history 1h", r"1 hour ago +now")):
+        if not srv.command(command, expect, 20):
+            problems.append(f"/{command} printed no page")
+    deadline = time.time() + 30
+    rows: list[list[str]] = []
+    while len(rows) < 2 and time.time() < deadline:
+        time.sleep(1)
+        rows = [l.split(",") for f in sorted((srv.cwd / "perfdash" / "history").glob("*.csv"))
+                for l in f.read_text().splitlines()]
+    if len(rows) < 2 or rows[0][:3] != ["time", "tps", "mspt"]:
+        return problems + [f"the history file has no samples: {rows}"]
+    last = dict(zip(rows[0], rows[-1]))
+    if len(rows[-1]) != len(rows[0]) or abs(time.time() - int(last["time"])) > 60 or not 0 < float(last["tps"]) <= 20:
+        problems.append(f"the last history sample looks wrong: {last}")
+    return problems
+
+
+def check_lag_finder(srv: Server) -> list[str]:
+    """Spawners and a mob in one chunk: both must be found, counted and timed.
+
+    In the void between the islands of the End, so that no other mobs or dungeons get into the lists."""
+    end = "execute in minecraft:the_end run "
+    srv.command(end + "forceload add 600 600", r"(?i)forceload|marked|chunks", 60)
+    srv.command(end + "fill 592 200 592 607 200 599 spawner", r"Successfully filled 128", 30)
+    srv.command(end + 'summon minecraft:pig 600 202 600 {NoAI:1b,NoGravity:1b,Tags:["lagtest"]}', r"Summoned", 20)
+    problems = []
+    if not srv.command("dashboard lag", r"pig +1 ", 20):
+        problems.append("/dashboard lag does not list the mob")
+    mark = len(srv.lines)
+    srv.send("dashboard lag measure")
+    # Lithium puts idle hoppers to sleep, which takes away their position in the middle of a tick.
+    srv.command(end + "fill 592 200 600 607 200 607 hopper", r"Successfully filled 128", 30)
+    srv.wait_for(r"Measured at .* A tick took", 40, mark)
+    time.sleep(1)
+    page = [l.split("System chat: ", 1)[1] for l in srv.lines[mark:] if "System chat: " in l]
+    for expected in (r"mob spawner +128 +\d+\.\d\d", r"pig +1 +\d+\.\d\d"):
+        if not any(re.match(expected, l) for l in page):
+            problems.append(f"/dashboard lag measure has no line like {expected}")
+    if problems:
+        print("\n".join(page))
+    srv.command("kill @e[tag=lagtest]", r"Killed", 20)
+    srv.command(end + "fill 592 200 592 607 200 607 air", r"Successfully filled", 30)
+    srv.command(end + "forceload remove 600 600", r"(?i)forceload|marked|chunks", 30)
+    return problems
+
+
 def forceload(srv: Server):
     srv.command("forceload add -64 -64 63 63", r"(?i)forceload|marked|chunks", 60)
     time.sleep(5)
@@ -353,11 +402,13 @@ def main() -> int:
         if not title or not args.zip.stem.endswith(f"-{title.group(1)}"):
             problems.append(f"/dashboard print does not show the pack version of {args.zip.name}: {panel}")
         report += ["", "Dashboard at idle (`/dashboard print`):", "", "```"] + panel + ["```"]
+        problems += check_lag_finder(srv)  # before the selftest, which checks the page with the result too
         st = srv.command("dashboard selftest", r"perfdash selftest OK.*", 20)
         if not st:
-            problems.append("/dashboard selftest failed (sidebar packets do not serialize)")
+            problems.append("/dashboard selftest failed (see the log)")
         else:
             report += ["", st.group(0)]
+        problems += check_history(srv)
         if args.load_test:
             load_test(srv, report, problems, args.entities, args.chunky_radius)
         if args.mob_test:

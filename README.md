@@ -38,7 +38,7 @@ Every player can open a live load panel in the sidebar on the right of the scree
   sneaking, F opens the dashboard and does not swap your hands. Without sneaking, F swaps hands as usual.
   Pressing both keys at the same moment works too. If you changed the keys in Options > Controls, use
   your own keys; the message on join shows them.
-* Or press **G** (Quick Actions) and click **Dashboard**. You can change this key in Options > Controls too.
+* Or press **G** (Quick Actions) and click **Live panel on/off**. You can change this key in Options > Controls too.
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
@@ -76,6 +76,45 @@ The types are:
 * **Network**: Netty IO (VMP)
 * **GC / JIT**: JVM-internal garbage collector and JIT compiler
 * **Other**: spark, Chunky, misc. threads
+
+### Pages: start page and history
+
+**G** > **Dashboard**, or `/dashboard menu`, opens the start page: one sentence on how the server is doing, the
+current numbers, the two busiest types of work and the tick time of the last 10 minutes. From there, **History**
+shows graphs of TPS, tick time, CPU, memory, mobs and players over the last 10 minutes, hour or 24 hours. Point
+at a column to see its time and values. Empty columns mean that the server was off, or paused because nobody
+was online. Times with a load test such as `/mobtest` are gray and left out of the numbers until you click
+**Show load tests**.
+
+The pages are vanilla dialogs, so they work without a client mod. They can't update themselves: click Refresh, or
+use the live panel. In the Crafty console, `dashboard menu` and `dashboard history 1h` print them as text.
+
+The numbers are saved every 10 seconds to `perfdash/history/<UTC day>.csv` in the server folder, so the graphs
+survive a restart. Files older than 14 days are deleted. Columns:
+`time,tps,mspt,mspt_max,cpu,cpu_host,heap_used,heap_max,mobs,entities,chunks,players,test`, with `time` in Unix
+seconds, `cpu` in percent of one core, `cpu_host` in percent of the whole machine and memory in MiB. `test` is 1
+if a load test ran at that time. TPS and tick times are empty while the server is paused.
+
+What it costs with nobody looking, measured with 4,700 mobs on 4 cores: less than 0.1 ms every 10 seconds on the
+main thread to count the mobs, and about 1 ms per second on the sampler thread. Opening a page takes less than 1 ms.
+
+### Lag finder
+
+**G** > **Dashboard** > **Lag finder**, or `/dashboard lag`, shows what keeps the server busy:
+
+* **How many**: which kinds of mobs, items and block entities there are, and the chunks with the most of them.
+  Block entities that Lithium lets sleep, such as idle hoppers, cost nothing and are left out.
+* **How long it takes**: how many milliseconds per tick each kind and chunk needs. An operator starts it with
+  **Measure** (`/dashboard lag measure`); it runs for 10 seconds and then opens the result. Async ticks mobs on
+  several cores and the times are added up, so they can be longer than the tick itself.
+
+Operators see the chunks with a place to click, which teleports them to the nearest spot above or below where they
+can stand. Other players only see the kinds, because places give away bases. Redstone, plant growth and
+chunk loading are not in the list.
+
+Without a measurement, the lag finder costs one or two checks of a variable per mob and block entity.
+
+### More about the live panel
 
 `dashboard print` has the same layout, plus the exact percentage per core.
 
@@ -167,7 +206,8 @@ Above roughly 2,500 piglins in that cage, vanilla physics pulls them into clumps
 hundreds of others. Those pushes are part of vanilla behavior, so they stay, and the cost still grows faster
 than the number of mobs.
 
-`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing.
+`-Dmobcrowd.enabled=false` in the start command switches it off, for comparing. To use the mod without this
+pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
 and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
@@ -242,7 +282,8 @@ Details, rollback and what is kept: [`UPDATING.md`](UPDATING.md).
 
 ### Run saved scripts from Crafty
 
-[crafty/](crafty/README.md) adds a Scripts tab to Crafty: drag in text files with commands, click Run.
+[crafty/](crafty/README.md) adds two tabs to Crafty: Scripts runs text files with commands, and Performance shows graphs,
+warnings and checked backups.
 
 ## Thread tuning
 
@@ -364,13 +405,16 @@ scripts/test_update.py    updates an old server folder through server.jar and ch
 scripts/build_dashboard.py compiles dashboard/ and crowd/ with javac (no Gradle: MC 26.x is unobfuscated)
 scripts/smoke_test.py     boots the zip headless and checks it (used by CI)
 scripts/test_crowd.py     compares mob behavior with and without mobcrowd, bit for bit (used by CI)
+scripts/test_compat.py    runs mobcrowd together with other mods from Modrinth (by hand)
+scripts/build_crowd_release.py builds mobcrowd as its own jar and checks what a release needs
 crowd/                    source of the mobcrowd mod; crowd/test is its test helper and never shipped
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
-crafty/                   Scripts tab for Crafty (installer, not part of the pack)
+crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
-.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
+.github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
+                          release-crowd.yml (mobcrowd as its own download, only starts by hand)
 ```
 
 ## Build locally

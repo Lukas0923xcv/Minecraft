@@ -13,7 +13,8 @@
 # Keep each test under about 4 minutes, because the slowest one decides how long everyone waits. Split
 # longer ones into several entries. A runner has 4 cores, and GitHub runs 20 jobs at a time for the account.
 
-ignore = ["README.md", "UPDATING.md", ".gitignore", ".github/workflows/update-check.yml", "crafty/", "tests.toml"]
+ignore = ["README.md", "UPDATING.md", ".gitignore", ".github/workflows/update-check.yml", ".github/workflows/crafty.yml", "crafty/", "tests.toml",
+          ".github/workflows/release-crowd.yml", ".github/ISSUE_TEMPLATE/", "crowd/README.md", "crowd/LICENSE"]
 
 [[test]]
 name = "update"

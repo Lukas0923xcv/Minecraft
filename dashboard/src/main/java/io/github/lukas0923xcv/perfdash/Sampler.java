@@ -64,6 +64,7 @@ final class Sampler implements Runnable {
             ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean.class);
     private final Path procStat = Path.of("/proc/stat");
     private final long intervalMillis;
+    private final Recorder recorder;
     private volatile Snapshot latest = Snapshot.EMPTY;
     private volatile boolean running = true;
 
@@ -72,8 +73,9 @@ final class Sampler implements Runnable {
     private long prevProcessCpu = -1;
     private long prevWall = -1;
 
-    Sampler(long intervalMillis) {
+    Sampler(long intervalMillis, Recorder recorder) {
         this.intervalMillis = intervalMillis;
+        this.recorder = recorder;
         if (threads.isThreadCpuTimeSupported() && !threads.isThreadCpuTimeEnabled()) {
             threads.setThreadCpuTimeEnabled(true);
         }
@@ -89,9 +91,15 @@ final class Sampler implements Runnable {
 
     @Override
     public void run() {
+        try {
+            recorder.load();
+        } catch (RuntimeException e) {
+            PerfDash.LOGGER.warn("perfdash: could not load the history", e);
+        }
         while (running) {
             try {
                 sample();
+                if (latest != Snapshot.EMPTY) recorder.onSample(latest);
             } catch (Throwable t) {
                 PerfDash.LOGGER.debug("perfdash sample failed", t);
             }
