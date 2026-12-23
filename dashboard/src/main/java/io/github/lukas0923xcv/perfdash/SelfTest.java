@@ -1,6 +1,7 @@
 package io.github.lukas0923xcv.perfdash;
 
 import io.netty.buffer.Unpooled;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -8,7 +9,9 @@ import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.DialogTags;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,13 +20,19 @@ import java.util.List;
  * /dashboard selftest: builds every packet the sidebar would send (show, an
  * update that shrinks, hide) for the current real panel and round-trips each
  * one through the game's own network codecs. This checks the packets can be
- * serialized for a vanilla client without needing a client (used by CI).
+ * serialized for a vanilla client without needing a client (used by CI). It also
+ * checks that the Quick Actions menu holds the dashboard dialog.
  */
 final class SelfTest {
     private SelfTest() {
     }
 
     static String run(MinecraftServer server, List<Sidebar.Line> panel) {
+        boolean inMenu = server.registryAccess().lookupOrThrow(Registries.DIALOG).get(DialogTags.QUICK_ACTIONS)
+                .map(tag -> tag.stream().anyMatch(d -> d.is(Identifier.fromNamespaceAndPath("perfdash", "quick_actions"))))
+                .orElse(false);
+        if (!inMenu) throw new IllegalStateException("dashboard dialog is missing from the Quick Actions menu");
+
         List<Packet<?>> packets = new ArrayList<>();
         packets.addAll(Sidebar.showPackets(panel, Sidebar.title()));
         packets.addAll(Sidebar.updatePackets(panel.subList(0, Math.max(1, panel.size() - 3)), panel.size(), Sidebar.title()));

@@ -28,7 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * perfdash: server-side, per-player performance dashboard.
  *
- * Any player toggles it with Sneak + Swap-offhand (Shift+F) or /dashboard.
+ * Any player toggles it with Sneak + Swap-offhand (Shift+F), /dashboard or the
+ * button in the Quick Actions menu (G; data/perfdash/dialog/quick_actions.json).
  * It shows load per CPU core and CPU time per workload type (main tick,
  * Async entities, C2ME chunks + lighting, vanilla workers, network, GC/JIT).
  * Vanilla clients need nothing: it is drawn with scoreboard-sidebar packets.
@@ -88,6 +89,7 @@ public final class PerfDash implements ModInitializer {
                         .append(Component.empty().withStyle(ChatFormatting.GRAY)
                                 .append(Component.keybind("key.sneak")).append(" + ")
                                 .append(Component.keybind("key.swapOffhand"))
+                                .append(", the button under ").append(Component.keybind("key.quickActions"))
                                 .append(" or /dashboard toggles the server load dashboard.")));
             }
         });
