@@ -26,6 +26,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -115,6 +116,8 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
     for cmd in commands:
         if not cmd.startswith("later: "):
             srv.send(cmd)
+    if commands:
+        time.sleep(2)  # the light of changed blocks is calculated on another thread, and mobs look at it
     hashes = []
     for i in range(rounds):
         if i == 1:

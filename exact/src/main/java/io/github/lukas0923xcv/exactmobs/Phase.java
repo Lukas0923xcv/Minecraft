@@ -82,10 +82,15 @@ final class Phase {
     private long knownChunk = Long.MIN_VALUE;
     private boolean knownTicking;
     boolean restart;
+    /** A boat or something else that others bump into is in the level. */
+    private boolean solidEntities;
+    private final Collisions collisions;
+    private static int phases;
 
     private Phase(ServerLevel level, int room, Scratch scratch) {
         this.level = level;
         this.scratch = scratch;
+        this.collisions = new Collisions(level, ++phases);
         this.recs = new Rec[room];
         this.events = new Rows(room * 2);
         this.eventRecs = new int[room * 2];
@@ -102,6 +107,7 @@ final class Phase {
         }
         Long2ObjectOpenHashMap<List<Entity>> bySection = new Long2ObjectOpenHashMap<>();
         int count = 0;
+        boolean[] solids = new boolean[1];
         LongIterator all = sections.getAllChunksWithExistingSections().iterator();
         while (all.hasNext()) {
             LongIterator keys = sectionKeys(sections, all.nextLong());
@@ -109,7 +115,15 @@ final class Phase {
                 long key = keys.nextLong();
                 EntitySection<Entity> section = sections.getSection(key);
                 if (section != null && section.getStatus().isAccessible()) {
-                    List<Entity> entities = section.getEntities().filter(e -> Kinds.canBePushed(e.getClass())).toList();
+                    List<Entity> entities = new ArrayList<>();
+                    section.getEntities().forEach(e -> {
+                        if (Kinds.canBeHit(e.getClass())) {
+                            solids[0] = true;
+                        }
+                        if (Kinds.canBePushed(e.getClass())) {
+                            entities.add(e);
+                        }
+                    });
                     if (!entities.isEmpty()) {
                         bySection.put(key, entities);
                         count += entities.size();
@@ -121,6 +135,7 @@ final class Phase {
             return null;
         }
         Phase phase = new Phase(level, count + count / 8 + 64, scratch);
+        phase.solidEntities = solids[0];
         phase.fill(bySection, tickOrder);
         if (phase.recCount - phase.odd.size() < Engine.MIN_MOBS || phase.odd.size() > Engine.MAX_ODD) {
             phase.detach();
@@ -257,7 +272,11 @@ final class Phase {
     }
 
     void enteredSection(Entity entity) {
-        if (!Kinds.canBePushed(entity.getClass()) || entity.level() != this.level) {
+        if (entity.level() != this.level) {
+            return;
+        }
+        this.solidEntities |= Kinds.canBeHit(entity.getClass());
+        if (!Kinds.canBePushed(entity.getClass())) {
             return;
         }
         Rec rec = ((EntityState) entity).exact$rec();
@@ -281,6 +300,7 @@ final class Phase {
 
     /** A block changed. If vanilla hasn't looked it up for a mob yet, it would see the new one from now on. */
     void blockChanged(BlockPos pos) {
+        this.collisions.blockChanged();
         for (int i = this.eager.size() - 1; i >= 0; i--) {
             Rec rec = this.eager.get(i);
             if (rec.feet != null && rec.entity.blockPosition().equals(pos)) {
@@ -480,6 +500,20 @@ final class Phase {
             rec.unlock();
         }
         held.clear();
+    }
+
+    // ---- movement ----
+
+    /** {@code Entity.collide}. @return null if vanilla has to do it */
+    Vec3 collide(Entity entity, Vec3 movement) {
+        if (this.solidEntities || this.restart || !Kinds.movesPlainly(entity.getClass())) {
+            return null;
+        }
+        return this.collisions.collide(entity, movement);
+    }
+
+    Collisions collisions() {
+        return this.collisions;
     }
 
     // ---- events ----
