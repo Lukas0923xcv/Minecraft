@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "parityprobe",
+  "version": "${version}",
+  "name": "parityprobe",
+  "description": "Test helper of scripts/test_parity.py, never shipped: fixes the random seeds and records what happens in a world.",
+  "environment": "server",
+  "entrypoints": {},
+  "mixins": ["parityprobe.mixins.json"],
+  "depends": {"minecraft": "${minecraft}"}
+}
