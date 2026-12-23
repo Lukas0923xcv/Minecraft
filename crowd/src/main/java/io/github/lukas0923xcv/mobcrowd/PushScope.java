@@ -240,7 +240,7 @@ public final class PushScope {
         this.hits.clear();
     }
 
-    private boolean isTicking(Entity neighbour, double x, double z) {
+    boolean isTicking(Entity neighbour, double x, double z) {
         int chunkX = Mth.floor(x) >> 4;
         int chunkZ = Mth.floor(z) >> 4;
         int slot = chunkX & 1 | (chunkZ & 1) << 1;
