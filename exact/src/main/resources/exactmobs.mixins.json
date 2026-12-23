@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "io.github.lukas0923xcv.exactmobs.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityMixin",
+    "EntitySectionManagerAccessor",
+    "EntitySectionManagerMixin",
+    "EntitySectionMixin",
+    "EntityTickListAccessor",
+    "LevelChunkMixin",
+    "LivingEntityAccessor",
+    "LivingEntityMixin",
+    "ScoreboardMixin",
+    "ServerLevelMixin",
+    "SynchedEntityDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

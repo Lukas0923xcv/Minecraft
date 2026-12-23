@@ -221,8 +221,16 @@ than the number of mobs.
 pack, see [crowd/README.md](crowd/README.md); the `crowd/` folder is under the MIT licence.
 
 **Async itself is not exactly vanilla.** It ticks mobs in parallel, so their order changes from tick to tick,
-and two threads that push the same mob at the same moment can lose one of the pushes. For strict vanilla
-behavior, set `disabled = true` in `config/async.toml`; mobcrowd works the same without it.
+and two threads that push the same mob at the same moment can lose one of the pushes. `disabled = true` in
+`config/async.toml` stops the parallel ticking, but four of its other changes stay active (tested with
+0.2.5+alpha-26.3): the same block event queued twice in a tick runs twice, mobs take no fall damage while their feet
+are in a climbable block such as a ladder, breeding does nothing if the animal with the higher entity id starts
+it, and a random source keeps its stored Gaussian number after it gets a new seed. For strict vanilla behavior, remove
+the Async jar; mobcrowd works the same without it.
+
+`exact/` holds a prototype that is not part of the pack: mobs tick in vanilla's order on the main thread, and
+other cores calculate their pushes. `scripts/test_exact.py` compares it with vanilla bit for bit. It switches itself off
+when Async is installed.
 
 ---
 
