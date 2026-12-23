@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:multi_action",
+  "title": "Server",
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": "Dashboard",
+      "tooltip": "Show or hide the server load dashboard",
+      "width": 200,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/dashboard"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.back"
+    },
+    "width": 200
+  }
+}

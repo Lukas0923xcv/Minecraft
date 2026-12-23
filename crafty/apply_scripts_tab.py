@@ -12,7 +12,11 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TEMPLATE = "app/frontend/templates/panel/server_scripts.html"
+# file next to this script: where it goes in Crafty
+NEW_FILES = {
+    "server_scripts.html": "app/frontend/templates/panel/server_scripts.html",
+    "shared_scripts.py": "app/classes/web/routes/api/servers/server/shared_scripts.py",
+}
 
 LINK = (
     "/panel/server_detail?id={{ data['server_stats']['server_id']['server_id'] }}"
@@ -38,22 +42,40 @@ MOBILE_TAB = f"""{ALLOWED}
             {{% end %}}
             """
 
+# Guarded: a failed import would keep all of Crafty from starting.
+API_IMPORT = """try:
+    from app.classes.web.routes.api.servers.server.shared_scripts import (
+        ROUTES as SHARED_SCRIPT_ROUTES,
+    )
+except Exception:  # pylint: disable=broad-except
+    SHARED_SCRIPT_ROUTES = []
+"""
+API_ROUTES = """        *[(path, handler, handler_args) for path, handler in SHARED_SCRIPT_ROUTES],
+"""
+
 FILES_PERM = '    "files": EnumPermissionsServer.FILES,\n'
 
-# file: (text to insert, text it goes in front of)
+# file: pairs of (text to insert, text it goes in front of)
 INSERTS = {
-    "app/classes/web/panel_handler.py": (
-        '    "scripts": EnumPermissionsServer.COMMANDS,\n',
-        FILES_PERM,
-    ),
-    "app/frontend/templates/panel/parts/server_controls_list.html": (
-        DESKTOP_TAB,
-        LOGS_COMMENT,
-    ),
-    "app/frontend/templates/panel/parts/m_server_controls_list.html": (
-        MOBILE_TAB,
-        LOGS_COMMENT,
-    ),
+    "app/classes/web/panel_handler.py": [
+        ('    "scripts": EnumPermissionsServer.COMMANDS,\n', FILES_PERM),
+    ],
+    "app/classes/web/routes/api/api_handlers.py": [
+        (
+            API_IMPORT,
+            "from app.classes.web.routes.api.servers.server.stdin import",
+        ),
+        (
+            API_ROUTES,
+            '        (\n            r"/api/v2/servers/([a-z0-9-]+)/stdin/?",\n',
+        ),
+    ],
+    "app/frontend/templates/panel/parts/server_controls_list.html": [
+        (DESKTOP_TAB, LOGS_COMMENT),
+    ],
+    "app/frontend/templates/panel/parts/m_server_controls_list.html": [
+        (MOBILE_TAB, LOGS_COMMENT),
+    ],
 }
 
 
@@ -75,19 +97,22 @@ def write(path, text):
 
 def plan(crafty, remove):
     changes = {}
-    for name, (insert, anchor) in INSERTS.items():
+    for name, inserts in INSERTS.items():
         path = crafty / name
         with open(path, encoding="utf-8", newline="") as file:
             text = file.read()
-        clean = text.replace(insert, "")
-        if remove:
-            new = clean
-        elif clean.count(anchor) != 1:
-            raise ValueError(f"{name} has changed, this Crafty version is not supported")
-        else:
-            new = clean.replace(anchor, insert + anchor)
-            if path.suffix == ".py":
-                compile(new, name, "exec")
+        new = text
+        for insert, anchor in inserts:
+            new = new.replace(insert, "")
+            if remove:
+                continue
+            if new.count(anchor) != 1:
+                raise ValueError(
+                    f"{name} has changed, this Crafty version is not supported"
+                )
+            new = new.replace(anchor, insert + anchor)
+        if path.suffix == ".py":
+            compile(new, name, "exec")
         if new != text:
             changes[path] = new
     return changes
@@ -99,17 +124,19 @@ def main():
     parser.add_argument("--remove", action="store_true", help="take the tab out again")
     args = parser.parse_args()
 
-    template = args.crafty / TEMPLATE
     try:
         changes = plan(args.crafty, args.remove)
         if not args.remove:
-            page = (HERE / "server_scripts.html").read_text(encoding="utf-8")
-            if not template.exists() or template.read_text(encoding="utf-8") != page:
-                write(template, page)
+            for source, target in NEW_FILES.items():
+                content = (HERE / source).read_text(encoding="utf-8")
+                path = args.crafty / target
+                if not path.exists() or path.read_text(encoding="utf-8") != content:
+                    write(path, content)
         for path, text in changes.items():
             write(path, text)
         if args.remove:
-            template.unlink(missing_ok=True)
+            for target in NEW_FILES.values():
+                (args.crafty / target).unlink(missing_ok=True)
     except (OSError, ValueError, SyntaxError) as why:
         sys.exit(f"Scripts tab: nothing installed, Crafty runs without it: {why}")
     print("Scripts tab: removed" if args.remove else "Scripts tab: in place")

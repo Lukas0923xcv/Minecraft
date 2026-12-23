@@ -6,6 +6,7 @@ set -euo pipefail
 SOURCE="${SOURCE:-https://raw.githubusercontent.com/Lukas0923xcv/Minecraft/main/crafty}"
 CRAFTY="${CRAFTY:-/var/opt/minecraft/crafty/crafty-4}"
 LIB=/usr/local/lib/crafty-scripts-tab
+FILES=(apply_scripts_tab.py server_scripts.html shared_scripts.py)
 DROPIN=/etc/systemd/system/crafty.service.d/scripts-tab.conf
 
 main() {
@@ -31,12 +32,14 @@ main() {
     tmp="$(mktemp -d)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmp'" EXIT
-    for file in apply_scripts_tab.py server_scripts.html; do
+    for file in "${FILES[@]}"; do
         curl -fsSL "$SOURCE/$file" -o "$tmp/$file"
     done
 
     install -d -m 755 "$LIB" "$(dirname "$DROPIN")"
-    install -m 644 "$tmp/apply_scripts_tab.py" "$tmp/server_scripts.html" "$LIB/"
+    for file in "${FILES[@]}"; do
+        install -m 644 "$tmp/$file" "$LIB/"
+    done
     python3 "$LIB/apply_scripts_tab.py" "$CRAFTY"
 
     # The leading "-" lets Crafty start even if the tab can't be added.

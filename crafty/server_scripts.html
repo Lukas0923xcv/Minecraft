@@ -48,6 +48,15 @@
 
             <div id="message" class="alert d-none" role="status"></div>
 
+            <div id="upload_card" class="card mb-4 d-none">
+              <div class="card-body">
+                <p id="upload_names"></p>
+                <div class="form-group" id="upload_scope"></div>
+                <button type="button" class="btn btn-success" id="confirm_upload"><i class="ph-bold ph-upload-simple"></i> Upload</button>
+                <button type="button" class="btn btn-light" id="cancel_upload">Cancel</button>
+              </div>
+            </div>
+
             <div id="editor" class="card mb-4 d-none">
               <div class="card-body">
                 <div class="form-group">
@@ -59,6 +68,7 @@
                   <textarea class="form-control" id="script_text" rows="14" spellcheck="false" style="font-family: monospace;" placeholder="time set noon&#10;wait 2&#10;weather clear"></textarea>
                   <small class="text-muted">Lines that start with # are skipped. "wait 5" pauses for 5 seconds.</small>
                 </div>
+                <div class="form-group" id="editor_scope"></div>
                 <button type="button" class="btn btn-success" id="save_script"><i class="ph-fill ph-floppy-disk"></i> Save</button>
                 <button type="button" class="btn btn-light" id="close_editor">Close</button>
               </div>
@@ -97,10 +107,17 @@
   (function () {
     const FOLDER = "scripts";
     const MAX_SIZE = 256 * 1024;
+    const LOCAL = { mode: "local", servers: [] };
     const el = (id) => document.getElementById(id);
-    let names = [];
+    // Scripts of this server and the shared ones that are switched on for it.
+    let scripts = [];
+    let servers = [];
+    let canShareAll = false;
+    // False if the shared scripts API is missing: only this server's scripts then.
+    let canShare = false;
     let editing = null;
-    let savedText = "";
+    let saved = "";
+    let pendingFiles = [];
     let running = false;
     let stopRequested = false;
 
@@ -113,7 +130,7 @@
       const res = await fetch(`/api/v2/servers/${serverId}/${path}`, {
         method,
         headers: { "X-XSRFToken": xsrf(), "Content-Type": raw ? "text/plain" : "application/json" },
-        body: raw ? body : JSON.stringify(body),
+        body: raw || body === undefined ? body : JSON.stringify(body),
       });
       let data;
       try {
@@ -123,7 +140,9 @@
       }
       if (data.status !== "ok") {
         const detail = typeof data.error_data === "string" ? data.error_data : "";
-        throw new Error(detail || data.error || `HTTP ${res.status}`);
+        const error = new Error(detail || data.error || `HTTP ${res.status}`);
+        error.code = data.error;
+        throw error;
       }
       return data.data;
     }
@@ -165,32 +184,104 @@
       return clean;
     }
 
+    // Scope: {mode: "local" | "all" | "selected", servers: [ids]}
+    function scopeOf(script) {
+      if (!script || !script.shared) return LOCAL;
+      return script.all ? { mode: "all", servers: [] } : { mode: "selected", servers: script.servers };
+    }
+
+    function scopeLabel(script) {
+      if (!script.shared) return "This server";
+      if (script.all) return "All servers";
+      if (!script.can_edit) return "Shared";
+      return servers.filter((s) => script.servers.includes(s.id)).map((s) => s.name).join(", ");
+    }
+
+    function buildScope(box, scope) {
+      box.replaceChildren();
+      box.classList.toggle("d-none", !canShare);
+      const label = document.createElement("label");
+      label.textContent = "Available on";
+      label.htmlFor = `${box.id}_mode`;
+      const select = document.createElement("select");
+      select.id = label.htmlFor;
+      select.className = "form-control";
+      select.add(new Option("This server only", "local"));
+      if (canShareAll) select.add(new Option("All servers, including new ones", "all"));
+      select.add(new Option("Selected servers", "selected"));
+      select.value = scope.mode;
+      const list = document.createElement("div");
+      list.className = "mt-2";
+      const ticked = scope.mode === "selected" ? scope.servers : [serverId];
+      for (const server of servers) {
+        const row = document.createElement("label");
+        row.className = "d-block mb-1";
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.value = server.id;
+        check.checked = ticked.includes(server.id);
+        row.append(check, ` ${server.name}`);
+        list.append(row);
+      }
+      const update = () => list.classList.toggle("d-none", select.value !== "selected");
+      select.addEventListener("change", update);
+      update();
+      box.append(label, select, list);
+    }
+
+    function readScope(box) {
+      const mode = box.querySelector("select").value;
+      const ticked = [...box.querySelectorAll("input:checked")].map((check) => check.value);
+      if (mode === "selected" && !ticked.length) throw new Error("Tick at least one server.");
+      return { mode, servers: mode === "selected" ? ticked : [] };
+    }
+
     async function folderExists() {
       const root = await api("POST", "files", { path: "" });
       return Boolean(root[FOLDER] && root[FOLDER].dir);
     }
 
     async function loadList() {
-      names = [];
+      scripts = [];
       if (await folderExists()) {
         const listing = await api("POST", "files", { path: FOLDER });
-        names = Object.keys(listing).filter((n) => n !== "root_path" && !listing[n].dir);
+        for (const name of Object.keys(listing)) {
+          if (name !== "root_path" && !listing[name].dir) scripts.push({ name, shared: false, can_edit: true });
+        }
       }
+      try {
+        const data = await api("GET", "shared_scripts");
+        servers = data.servers;
+        canShareAll = data.can_share_all;
+        canShare = true;
+        scripts.push(...data.scripts.map((script) => ({ ...script, shared: true })));
+      } catch (why) {
+        canShare = false;
+        show(`Shared scripts can't be loaded: ${why.message}`, "danger");
+      }
+      if (editing) editing = scripts.find((s) => s.name === editing.name && s.shared === editing.shared) || editing;
+      scripts.sort((a, b) => a.name.localeCompare(b.name));
       const body = el("script_list");
       body.replaceChildren();
-      for (const name of names) {
+      for (const script of scripts) {
         const row = body.insertRow();
         const nameCell = row.insertCell();
         nameCell.className = "align-middle";
-        nameCell.textContent = name;
+        nameCell.style.whiteSpace = "normal";
+        const scope = document.createElement("small");
+        scope.className = "text-muted d-block";
+        scope.textContent = scopeLabel(script);
+        nameCell.append(script.name, scope);
         const buttons = row.insertCell();
         buttons.className = "text-right";
         buttons.style.whiteSpace = "normal"; // the theme hides them behind a scrollbar on phones
-        buttons.append(
-          button("Run", "ph-fill ph-play", "btn-success run-script", () => run(name)),
-          button("Edit", "ph-bold ph-pencil-simple", "btn-info", () => edit(name)),
-          button("Delete", "ph-bold ph-trash", "btn-outline-danger", () => remove(name)),
-        );
+        buttons.append(button("Run", "ph-fill ph-play", "btn-success run-script", () => run(script)));
+        if (script.can_edit) {
+          buttons.append(
+            button("Edit", "ph-bold ph-pencil-simple", "btn-info", () => edit(script)),
+            button("Delete", "ph-bold ph-trash", "btn-outline-danger", () => remove(script)),
+          );
+        }
       }
       updateRunButtons();
     }
@@ -206,51 +297,103 @@
       return b;
     }
 
-    async function read(name) {
-      return (await api("POST", "files", { path: `${FOLDER}/${name}` })).content;
+    const sharedPath = (name) => `shared_scripts/${encodeURIComponent(name)}`;
+    const localScript = (name) => scripts.find((s) => !s.shared && s.name === name);
+
+    async function read(script) {
+      const data = script.shared
+        ? await api("GET", sharedPath(script.name))
+        : await api("POST", "files", { path: `${FOLDER}/${script.name}` });
+      return data.content;
     }
 
-    async function write(name, contents) {
+    async function writeLocal(name, contents) {
       if (!(await folderExists())) {
         await api("PUT", "files/create", { parent: "", name: FOLDER, directory: true });
       }
-      if (!names.includes(name)) {
+      if (!localScript(name)) {
         await api("PUT", "files/create", { parent: FOLDER, name, directory: false });
-        names.push(name);
+        scripts.push({ name, shared: false, can_edit: true });
       }
       await api("PATCH", "files", { path: `${FOLDER}/${name}`, contents, overwrite: true });
     }
 
+    async function erase(script) {
+      if (script.shared) await api("DELETE", sharedPath(script.name));
+      else await api("DELETE", "files", { file_system_objects: [{ filename: `${FOLDER}/${script.name}` }] });
+      scripts = scripts.filter((s) => s !== script);
+    }
+
+    // Saves a script and removes the copy it replaces. Returns false if the
+    // user said no. "old" is the script being edited, null for a new one.
+    async function store(name, contents, scope, old) {
+      const local = localScript(name);
+      const ask = (text) => confirmBox("Overwrite", text, true);
+      if (scope.mode === "local") {
+        if (local && local !== old && !(await ask(`${name} already exists on this server.`))) return false;
+        if (old && old.shared && !(await confirmBox("Move to this server", `${name} will be removed from the other servers.`, true))) return false;
+        await writeLocal(name, contents);
+        if (old && old.shared) await erase(old);
+        return true;
+      }
+      // The local copy goes, or this server would list the script twice.
+      const here = scope.mode === "all" || scope.servers.includes(serverId);
+      const replaced = local && (here || local === old) ? local : null;
+      if (replaced && replaced !== old && !(await ask(`${name} already exists on this server.`))) return false;
+      const body = { contents, all: scope.mode === "all", servers: scope.servers, overwrite: Boolean(old && old.shared) };
+      try {
+        await api("PUT", sharedPath(name), body);
+      } catch (why) {
+        if (why.code !== "EXISTS") throw why;
+        if (!(await ask(why.message))) return false;
+        await api("PUT", sharedPath(name), { ...body, overwrite: true });
+      }
+      if (replaced) await erase(replaced);
+      return true;
+    }
+
+    const editorState = () => JSON.stringify([
+      el("script_text").value,
+      el("editor_scope").querySelector("select").value,
+      [...el("editor_scope").querySelectorAll("input:checked")].map((check) => check.value),
+    ]);
+
     function unsaved() {
-      return !el("editor").classList.contains("d-none") && el("script_text").value !== savedText;
+      return !el("editor").classList.contains("d-none") && editorState() !== saved;
     }
 
-    async function openEditor(name, text) {
+    async function openEditor(script, text) {
       if (unsaved() && !(await confirmBox("Discard changes", "The open script has unsaved changes.", true))) return;
-      editing = name;
-      savedText = text;
-      el("script_name").value = name || "";
-      el("script_name").readOnly = Boolean(name);
+      editing = script;
+      el("script_name").value = script ? script.name : "";
+      el("script_name").readOnly = Boolean(script);
       el("script_text").value = text;
+      buildScope(el("editor_scope"), scopeOf(script));
+      saved = editorState();
       el("editor").classList.remove("d-none");
-      el(name ? "script_text" : "script_name").focus();
+      el(script ? "script_text" : "script_name").focus();
     }
 
-    async function edit(name) {
-      await openEditor(name, await read(name));
+    async function edit(script) {
+      await openEditor(script, await read(script));
     }
 
     async function save() {
-      const name = editing || cleanName(el("script_name").value);
-      if (!editing && names.includes(name) && !(await confirmBox("Overwrite", `${name} already exists.`, true))) return;
-      const text = el("script_text").value;
-      await write(name, text);
-      editing = name;
-      savedText = text;
-      el("script_name").value = name;
-      el("script_name").readOnly = true;
+      const name = editing ? editing.name : cleanName(el("script_name").value);
+      const scope = readScope(el("editor_scope"));
+      if (!(await store(name, el("script_text").value, scope, editing))) return;
+      saved = editorState();
       await loadList();
-      show(`${name} saved.`);
+      const shared = scope.mode !== "local";
+      editing = scripts.find((s) => s.name === name && s.shared === shared) || null;
+      if (editing) {
+        el("script_name").value = name;
+        el("script_name").readOnly = true;
+        show(`${name} saved.`);
+      } else {
+        el("editor").classList.add("d-none");
+        show(`${name} saved. This server isn't ticked, so it is not in this list.`);
+      }
     }
 
     async function closeEditor() {
@@ -258,15 +401,29 @@
       el("editor").classList.add("d-none");
     }
 
-    async function remove(name) {
-      if (!(await confirmBox("Delete", `Delete ${name}?`, true))) return;
-      await api("DELETE", "files", { file_system_objects: [{ filename: `${FOLDER}/${name}` }] });
-      if (editing === name) el("editor").classList.add("d-none");
+    async function remove(script) {
+      const where = script.shared ? ` from: ${scopeLabel(script)}` : "";
+      if (!(await confirmBox("Delete", `Delete ${script.name}${where}?`, true))) return;
+      await erase(script);
+      if (editing && editing.name === script.name) el("editor").classList.add("d-none");
       await loadList();
-      show(`${name} deleted.`);
+      show(`${script.name} deleted.`);
     }
 
-    async function upload(files) {
+    function chooseUpload(files) {
+      if (!files.length) return;
+      pendingFiles = files;
+      el("upload_names").textContent = `Upload ${files.map((file) => file.name).join(", ")}`;
+      buildScope(el("upload_scope"), LOCAL);
+      el("upload_card").classList.remove("d-none");
+      el("upload_card").scrollIntoView({ block: "center" });
+    }
+
+    async function upload() {
+      const scope = readScope(el("upload_scope"));
+      const files = pendingFiles;
+      pendingFiles = [];
+      el("upload_card").classList.add("d-none");
       const done = [];
       const problems = [];
       for (const file of files) {
@@ -275,9 +432,7 @@
           if (file.size > MAX_SIZE) throw new Error(`${name} is larger than 256 KB.`);
           const text = await file.text();
           if (text.includes("\u0000") || text.includes("\ufffd")) throw new Error(`${name} is not a text file.`);
-          if (names.includes(name) && !(await confirmBox("Overwrite", `${name} already exists.`, true))) continue;
-          await write(name, text.replace(/^\ufeff/, ""));
-          done.push(name);
+          if (await store(name, text.replace(/^\ufeff/, ""), scope, null)) done.push(name);
         } catch (why) {
           problems.push(why.message);
         }
@@ -306,9 +461,10 @@
       }
     }
 
-    async function run(name) {
+    async function run(script) {
+      const { name } = script;
       if (running) return;
-      if (editing === name && unsaved()) throw new Error(`Save ${name} before you run it.`);
+      if (editing === script && unsaved()) throw new Error(`Save ${name} before you run it.`);
       running = true;
       stopRequested = false;
       updateRunButtons();
@@ -316,7 +472,7 @@
       el("output").replaceChildren();
       let sent = 0;
       try {
-        const lines = (await read(name)).split(/\r?\n/);
+        const lines = (await read(script)).split(/\r?\n/);
         for (let i = 0; i < lines.length && !stopRequested; i++) {
           const line = lines[i].trim().replace(/^\//, "");
           if (!line || line.startsWith("#")) continue;
@@ -350,10 +506,12 @@
     el("close_editor").addEventListener("click", () => guarded(closeEditor));
     el("stop_run").addEventListener("click", () => { stopRequested = true; });
     el("upload_button").addEventListener("click", () => el("upload_input").click());
-    el("upload_input").addEventListener("change", async (event) => {
+    el("confirm_upload").addEventListener("click", () => guarded(upload));
+    el("cancel_upload").addEventListener("click", () => el("upload_card").classList.add("d-none"));
+    el("upload_input").addEventListener("change", (event) => {
       const files = [...event.target.files];
       event.target.value = "";
-      await guarded(() => upload(files));
+      chooseUpload(files);
     });
 
     // The whole page takes the drop: a file that misses the list would
@@ -365,8 +523,7 @@
     document.addEventListener("drop", (event) => {
       event.preventDefault();
       highlight(false);
-      const files = [...event.dataTransfer.files];
-      if (files.length) guarded(() => upload(files));
+      chooseUpload([...event.dataTransfer.files]);
     });
 
     window.addEventListener("beforeunload", (event) => {
@@ -384,13 +541,13 @@
       });
     }
 
-    // Crafty shows admins a pop-up for every command. A script would cover the
-    // page with them, and the output below already lists the commands.
+    // Crafty shows admins a pop-up for every command and file change. They would
+    // cover the buttons, and this page already shows what happened.
     const popups = document.querySelector(".notifications");
     if (popups) {
       new MutationObserver((changes) => {
         for (const node of changes.flatMap((change) => [...change.addedNodes])) {
-          if (/ Sent command \(/.test(node.textContent)) node.style.display = "none";
+          if (/ Sent command \(| shared script |\/scripts(\/|$)/.test(node.textContent)) node.style.display = "none";
         }
       }).observe(popups, { childList: true });
     }

@@ -30,8 +30,8 @@ import modrinth as mr  # noqa: E402
 
 ROOT = mr.ROOT
 SRC = ROOT / "dashboard" / "src" / "main"
-FABRIC_API_MODULES = ("fabric-api-base-", "fabric-command-api-v2-", "fabric-lifecycle-events-v1-",
-                      "fabric-networking-api-v1-")
+FABRIC_API_MODULES = ("fabric-api-base-", "fabric-command-api-v2-", "fabric-entity-events-v1-",
+                      "fabric-lifecycle-events-v1-", "fabric-networking-api-v1-")
 ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
 
 

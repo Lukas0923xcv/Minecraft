@@ -28,7 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * perfdash: server-side, per-player performance dashboard.
  *
- * Any player toggles it with Sneak + Swap-offhand (Shift+F) or /dashboard.
+ * Any player toggles it with Sneak + Swap-offhand (Shift+F), /dashboard or the
+ * button in the Quick Actions menu (G; data/perfdash/dialog/quick_actions.json).
  * It shows load per CPU core and CPU time per workload type (main tick,
  * Async entities, C2ME chunks + lighting, vanilla workers, network, GC/JIT).
  * Vanilla clients need nothing: it is drawn with scoreboard-sidebar packets.
@@ -49,6 +50,7 @@ public final class PerfDash implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfig();
+        MobTest.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             sampler = new Sampler(1000);
@@ -83,8 +85,12 @@ public final class PerfDash implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (joinHint) {
                 handler.player.sendSystemMessage(Component.literal("[perfdash] ").withStyle(ChatFormatting.GOLD)
-                        .append(Component.literal("Sneak + Swap-offhand (Shift+F) or /dashboard toggles the server load dashboard.")
-                                .withStyle(ChatFormatting.GRAY)));
+                        // keybind components show the player's own keys, also when they were rebound
+                        .append(Component.empty().withStyle(ChatFormatting.GRAY)
+                                .append(Component.keybind("key.sneak")).append(" + ")
+                                .append(Component.keybind("key.swapOffhand"))
+                                .append(", the button under ").append(Component.keybind("key.quickActions"))
+                                .append(" or /dashboard toggles the server load dashboard.")));
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> VIEWERS.remove(handler.player.getUUID()));
