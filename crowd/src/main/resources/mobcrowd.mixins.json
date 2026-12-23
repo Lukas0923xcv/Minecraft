@@ -10,7 +10,8 @@
     "LivingEntityMixin",
     "PersistentEntitySectionManagerAccessor",
     "ScoreboardMixin",
-    "ServerLevelAccessor"
+    "ServerLevelAccessor",
+    "SynchedEntityDataMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

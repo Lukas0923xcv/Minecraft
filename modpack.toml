@@ -37,7 +37,7 @@ version = "1.2.1"
 [crowd]
 # mobcrowd: neighbour index for crowded mobs, built from crowd/ by build_dashboard.py
 # against the same jars as the dashboard.
-version = "1.0.0"
+version = "1.1.0"
 
 [[dashboard.compile]]
 coord = "net.fabricmc:fabric-loader:0.20.1"

@@ -23,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code crowdtest spawn <count> <size> <mob>[,<mob>...]} fills a size x size cage at 0/-59/0.
+ * {@code crowdtest corners ...} does the same with all mobs squeezed into the four corners.
  * {@code crowdtest hash} prints a hash over the exact position, motion, health and random state of all of them.
  */
 public final class CrowdTest implements ModInitializer {
@@ -47,10 +48,14 @@ public final class CrowdTest implements ModInitializer {
                 .then(Commands.literal("spawn")
                     .then(Commands.argument("count", IntegerArgumentType.integer(1))
                         .then(Commands.argument("size", IntegerArgumentType.integer(1))
-                            .then(Commands.argument("mobs", StringArgumentType.greedyString()).executes(CrowdTest::spawn)))))));
+                            .then(Commands.argument("mobs", StringArgumentType.greedyString()).executes(c -> spawn(c, false))))))
+                .then(Commands.literal("corners")
+                    .then(Commands.argument("count", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("size", IntegerArgumentType.integer(1))
+                            .then(Commands.argument("mobs", StringArgumentType.greedyString()).executes(c -> spawn(c, true))))))));
     }
 
-    private static int spawn(CommandContext<CommandSourceStack> context) {
+    private static int spawn(CommandContext<CommandSourceStack> context, boolean corners) {
         int count = IntegerArgumentType.getInteger(context, "count");
         int size = IntegerArgumentType.getInteger(context, "size");
         String[] mobs = StringArgumentType.getString(context, "mobs").split(",");
@@ -65,8 +70,8 @@ public final class CrowdTest implements ModInitializer {
             Entity mob = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(mobs[i % mobs.length]))
                 .create(level, EntitySpawnReason.COMMAND);
             mob.setId(FIRST_ID + i); // some AI runs only every second tick, by id
-            double x = 0.5 + places.nextDouble() * (size - 1);
-            double z = 0.5 + places.nextDouble() * (size - 1);
+            double x = 0.5 + place(places, corners) * (size - 1);
+            double z = 0.5 + place(places, corners) * (size - 1);
             mob.snapTo(x, -59, z, (float) places.nextDouble() * 360, 0);
             if (mob instanceof Mob m) {
                 m.setPersistenceRequired();
@@ -76,6 +81,12 @@ public final class CrowdTest implements ModInitializer {
         }
         context.getSource().sendSuccess(() -> Component.literal("crowdtest spawned " + count), false);
         return count;
+    }
+
+    /** Between 0 and 1. In the corners is where a crowd ends up by itself after a few minutes. */
+    private static double place(SplittableRandom places, boolean corners) {
+        double place = places.nextDouble();
+        return !corners ? place : place < 0.5 ? place * 0.1 : 1 - (1 - place) * 0.1;
     }
 
     private static int hash(CommandContext<CommandSourceStack> context) {

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.lukas0923xcv.mobcrowd.MobCrowd;
+import io.github.lukas0923xcv.mobcrowd.TeamLookup;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * read without the lock.
  */
 @Mixin(value = Scoreboard.class, priority = 2000)
-public abstract class ScoreboardMixin {
+public abstract class ScoreboardMixin implements TeamLookup {
     @Unique
     private final ConcurrentHashMap<String, PlayerTeam> mobcrowd$teams = new ConcurrentHashMap<>();
 
@@ -27,6 +28,11 @@ public abstract class ScoreboardMixin {
             return original.call(name);
         }
         return this.mobcrowd$teams.isEmpty() ? null : this.mobcrowd$teams.get(name);
+    }
+
+    @Override
+    public boolean mobcrowd$nobodyInTeam() {
+        return this.mobcrowd$teams.isEmpty();
     }
 
     @WrapOperation(method = "addPlayerToTeam", at = @At(value = "INVOKE",

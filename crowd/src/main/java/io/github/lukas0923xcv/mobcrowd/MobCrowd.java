@@ -37,6 +37,13 @@ public final class MobCrowd implements ModInitializer {
         }
     }
 
+    /** For the shortcuts of {@link PushScope}: whether one gave the same answer as vanilla. */
+    public static void verify(Entity neighbour, boolean same) {
+        if (!same && WRONG.incrementAndGet() <= 10) {
+            LOG.error("mobcrowd mismatch: wrong shortcut for {}", neighbour);
+        }
+    }
+
     public static void verify(Entity pusher, ArrayList<Entity> indexed, int from, ArrayList<Entity> scanned) {
         CHECKED.incrementAndGet();
         NEIGHBOURS.addAndGet(scanned.size());

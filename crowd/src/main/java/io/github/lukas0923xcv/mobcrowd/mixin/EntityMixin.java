@@ -24,7 +24,7 @@ public abstract class EntityMixin implements IndexedEntity {
     @Unique
     private int mobcrowd$slot;
     @Unique
-    private long mobcrowd$order;
+    private int mobcrowd$order;
 
     @Inject(method = "setBoundingBox", at = @At("RETURN"))
     private void mobcrowd$onBoxChanged(AABB box, CallbackInfo ci) {
@@ -80,12 +80,12 @@ public abstract class EntityMixin implements IndexedEntity {
     }
 
     @Override
-    public long mobcrowd$order() {
+    public int mobcrowd$order() {
         return this.mobcrowd$order;
     }
 
     @Override
-    public void mobcrowd$setOrder(long order) {
+    public void mobcrowd$setOrder(int order) {
         this.mobcrowd$order = order;
     }
 }
