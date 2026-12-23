@@ -37,6 +37,7 @@ Every player can open a live load panel in the sidebar on the right of the scree
   sneaking, F opens the dashboard and does not swap your hands. Without sneaking, F swaps hands as usual.
   Pressing both keys at the same moment works too. If you changed the keys in Options > Controls, use
   your own keys; the message on join shows them.
+* Or press **G** (Quick Actions) and click **Dashboard**. You can change this key in Options > Controls too.
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
