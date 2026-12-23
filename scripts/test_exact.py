@@ -30,12 +30,18 @@ import test_crowd as tc  # noqa: E402
 SCENARIOS = tc.SCENARIOS | {
     # more than 24 neighbours hurt: mobs die and slimes split in the middle of a tick
     "cramming": ("zombified_piglin,slime,cow", 900, 9, 24, []),
-    # Snow golems put snow at the feet of others and melt, TNT throws, hurts, kills and breaks blocks, water spreads
-    "chaos": ("zombified_piglin,snow_golem,zombie,sheep,zombified_piglin,creeper", 900, 11, 0, [
-        "gamerule mob_griefing true", "fill 0 -60 0 10 -60 10 grass_block",
-        "summon tnt 3 -58 3 {fuse:25}", "summon tnt 8 -58 7 {fuse:45}", "setblock 5 -57 5 water",
-        "later: summon tnt 5 -58 8 {fuse:20}", "later: summon lightning_bolt 2 -59 8",
-        "later: effect give @e[type=cow] levitation 5"]),
+    # Snow golems put snow at the feet of others and melt, sheep eat grass, plates open trapdoors.
+    # No creepers: they would blow up the floor, see below
+    "blocks": ("zombified_piglin,snow_golem,zombie,sheep", 900, 11, 0, [
+        "fill 0 -60 0 10 -60 10 grass_block",
+        "fill 2 -59 2 8 -59 2 oak_pressure_plate", "fill 2 -59 3 8 -59 3 oak_trapdoor",
+        "fill 2 -59 7 8 -59 7 oak_pressure_plate", "fill 2 -59 8 8 -59 8 oak_trapdoor",
+        "later: summon lightning_bolt 2 -59 8", "later: effect give @e[type=sheep] levitation 5"]),
+    # TNT throws, hurts and kills. Nothing may break: the light is calculated on other threads, and what
+    # zombies do depends on it, so the scenario wouldn't be repeatable in vanilla
+    "blasts": ("zombified_piglin,snow_golem,zombie,sheep", 900, 11, 0, [
+        "fill -1 -60 -1 11 -55 11 barrier outline", "summon tnt 3 -58 3 {fuse:25}", "summon tnt 8 -58 7 {fuse:45}",
+        "later: summon tnt 5 -58 8 {fuse:20}"]),
     # Sixteen sections meet here, so mobs change their sections and the section keys are negative too
     "border": ("zombified_piglin,zombie", 1000, 11, 0, ["execute as @e[type=!player] at @s run tp @s ~-5.5 ~ ~-5.5"]),
 }
@@ -44,6 +50,17 @@ BORDER_CAGE = ["fill -7 -60 -7 6 -55 6 air", "fill -7 -60 -7 6 -55 6 glass hollo
 SCENARIOS["border"][4][:0] = BORDER_CAGE
 
 COMMON = ["-Dexact.stats=true", "-Dexact.min=16", "-Dexact.max-odd=100000"]
+
+
+def run(base: Path, work: Path, java: str, scenario: tuple, options: str, rounds: int) -> tuple[list[str], str]:
+    try:
+        return tc.run(base, work, java, scenario, options, rounds)
+    except SystemExit:
+        # two servers that start at the same moment can pick the same free port
+        if "FAILED TO BIND TO PORT" not in (work / "console.log").read_text(errors="replace"):
+            raise
+        shutil.rmtree(work)
+        return tc.run(base, work, java, scenario, options, rounds)
 
 
 def main() -> int:
@@ -80,7 +97,7 @@ def main() -> int:
                 work = tmp / f"{name}-{setup.replace(' ', '-')}"
                 options = tmp / f"{work.name}.args"
                 options.write_text("\n".join(flags))
-                jobs[name, setup] = pool.submit(tc.run, tmp / "base", work, args.java, SCENARIOS[name], f"@{options}", args.rounds)
+                jobs[name, setup] = pool.submit(run, tmp / "base", work, args.java, SCENARIOS[name], f"@{options}", args.rounds)
         for name in names:
             runs = {}
             for setup in setups:

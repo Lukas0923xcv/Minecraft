@@ -432,6 +432,7 @@ final class Phase {
         if (rec.held) {
             return;
         }
+        long begin = Engine.STATS ? System.nanoTime() : 0L;
         rec.lock();
         int now = this.now;
         if (Engine.STATS) {
@@ -439,6 +440,9 @@ final class Phase {
         }
         this.scratch.advance(rec, now);
         this.store(rec);
+        if (Engine.STATS) {
+            Engine.holdNanos += System.nanoTime() - begin;
+        }
         rec.held = true;
         this.held.add(rec);
     }

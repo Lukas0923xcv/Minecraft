@@ -48,6 +48,10 @@ public final class Engine implements ModInitializer {
     private static long holds;
     private static long ownOnServerThread;
     private static long eventsOnServerThread;
+    private static long startNanos;
+    private static long tickNanos;
+    private static long finishNanos;
+    static long holdNanos;
 
     @Override
     public void onInitialize() {
@@ -57,8 +61,13 @@ public final class Engine implements ModInitializer {
                 new PrintStream(new FileOutputStream(FileDescriptor.out), true).println("exactmobs stats: " + phases
                     + " phases, " + restarts + " restarts, " + pushes + " mobs pushed, " + leftToVanilla
                     + " left to vanilla, " + holds + " motions needed at once, for " + ownOnServerThread
-                    + " of them the own pushes and in total " + eventsOnServerThread + " events were missing")));
+                    + " of them the own pushes and in total " + eventsOnServerThread + " events were missing; per phase in microseconds: start " + micros(startNanos)
+                    + ", ticks " + micros(tickNanos) + " (of that motions " + micros(holdNanos) + "), finish " + micros(finishNanos))));
         }
+    }
+
+    private static long micros(long nanos) {
+        return nanos / 1000 / Math.max(1, phases);
     }
 
     public static Phase current() {
@@ -72,14 +81,20 @@ public final class Engine implements ModInitializer {
             tick.run();
             return;
         }
+        long begin = System.nanoTime();
         start(level, tickOrder, manager);
+        long started = System.nanoTime();
         int restartsLeft = MAX_RESTARTS;
         source = current == null ? null : new Source(level, tickOrder, manager, restartsLeft);
         try {
             tick.run();
         } finally {
             source = null;
+            long ticked = System.nanoTime();
             stop();
+            startNanos += started - begin;
+            tickNanos += ticked - started;
+            finishNanos += System.nanoTime() - ticked;
         }
     }
 

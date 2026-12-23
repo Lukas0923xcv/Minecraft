@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Time a crowd on this machine in several set-ups of the pack (work in progress, not used by CI).
 
-    python scripts/bench_crowd.py [--count 4000] [--ticks 200] [--profile] [async plain nopush]
+    python scripts/bench_crowd.py [--count 4000] [--ticks 200] [--profile] [async plain nopush exact]
 
 async   the pack with Async and mobcrowd
 plain   without the Async jar, with mobcrowd: every mob ticks on the server thread
 nopush  like plain, but a team rule switches pushing off: what is left cannot be sped up by faster pushes
+exact   like plain, with the exactmobs prototype (exact/)
 
 Unlike test_crowd.py this leaves out -XX:hashCode=2, which gives every object the same identity hash
 and so slows down hash maps that vanilla uses in every mob tick. Run one set-up at a time.
@@ -24,6 +25,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_dashboard  # noqa: E402
 import modrinth as mr  # noqa: E402
 import smoke_test as st  # noqa: E402
 import test_crowd as tc  # noqa: E402
@@ -37,11 +39,13 @@ def bench(tmp: Path, setup: str, args: argparse.Namespace) -> None:
     if setup == "async":
         mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
         shutil.copy2(args.cache / mod["filename"], work / "mods")
+    if setup.startswith("exact"):
+        build_dashboard.build(mr.load_modpack(), args.cache, work / "mods" / "exactmobs.jar", "exact")
     st.set_property(work / "server.properties", "server-port", str(st.free_port()))
     record = tmp / f"{setup}.jfr"
     flags = ["-XX:FlightRecorderOptions:stackdepth=128",
              f"-XX:StartFlightRecording:filename={record},settings=profile,dumponexit=true"] if args.profile else []
-    srv = st.Server([args.java, "-Xms4G", "-Xmx4G", *flags, "-jar", "server.jar", "--nogui"], work, tmp / f"{setup}.log")
+    srv = st.Server([args.java, "-Xms4G", "-Xmx4G", *flags, *args.jvm, "-jar", "server.jar", "--nogui"], work, tmp / f"{setup}.log")
 
     def need(cmd: str, expect: str) -> str:
         m = srv.command(cmd, expect, 600)
@@ -65,6 +69,9 @@ def bench(tmp: Path, setup: str, args: argparse.Namespace) -> None:
     print("RESULT", setup, need(f"tick sprint {args.ticks}", r"Sprint completed.*"), flush=True)
     srv.send("stop")
     srv.proc.wait(timeout=180)
+    for line in srv.lines:
+        if "exactmobs stats" in line:
+            print(line)
     if args.profile:
         report(record, args.java)
 
@@ -94,6 +101,7 @@ def main() -> int:
     ap.add_argument("--count", type=int, default=4000)
     ap.add_argument("--warmup", type=int, default=100)
     ap.add_argument("--ticks", type=int, default=200)
+    ap.add_argument("--jvm", action="append", default=[], help="another JVM option, for example --jvm=-Dexact.threads=2")
     ap.add_argument("--profile", action="store_true")
     args = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="mc-bench-"))
