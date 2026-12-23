@@ -61,6 +61,7 @@ SCENARIOS = {
         "later: execute as @e[type=cow] run ride @s dismount"], "corners"),
 }
 VERIFYING = "-Dmobcrowd.verify=true"
+ENABLED = "-Dmobcrowd.enabled=true"
 VERIFY = ("villager,hoglin,piglin,frog,oak_boat,warden,creaking,shulker,allay", 900, 14, 24, [])
 
 
@@ -126,7 +127,7 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
                     srv.send(cmd.removeprefix("later: "))
         need("tick sprint 60", r"Sprint completed")
         hashes.append(need("crowdtest hash", r"crowdtest hash .*").removeprefix("crowdtest hash "))
-    if prop == VERIFYING:
+    if prop in (VERIFYING, ENABLED):  # verifying switches some shortcuts off, so both
         need("crowdtest race", r"crowdtest race: .*")
     srv.send("stop")
     srv.proc.wait(timeout=180)
@@ -152,7 +153,7 @@ def main() -> int:
 
     tmp = Path(tempfile.mkdtemp(prefix="mc-crowd-"))
     prepare(tmp / "base", args.cache, args.minimal)
-    off, on = "-Dmobcrowd.enabled=false", "-Dmobcrowd.enabled=true"
+    off, on = "-Dmobcrowd.enabled=false", ENABLED
     failed = False
     results = []
     # Server.send prints every command; with three servers at once that is only noise
@@ -179,7 +180,8 @@ def main() -> int:
             m = re.search(r"mobcrowd verify: (\d+) indexed queries, (\d+) neighbours, (\d+) mismatches", checked.result()[1])
             results.append(m.group(0) if m else "FAIL: no verify line")
             failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
-            m = re.search(r"crowdtest race: (\d+) searches during (\d+) moves, (\d+) wrong", checked.result()[1])
+        for run_with_race in [futures[2] for futures in jobs.values()] + ([checked] if checked else []):
+            m = re.search(r"crowdtest race: (\d+) searches during (\d+) moves, (\d+) wrong", run_with_race.result()[1])
             results.append(m.group(0) if m else "FAIL: no race line")
             failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
     print("\n".join(results))
