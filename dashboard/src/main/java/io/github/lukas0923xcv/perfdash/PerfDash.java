@@ -11,6 +11,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Any player toggles the live panel with Sneak + Swap-offhand (Shift+F), /dashboard or the
  * button in the Quick Actions menu (G; data/perfdash/dialog/quick_actions.json). The same menu
- * and /dashboard menu open the pages ({@link Pages}): start page and history.
+ * and /dashboard menu open the pages ({@link Pages}, {@link LagFinder}): start page, history and lag finder.
  * The panel shows load per CPU core and CPU time per workload type (main tick,
  * Async entities, C2ME chunks + lighting, vanilla workers, network, GC/JIT).
  * Vanilla clients need nothing: the panel is drawn with scoreboard-sidebar packets, the pages are vanilla dialogs.
@@ -43,6 +45,9 @@ public final class PerfDash implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("perfdash");
 
     private static final Map<UUID, Integer> VIEWERS = new ConcurrentHashMap<>(); // player -> lines currently shown
+    /** Players with the "Measuring" page open; they get the result as soon as it is there. */
+    private static final Map<UUID, Boolean> WAITING = new ConcurrentHashMap<>();
+    private static LagTimer.Result lastMeasurement;
     private static final History HISTORY = new History();
     private static Sampler sampler;
     private static Recorder recorder;
@@ -89,6 +94,9 @@ public final class PerfDash implements ModInitializer {
             if (sampler != null) sampler.stop();
             if (samplerThread != null) samplerThread.interrupt();
             VIEWERS.clear();
+            WAITING.clear();
+            LagTimer.cancel();
+            lastMeasurement = null;
         });
 
         ServerTickEvents.END_SERVER_TICK.register(PerfDash::onTick);
@@ -104,7 +112,10 @@ public final class PerfDash implements ModInitializer {
                                 .append(" or /dashboard menu.")));
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> VIEWERS.remove(handler.player.getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            VIEWERS.remove(handler.player.getUUID());
+            WAITING.remove(handler.player.getUUID());
+        });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(Commands.literal("dashboard")
@@ -120,11 +131,14 @@ public final class PerfDash implements ModInitializer {
                             return 1;
                         }))
                         .then(Commands.literal("close").executes(ctx -> {
-                            Page.close(ctx.getSource().getPlayerOrException());
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            WAITING.remove(player.getUUID());
+                            Page.close(player);
                             return 1;
                         }))
                         .then(Commands.literal("menu").executes(ctx -> open(ctx.getSource(), startPage(ctx.getSource()))))
                         .then(historyCommand())
+                        .then(lagCommand())
                         // Same panel as chat/console text (works from Crafty's console, used by CI).
                         .then(Commands.literal("print").executes(ctx -> {
                             ctx.getSource().sendSystemMessage(Sidebar.title(packVersion));
@@ -141,7 +155,8 @@ public final class PerfDash implements ModInitializer {
                         .then(Commands.literal("selftest").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
                             String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
                                     Sidebar.title(packVersion), List.of(startPage(ctx.getSource()),
-                                            historyPage(History.Range.TEN_MINUTES), historyPage(History.Range.DAY)));
+                                            historyPage(History.Range.TEN_MINUTES, false), historyPage(History.Range.DAY, true),
+                                            LagFinder.counts(pageTitle("Lag finder"), ctx.getSource().getServer(), true), lagTimePage(true)));
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
                         }))));
@@ -149,11 +164,63 @@ public final class PerfDash implements ModInitializer {
 
     private static LiteralArgumentBuilder<CommandSourceStack> historyCommand() {
         LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("history")
-                .executes(ctx -> open(ctx.getSource(), historyPage(History.Range.TEN_MINUTES)));
+                .executes(ctx -> open(ctx.getSource(), historyPage(History.Range.TEN_MINUTES, false)));
         for (History.Range range : History.Range.values()) {
-            command.then(Commands.literal(range.id).executes(ctx -> open(ctx.getSource(), historyPage(range))));
+            command.then(Commands.literal(range.id).executes(ctx -> open(ctx.getSource(), historyPage(range, false)))
+                    .then(Commands.literal("tests").executes(ctx -> open(ctx.getSource(), historyPage(range, true)))));
         }
         return command;
+    }
+
+    /** Everybody may open these, so that the client does not ask for a confirmation; what is for operators is checked here. */
+    private static LiteralArgumentBuilder<CommandSourceStack> lagCommand() {
+        return Commands.literal("lag")
+                .executes(ctx -> open(ctx.getSource(),
+                        LagFinder.counts(pageTitle("Lag finder"), ctx.getSource().getServer(), isOperator(ctx.getSource()))))
+                .then(Commands.literal("time").executes(ctx -> open(ctx.getSource(), lagTimePage(isOperator(ctx.getSource())))))
+                .then(Commands.literal("measure").executes(ctx -> measure(ctx.getSource())))
+                .then(Commands.literal("tp").then(Commands.argument("dimension", DimensionArgument.dimension())
+                        .then(Commands.argument("place", BlockPosArgument.blockPos()).executes(ctx -> {
+                            if (!isOperator(ctx.getSource())) return operatorsOnly(ctx.getSource());
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            Page.close(player);
+                            if (LagFinder.teleport(player, DimensionArgument.getDimension(ctx, "dimension"),
+                                    BlockPosArgument.getBlockPos(ctx, "place"))) return 1;
+                            ctx.getSource().sendFailure(Component.literal("There is no safe place to stand near there."));
+                            return 0;
+                        }))));
+    }
+
+    private static Page lagTimePage(boolean operator) {
+        return LagFinder.measured(pageTitle("Lag finder"), lastMeasurement, operator);
+    }
+
+    private static int measure(CommandSourceStack source) {
+        if (!isOperator(source)) return operatorsOnly(source);
+        ServerPlayer player = source.getPlayer();
+        UUID id = player == null ? null : player.getUUID();
+        MinecraftServer server = source.getServer();
+        LagTimer.start(LagFinder.SECONDS, result -> {
+            lastMeasurement = result;
+            WAITING.forEach((uuid, ignored) -> {
+                ServerPlayer waiting = server.getPlayerList().getPlayer(uuid);
+                if (waiting != null) lagTimePage(true).show(waiting);
+            });
+            WAITING.clear();
+            if (id == null) lagTimePage(true).toText().forEach(line -> source.sendSystemMessage(Component.literal(line)));
+        });
+        open(source, lagTimePage(true));
+        if (id != null) WAITING.put(id, true); // after open(), which stops the waiting for another page
+        return 1;
+    }
+
+    private static boolean isOperator(CommandSourceStack source) {
+        return Commands.<CommandSourceStack>hasPermission(Commands.LEVEL_GAMEMASTERS).test(source);
+    }
+
+    private static int operatorsOnly(CommandSourceStack source) {
+        source.sendFailure(Component.literal("Only operators can do that."));
+        return 0;
     }
 
     private static Page startPage(CommandSourceStack source) {
@@ -162,8 +229,8 @@ public final class PerfDash implements ModInitializer {
                 player != null && VIEWERS.containsKey(player.getUUID()));
     }
 
-    private static Page historyPage(History.Range range) {
-        return Pages.history(pageTitle("History"), HISTORY, range);
+    private static Page historyPage(History.Range range, boolean tests) {
+        return Pages.history(pageTitle("History"), HISTORY, range, tests);
     }
 
     private static Component pageTitle(String name) {
@@ -173,8 +240,10 @@ public final class PerfDash implements ModInitializer {
     /** Players get the page on screen, the console as text. */
     private static int open(CommandSourceStack source, Page page) {
         ServerPlayer player = source.getPlayer();
-        if (player != null) page.show(player);
-        else page.toText().forEach(line -> source.sendSystemMessage(Component.literal(line)));
+        if (player != null) {
+            WAITING.remove(player.getUUID());
+            page.show(player);
+        } else page.toText().forEach(line -> source.sendSystemMessage(Component.literal(line)));
         return 1;
     }
 
@@ -223,6 +292,7 @@ public final class PerfDash implements ModInitializer {
 
     private static void onTick(MinecraftServer server) {
         if (recorder != null) recorder.onTick();
+        LagTimer.onTick(server.getTickTimesNanos()[(server.getTickCount() + 99) % 100]);
         if (server.getTickCount() % refreshTicks != 0) return;
 
         long now = System.nanoTime();

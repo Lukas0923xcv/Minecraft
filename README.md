@@ -83,7 +83,8 @@ The types are:
 current numbers, the two busiest types of work and the tick time of the last 10 minutes. From there, **History**
 shows graphs of TPS, tick time, CPU, memory, mobs and players over the last 10 minutes, hour or 24 hours. Point
 at a column to see its time and values. Empty columns mean that the server was off, or paused because nobody
-was online.
+was online. Times with a load test such as `/mobtest` are gray and left out of the numbers until you click
+**Show load tests**.
 
 The pages are vanilla dialogs, so they work without a client mod. They can't update themselves: click Refresh, or
 use the live panel. In the Crafty console, `dashboard menu` and `dashboard history 1h` print them as text.
@@ -96,6 +97,22 @@ if a load test ran at that time. TPS and tick times are empty while the server i
 
 What it costs with nobody looking, measured with 4,700 mobs on 4 cores: less than 0.1 ms every 10 seconds on the
 main thread to count the mobs, and about 1 ms per second on the sampler thread. Opening a page takes less than 1 ms.
+
+### Lag finder
+
+**G** > **Dashboard** > **Lag finder**, or `/dashboard lag`, shows what keeps the server busy:
+
+* **How many**: which kinds of mobs, items and block entities there are, and the chunks with the most of them.
+  Block entities that Lithium lets sleep, such as idle hoppers, cost nothing and are left out.
+* **How long it takes**: how many milliseconds per tick each kind and chunk needs. An operator starts it with
+  **Measure** (`/dashboard lag measure`); it runs for 10 seconds and then opens the result. Async ticks mobs on
+  several cores and the times are added up, so they can be longer than the tick itself.
+
+Operators see the chunks with a place to click, which teleports them to the nearest spot above or below where they
+can stand. Other players only see the kinds, because places give away bases. Redstone, plant growth and
+chunk loading are not in the list.
+
+Without a measurement, the lag finder costs one or two checks of a variable per mob and block entity.
 
 ### More about the live panel
 

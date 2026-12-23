@@ -189,6 +189,35 @@ def check_history(srv: Server) -> list[str]:
     return problems
 
 
+def check_lag_finder(srv: Server) -> list[str]:
+    """Spawners and a mob in one chunk: both must be found, counted and timed.
+
+    In the void between the islands of the End, so that no other mobs or dungeons get into the lists."""
+    end = "execute in minecraft:the_end run "
+    srv.command(end + "forceload add 600 600", r"(?i)forceload|marked|chunks", 60)
+    srv.command(end + "fill 592 200 592 607 200 599 spawner", r"Successfully filled 128", 30)
+    srv.command(end + 'summon minecraft:pig 600 202 600 {NoAI:1b,NoGravity:1b,Tags:["lagtest"]}', r"Summoned", 20)
+    problems = []
+    if not srv.command("dashboard lag", r"pig +1 ", 20):
+        problems.append("/dashboard lag does not list the mob")
+    mark = len(srv.lines)
+    srv.send("dashboard lag measure")
+    # Lithium puts idle hoppers to sleep, which takes away their position in the middle of a tick.
+    srv.command(end + "fill 592 200 600 607 200 607 hopper", r"Successfully filled 128", 30)
+    srv.wait_for(r"Measured at .* A tick took", 40, mark)
+    time.sleep(1)
+    page = [l.split("System chat: ", 1)[1] for l in srv.lines[mark:] if "System chat: " in l]
+    for expected in (r"mob spawner +128 +\d+\.\d\d", r"pig +1 +\d+\.\d\d"):
+        if not any(re.match(expected, l) for l in page):
+            problems.append(f"/dashboard lag measure has no line like {expected}")
+    if problems:
+        print("\n".join(page))
+    srv.command("kill @e[tag=lagtest]", r"Killed", 20)
+    srv.command(end + "fill 592 200 592 607 200 607 air", r"Successfully filled", 30)
+    srv.command(end + "forceload remove 600 600", r"(?i)forceload|marked|chunks", 30)
+    return problems
+
+
 def forceload(srv: Server):
     srv.command("forceload add -64 -64 63 63", r"(?i)forceload|marked|chunks", 60)
     time.sleep(5)
@@ -373,6 +402,7 @@ def main() -> int:
         if not title or not args.zip.stem.endswith(f"-{title.group(1)}"):
             problems.append(f"/dashboard print does not show the pack version of {args.zip.name}: {panel}")
         report += ["", "Dashboard at idle (`/dashboard print`):", "", "```"] + panel + ["```"]
+        problems += check_lag_finder(srv)  # before the selftest, which checks the page with the result too
         st = srv.command("dashboard selftest", r"perfdash selftest OK.*", 20)
         if not st:
             problems.append("/dashboard selftest failed (see the log)")

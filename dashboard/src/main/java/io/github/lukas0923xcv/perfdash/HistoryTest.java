@@ -38,7 +38,7 @@ final class HistoryTest {
         }
         history.add(sample(MIDNIGHT + 120, Double.NaN)); // paused
 
-        Series fine = history.series(Range.TEN_MINUTES, Metric.TPS, MIDNIGHT + 125);
+        Series fine = history.series(Range.TEN_MINUTES, Metric.TPS, MIDNIGHT + 125, false);
         int last = History.COLUMNS - 1;
         check(fine.startTime() + 10L * last == MIDNIGHT + 120, "last column is the newest sample");
         check(Double.isNaN(fine.average()[last]), "a pause has no TPS");
@@ -46,12 +46,20 @@ final class HistoryTest {
         check(fine.average()[last - 9] == 12 && fine.average()[last - 8] == 20, "one column per sample");
         check(Double.isNaN(fine.average()[last - 13]), "nothing before the first sample");
 
-        Series hour = history.series(Range.HOUR, Metric.TPS, MIDNIGHT + 125);
+        Series hour = history.series(Range.HOUR, Metric.TPS, MIDNIGHT + 125, false);
         check(Math.abs(hour.average()[last - 2] - (5 * 20 + 12) / 6.0) < 0.001, "a minute is the average of its samples");
         check(hour.worst()[last - 2] == 12, "the lowest TPS of a minute is kept");
-        check(history.series(Range.HOUR, Metric.MSPT, MIDNIGHT + 125).worst()[last - 1] == 90, "the slowest tick is kept");
+        check(history.series(Range.HOUR, Metric.MSPT, MIDNIGHT + 125, false).worst()[last - 1] == 90, "the slowest tick is kept");
 
-        Series later = history.series(Range.TEN_MINUTES, Metric.TPS, MIDNIGHT + 7200);
+        history.add(new Sample(MIDNIGHT + 130, 5, 200, 400, 150, 40, 2048, 6144, 9999, 9999, 30, 1, true));
+        for (Metric metric : List.of(Metric.MOBS, Metric.TPS, Metric.MSPT)) {
+            Series without = history.series(Range.HOUR, metric, MIDNIGHT + 135, false);
+            Series with = history.series(Range.HOUR, metric, MIDNIGHT + 135, true);
+            check(without.hiddenTest()[last] && !without.hiddenTest()[last - 1], "a load test is marked");
+            check(without.overallWorst() != with.overallWorst(), "a load test does not count unless asked for: " + metric);
+        }
+
+        Series later = history.series(Range.TEN_MINUTES, Metric.TPS, MIDNIGHT + 7200, false);
         check(Double.isNaN(later.latest()), "old columns do not come back when the ring wraps around");
     }
 
