@@ -49,8 +49,11 @@ import java.util.UUID;
  * at the same count. So the second part starts with the mobs already bunched up and looks
  * for the count that holds the target for HOLD_WINDOWS even then.
  *
- * Mobs in a cage push each other, so the cost grows faster than the count. Steps are
- * therefore limited to +50%, and a step far over the target is cut short.
+ * Mobs in a cage push each other, so the cost grows with the square of the count, in bad
+ * cases with its cube. A step therefore grows the count by at most the square root of the room
+ * left and never more than MAX_GROWTH: even a cubic cost then stays within MAX_GROWTH times the
+ * target. Steps far under or far over the target are cut short. The second part never is,
+ * unless it fails, so its results stay comparable between versions.
  */
 final class MobTest {
     private static final String TAG = "perfdash_mobtest";
@@ -63,6 +66,10 @@ final class MobTest {
     private static final int SPAWNS_PER_TICK = 100;
     private static final int SETTLE_TICKS = 60;
     private static final int MEASURE_TICKS = 100;
+    private static final int QUICK_SETTLE_TICKS = 20;  // while far under the target
+    private static final int QUICK_MEASURE_TICKS = 40;
+    private static final double QUICK_SHARE = 1.0 / 3; // of the target tick time
+    private static final double MAX_GROWTH = 3;
     private static final int HOLD_WINDOWS = 18; // of MEASURE_TICKS each: 90 s at 20 TPS
     private static final int GUARD_TICKS = 10;
     private static final double GUARD_FACTOR = 3;
@@ -234,7 +241,7 @@ final class MobTest {
             player.teleportTo(level, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, Set.of(),
                     returnYaw, returnPitch, true);
         }
-        say(ChatFormatting.GOLD, "Mob test started: %s until TPS drops below %d, at most %d mobs. Takes 5 to 10 minutes. Stop: mobtest stop",
+        say(ChatFormatting.GOLD, "Mob test started: %s until TPS drops below %d, at most %d mobs. Usually takes 2 to 5 minutes. Stop: mobtest stop",
                 mobName, targetTps, maxMobs);
     }
 
@@ -250,10 +257,11 @@ final class MobTest {
         }
 
         recent[phaseTicks % GUARD_TICKS] = nanos;
+        double median = Double.MAX_VALUE;
         if (phaseTicks > GUARD_TICKS && goal > 0) {
             long[] sorted = recent.clone();
             Arrays.sort(sorted);
-            double median = sorted[GUARD_TICKS / 2] / 1e6;
+            median = sorted[GUARD_TICKS / 2] / 1e6;
             if (median > GUARD_FACTOR * targetMspt) {
                 Sample sample = new Sample(goal, median, 1000 / median);
                 if (holding) holdFailed(sample);
@@ -263,18 +271,22 @@ final class MobTest {
         }
 
         if (phase == Phase.SETTLE) {
-            if (phaseTicks >= SETTLE_TICKS) {
+            boolean quick = !holding && phaseTicks >= QUICK_SETTLE_TICKS && median < QUICK_SHARE * targetMspt;
+            if (quick || phaseTicks >= SETTLE_TICKS) {
                 enter(holding ? Phase.HOLD : Phase.MEASURE);
                 startWindow();
             }
             return;
         }
         measuredNanos += nanos;
-        if (phaseTicks % MEASURE_TICKS != 0) return;
-        double mspt = measuredNanos / 1e6 / MEASURE_TICKS;
-        double wallTps = MEASURE_TICKS / ((System.nanoTime() - measureStart) / 1e9);
+        boolean early = phase == Phase.MEASURE && phaseTicks == QUICK_MEASURE_TICKS;
+        if (!early && phaseTicks % MEASURE_TICKS != 0) return;
+        int ticks = early ? QUICK_MEASURE_TICKS : MEASURE_TICKS;
+        double mspt = measuredNanos / 1e6 / ticks;
+        double wallTps = ticks / ((System.nanoTime() - measureStart) / 1e9);
         // After a slow step the server catches up with faster ticks, so wall time alone can read too high.
         Sample sample = new Sample(goal, mspt, Math.min(20, Math.min(wallTps, 1000 / mspt)));
+        if (early && (mspt >= QUICK_SHARE * targetMspt || sample.tps < targetTps)) return;
         if (phase == Phase.MEASURE) {
             evaluate(sample);
         } else {
@@ -348,7 +360,7 @@ final class MobTest {
             else bad = sample;
 
             if (bad == null && goal < maxMobs) {
-                double factor = Math.clamp(Math.sqrt(targetMspt / sample.mspt), 1.1, 1.5);
+                double factor = Math.clamp(Math.sqrt(targetMspt / sample.mspt), 1.1, MAX_GROWTH);
                 goal = Math.min(maxMobs, (int) Math.ceil(goal * factor / 10) * 10);
             } else if (bad == null || bad.mobs - good.mobs <= Math.max(10, bad.mobs / 10)) {
                 if (good.mobs == 0) {
@@ -441,7 +453,7 @@ final class MobTest {
         say(ChatFormatting.RED, "Mob test ended early: %s", reason);
         if (good != null && good.mobs > 0) {
             say(ChatFormatting.RED, "Highest count above %d TPS so far: %d%s.", targetTps, good.mobs,
-                    holding ? "" : ", spread out and only measured for 5 seconds");
+                    holding ? "" : ", spread out and only measured for a few seconds");
         }
     }
 

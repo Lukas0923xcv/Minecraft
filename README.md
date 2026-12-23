@@ -108,10 +108,11 @@ rights and works in game and in the Crafty console:
 | `mobtest stop` | stops and cleans up |
 
 It builds an 11×11 glass cage in the air above you (y=150 or higher), teleports you in, and adds mobs in
-steps of at most +50%, measuring each for 5 seconds, until a step misses the target. Then it starts over with
+steps until one misses the target. Far below the target the steps are short and at most triple the count; closer
+to it they get smaller and are measured for 5 seconds. Then it starts over with
 new mobs that are already bunched up in the corners, and looks for the count that holds the target for
 90 seconds even then. At the end it prints both numbers, removes the mobs and the cage, and puts you back.
-A run takes 5 to 10 minutes. From the console with several players online, use `execute as <player> run mobtest`.
+A run usually takes 2 to 5 minutes. From the console with several players online, use `execute as <player> run mobtest`.
 
 The second number is the one to plan with. In tests on 4 cores, 1,780 zombified piglins ran at about 33 ms per tick
 for three minutes, then bunched up in the corners by themselves and stayed at 130 ms, at the same count.
