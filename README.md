@@ -38,7 +38,7 @@ Every player can open a live load panel in the sidebar on the right of the scree
   sneaking, F opens the dashboard and does not swap your hands. Without sneaking, F swaps hands as usual.
   Pressing both keys at the same moment works too. If you changed the keys in Options > Controls, use
   your own keys; the message on join shows them.
-* Or press **G** (Quick Actions) and click **Dashboard**. You can change this key in Options > Controls too.
+* Or press **G** (Quick Actions) and click **Live panel on/off**. You can change this key in Options > Controls too.
 * Or type **`/dashboard`**. In the Crafty console, use **`dashboard print`** to get the same panel as text.
 
 ```
@@ -76,6 +76,28 @@ The types are:
 * **Network**: Netty IO (VMP)
 * **GC / JIT**: JVM-internal garbage collector and JIT compiler
 * **Other**: spark, Chunky, misc. threads
+
+### Pages: start page and history
+
+**G** > **Dashboard**, or `/dashboard menu`, opens the start page: one sentence on how the server is doing, the
+current numbers, the two busiest types of work and the tick time of the last 10 minutes. From there, **History**
+shows graphs of TPS, tick time, CPU, memory, mobs and players over the last 10 minutes, hour or 24 hours. Point
+at a column to see its time and values. Empty columns mean that the server was off, or paused because nobody
+was online.
+
+The pages are vanilla dialogs, so they work without a client mod. They can't update themselves: click Refresh, or
+use the live panel. In the Crafty console, `dashboard menu` and `dashboard history 1h` print them as text.
+
+The numbers are saved every 10 seconds to `perfdash/history/<UTC day>.csv` in the server folder, so the graphs
+survive a restart. Files older than 14 days are deleted. Columns:
+`time,tps,mspt,mspt_max,cpu,cpu_host,heap_used,heap_max,mobs,entities,chunks,players,test`, with `time` in Unix
+seconds, `cpu` in percent of one core, `cpu_host` in percent of the whole machine and memory in MiB. `test` is 1
+if a load test ran at that time. TPS and tick times are empty while the server is paused.
+
+What it costs with nobody looking, measured with 4,700 mobs on 4 cores: less than 0.1 ms every 10 seconds on the
+main thread to count the mobs, and about 1 ms per second on the sampler thread. Opening a page takes less than 1 ms.
+
+### More about the live panel
 
 `dashboard print` has the same layout, plus the exact percentage per core.
 

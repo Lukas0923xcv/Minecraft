@@ -54,9 +54,10 @@ final class Pages {
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(2).toList();
         for (Map.Entry<Sampler.Workload, Double> e : loads) {
             busiest.text(Sidebar.typeName(e.getKey()) + " ", ChatFormatting.GRAY)
-                    .text(decimal(e.getValue() / 100), ChatFormatting.WHITE).text(" cores   ", ChatFormatting.GRAY);
+                    .text(decimal(e.getValue() / 100), ChatFormatting.WHITE).text("  ", ChatFormatting.GRAY);
         }
-        if (loads.isEmpty()) busiest.text("nothing, the server is idle", ChatFormatting.GRAY);
+        // The unit stands once at the end: two long names with one each don't fit on a line.
+        busiest.text(loads.isEmpty() ? "nothing, the server is idle" : "cores", ChatFormatting.GRAY);
         page.line(busiest).blank();
 
         chart(page, history.series(Range.TEN_MINUTES, Metric.MSPT, epoch()));

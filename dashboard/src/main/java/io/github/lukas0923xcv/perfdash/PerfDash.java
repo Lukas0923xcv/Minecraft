@@ -100,8 +100,8 @@ public final class PerfDash implements ModInitializer {
                         .append(Component.empty().withStyle(ChatFormatting.GRAY)
                                 .append(Component.keybind("key.sneak")).append(" + ")
                                 .append(Component.keybind("key.swapOffhand"))
-                                .append(", the button under ").append(Component.keybind("key.quickActions"))
-                                .append(" or /dashboard toggles the server load dashboard.")));
+                                .append(" shows the server load. Graphs and more: ").append(Component.keybind("key.quickActions"))
+                                .append(" or /dashboard menu.")));
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> VIEWERS.remove(handler.player.getUUID()));
