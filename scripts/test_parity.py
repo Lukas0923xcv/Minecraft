@@ -348,6 +348,7 @@ def main() -> int:
     ap.add_argument("--sort-chunks", action="store_true", help="tick chunks in the same order on all sides (C2ME changes it)")
     ap.add_argument("--simulation-distance", type=int, help="on all sides (default: the pack's)")
     ap.add_argument("--ticks", type=int, help="stop after this many ticks, to look at the first difference")
+    ap.add_argument("--every", type=int, help="record the state every so many ticks (default: set per scenario)")
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
     ap.add_argument("--cache", type=Path, default=mr.ROOT / ".cache")
     ap.add_argument("--stats", type=int, metavar="N", help="compare averages over N runs per side instead of tick by tick")
@@ -358,6 +359,8 @@ def main() -> int:
     if args.stats and not args.names:
         args.names = [n for n, s in SCENARIOS.items() if s.measure]
     names = args.names or [n for n, s in SCENARIOS.items() if args.all or s.core]
+    if args.every:
+        SCENARIOS.update({n: replace(s, every=args.every) for n, s in SCENARIOS.items()})
     if unknown := [n for n in names if n not in SCENARIOS]:
         raise SystemExit(f"unknown scenario {unknown}, there are {', '.join(SCENARIOS)}")
 
