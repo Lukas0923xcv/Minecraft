@@ -61,7 +61,6 @@ final class MobTest {
     private static final int HEIGHT = 5;       // inside height
     private static final int MIN_CAGE_Y = 150; // above terrain and the Nether roof
     private static final int FIRST_STEP = 100;
-    private static final int DEFAULT_MAX = 20000;
     private static final int HIGHEST_MAX = 100000;
     private static final int SPAWNS_PER_TICK = 100;
     private static final int SETTLE_TICKS = 60;
@@ -111,7 +110,7 @@ final class MobTest {
     private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registries) {
         dispatcher.register(Commands.literal("mobtest")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(ctx -> start(ctx.getSource(), 15, DEFAULT_MAX, EntityTypes.ZOMBIFIED_PIGLIN))
+                .executes(ctx -> start(ctx.getSource(), Settings.mobTestTps(), Settings.mobTestMaximum(), EntityTypes.ZOMBIFIED_PIGLIN))
                 .then(Commands.literal("stop").executes(ctx -> {
                     if (current == null) {
                         ctx.getSource().sendFailure(Component.literal("No mob test is running."));
@@ -122,7 +121,7 @@ final class MobTest {
                 }))
                 .then(Commands.argument("tps", IntegerArgumentType.integer(2, 19))
                         .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tps"),
-                                DEFAULT_MAX, EntityTypes.ZOMBIFIED_PIGLIN))
+                                Settings.mobTestMaximum(), EntityTypes.ZOMBIFIED_PIGLIN))
                         // No range here: with the mob name as the other option, Minecraft would only say
                         // "Incorrect argument". start() names the allowed range.
                         .then(Commands.argument("max", IntegerArgumentType.integer())
@@ -134,7 +133,7 @@ final class MobTest {
                                                 ResourceArgument.getSummonableEntityType(ctx, "mob").value()))))
                         .then(Commands.argument("mob", ResourceArgument.resource(registries, Registries.ENTITY_TYPE))
                                 .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tps"),
-                                        DEFAULT_MAX, ResourceArgument.getSummonableEntityType(ctx, "mob").value())))));
+                                        Settings.mobTestMaximum(), ResourceArgument.getSummonableEntityType(ctx, "mob").value())))));
     }
 
     private static int start(CommandSourceStack source, int targetTps, int maxMobs, EntityType<?> type) {
