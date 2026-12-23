@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -29,6 +31,8 @@ abstract class AreaTest extends LoadTest {
     static final String TAG = "perfdash_loadtest";
     static final Block BED = Blocks.BED.white();
     static final int SIZE = 48;
+    static final int ROOM = 11;
+    static final int ROOM_CORNER = 18;
     private static final TicketType TICKET = new TicketType(TicketType.NO_TIMEOUT,
             TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
 
@@ -120,6 +124,25 @@ abstract class AreaTest extends LoadTest {
         }
     }
 
+    /** A closed glass room in the middle, 11x11 inside and this high. */
+    final void room(int floor, int height) {
+        for (int x = -1; x <= ROOM; x++) {
+            for (int z = -1; z <= ROOM; z++) {
+                boolean wall = x == -1 || z == -1 || x == ROOM || z == ROOM;
+                for (int y = 0; y <= height + 1; y++) {
+                    if (wall || y == 0 || y == height + 1) site.place(at(floor, ROOM_CORNER + x, y, ROOM_CORNER + z), Blocks.GLASS.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /** Somewhere in that room, on its floor. The margin is the distance from the walls. */
+    final Vec3 inRoom(int floor, double height, double margin) {
+        BlockPos corner = at(floor, ROOM_CORNER, 0, ROOM_CORNER);
+        double reach = ROOM - 2 * margin;
+        return new Vec3(corner.getX() + margin + random.nextDouble() * reach, corner.getY() + height, corner.getZ() + margin + random.nextDouble() * reach);
+    }
+
     // ---- the parts of LoadTest that are the same for all of them
 
     @Override
@@ -151,7 +174,7 @@ abstract class AreaTest extends LoadTest {
         if (entity instanceof Mob) {
             if (reason == EntitySpawnReason.NATURAL) return false;
             entity.addTag(TAG);
-        } else if (entity instanceof ItemEntity item && item.getOwner() == null) {
+        } else if (entity instanceof ExperienceOrb || entity instanceof ItemEntity item && item.getOwner() == null) {
             entity.addTag(TAG);
         }
         return true;

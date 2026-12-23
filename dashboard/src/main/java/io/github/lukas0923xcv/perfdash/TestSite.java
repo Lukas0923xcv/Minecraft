@@ -26,7 +26,7 @@ import java.util.Set;
 record TestSite(ServerLevel level, BlockPos min, BlockPos max) {
     private static final String FILE = "perfdash-loadtest.properties";
     /** Every block a test places. Others, put there by a player during a test, stay. */
-    private static final Set<Block> TEST_BLOCKS = Set.of(Blocks.GLASS, Blocks.HOPPER, Blocks.REPEATER, Blocks.REDSTONE_WIRE,
+    private static final Set<Block> TEST_BLOCKS = Set.of(Blocks.GLASS, Blocks.HOPPER, Blocks.BARREL, Blocks.REPEATER, Blocks.REDSTONE_WIRE,
             Blocks.FLETCHING_TABLE, AreaTest.BED);
     /** No drops, no reactions of the neighbours. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;

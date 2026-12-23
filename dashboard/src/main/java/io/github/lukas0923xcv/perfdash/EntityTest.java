@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -200,6 +202,59 @@ abstract class EntityTest extends AreaTest {
             ItemEntity item = droppedItem(this, index / perFloor(), new ItemStack(Items.GOLDEN_SWORD));
             item.setUnlimitedLifetime(); // the test can take longer than the 5 minutes until they vanish
             return item;
+        }
+    }
+
+    /** Orbs that can't merge, because each has another value. Each one looks for partners in the crowd again and again. */
+    static final class Orbs extends EntityTest {
+        Orbs(CommandSourceStack source, int targetTps, int max) {
+            super(source, targetTps, max);
+        }
+
+        @Override
+        String scenario() {
+            return "orbs";
+        }
+
+        @Override
+        String unit() {
+            return "XP orbs";
+        }
+
+        @Override
+        String singular() {
+            return "XP orb";
+        }
+
+        @Override
+        String description() {
+            return "XP orbs of different values in a room of 11x11 blocks, so none of them merge";
+        }
+
+        @Override
+        int perTick() {
+            return 100;
+        }
+
+        @Override
+        int floorHeight() {
+            return 5;
+        }
+
+        @Override
+        int perFloor() {
+            return max;
+        }
+
+        @Override
+        void buildFloor(int floor) {
+            room(floor, 3);
+        }
+
+        @Override
+        Entity create(int index) {
+            Vec3 pos = inRoom(0, 1.5, 0.5);
+            return new ExperienceOrb(level, pos.x, pos.y, pos.z, index + 1);
         }
     }
 
