@@ -141,7 +141,10 @@ class Side:
         self.ask("tick sprint 2", "Sprint completed")  # lets the killed entities disappear and the chunks settle
         self.ask(f"probe begin {seed}", "probe begin")
         mark = len(self.srv.lines)
-        self.commands(scenario.build, x)
+        # A player ticks even while the game is frozen, and nobody controls for how many ticks, so it joins in tick 0 of the run
+        player = [cmd for cmd in scenario.build if cmd.startswith(("player: ", "probe join"))]
+        self.commands([cmd for cmd in scenario.build if cmd not in player], x)
+        self.commands(player, x, "probe at 0 ")
         self.ask("seed", r"Seed")
         if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line)]:
             raise RuntimeError(f"{self.side} {name}: a build command failed: {bad[0]}")
@@ -150,6 +153,8 @@ class Side:
             self.commands(commands, x, f"probe at {tick} ")
         self.ask(f"probe run {files} {scenario.ticks} {scenario.every} {x - r} -63 {-r} {x + r + 15} {-60 + scenario.height} {r + 15}",
                  "Sprint completed")
+        if bad := [line for line in self.srv.lines[mark:] if BAD_ANSWER.search(line) and "No entity was found" not in line]:
+            raise RuntimeError(f"{self.side} {name}: a command failed: {bad[0]}")
         self.ask(f"forceload remove {area}", r"(?i)force.?load|no chunks")
         out = {}
         for kind in ("trace", "blocks", "state"):

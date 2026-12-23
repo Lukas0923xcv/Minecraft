@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
@@ -205,7 +206,10 @@ public final class Probe {
     private static CompoundTag nbt(Entity entity) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
         entity.saveWithoutId(output);
-        return output.buildResult();
+        CompoundTag tag = output.buildResult();
+        // Async keeps the attributes in another kind of map, so they are saved in another order. The order has no meaning.
+        tag.getList("attributes").ifPresent(list -> list.sort(Comparator.comparing(Tag::toString)));
+        return tag;
     }
 
     private static List<BlockEntity> blockEntities(ServerLevel level) {
