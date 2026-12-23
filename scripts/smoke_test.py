@@ -163,7 +163,7 @@ def dashboard_print(srv: Server) -> list[str]:
             if LOG_LINE.match(l) and "Server thread/INFO" in l]
 
 
-def load_test(srv: Server, report: list[str], entities: int, chunky_radius: int):
+def load_test(srv: Server, report: list[str], problems: list[str], entities: int, chunky_radius: int):
     report += ["", "## Load test", ""]
     srv.command("time set day", r"Set the time")
     srv.command("forceload add -64 -64 63 63", r"(?i)forceload|marked|chunks", 60)
@@ -195,7 +195,10 @@ def load_test(srv: Server, report: list[str], entities: int, chunky_radius: int)
     tick_lines = [LOG_LINE.sub("", l).strip() for l in srv.lines[q_mark:] if re.search(r"(?i)tick|percentile|ms", l)]
 
     report += ["### Entity load", "", "```"] + [LOG_LINE.sub("", l).strip() for l in stats] + tps_lines + tick_lines + ["```"]
-    report += ["", "In-game dashboard (`/dashboard print`) under entity load:", "", "```"] + dashboard_print(srv) + ["```"]
+    panel = dashboard_print(srv)
+    if not any("Mobs" in l for l in panel):
+        problems.append(f"/dashboard print shows no Mobs load under entity load: {panel}")
+    report += ["", "In-game dashboard (`/dashboard print`) under entity load:", "", "```"] + panel + ["```"]
 
     # Chunk generation throughput (C2ME + ScalableLux)
     srv.send("kill @e[type=!minecraft:player]")
@@ -302,7 +305,7 @@ def main() -> int:
                                  for l in srv.lines[-20:] if re.search(r"(?i)async|thread|entit|TPS|⚡", l)] + ["```"]
         time.sleep(2)  # let the dashboard sampler take two samples
         panel = dashboard_print(srv)
-        if not any("Main tick" in l for l in panel) or not any("Entities" in l for l in panel):
+        if not any(re.search(r"Cores +\d+\.\d / \d+", l) for l in panel) or not any(re.search(r"TPS \d+\.\d +MSPT \d+\.\d", l) for l in panel):
             problems.append(f"/dashboard print did not render the panel: {panel}")
         report += ["", "Dashboard at idle (`/dashboard print`):", "", "```"] + panel + ["```"]
         st = srv.command("dashboard selftest", r"perfdash selftest OK.*", 20)
@@ -311,7 +314,7 @@ def main() -> int:
         else:
             report += ["", st.group(0)]
         if args.load_test:
-            load_test(srv, report, args.entities, args.chunky_radius)
+            load_test(srv, report, problems, args.entities, args.chunky_radius)
         srv.send("stop")
 
     try:

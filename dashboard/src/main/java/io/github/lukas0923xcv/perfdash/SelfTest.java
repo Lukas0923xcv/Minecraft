@@ -3,7 +3,6 @@ package io.github.lukas0923xcv.perfdash;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
@@ -24,7 +23,7 @@ final class SelfTest {
     private SelfTest() {
     }
 
-    static String run(MinecraftServer server, List<Component> panel) {
+    static String run(MinecraftServer server, List<Sidebar.Line> panel) {
         List<Packet<?>> packets = new ArrayList<>();
         packets.addAll(Sidebar.showPackets(panel, Sidebar.title()));
         packets.addAll(Sidebar.updatePackets(panel.subList(0, Math.max(1, panel.size() - 3)), panel.size(), Sidebar.title()));
