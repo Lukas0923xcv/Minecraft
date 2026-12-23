@@ -99,6 +99,9 @@ def build(pack: dict, cache: Path, out_jar: Path, mod: str = "dashboard") -> Pat
                     target.write_bytes(zf.read(n))
                     cp.append(target)
 
+        if mod == "crowd/test":
+            cp.append(build(pack, cache, work / "crowd.jar", "crowd"))
+
         sources = sorted(str(p) for p in (src / "java").rglob("*.java"))
         classes = work / "classes"
         cmd = [javac(), "--release", str(mc["java"]), "-proc:none", "-encoding", "UTF-8", "-nowarn",

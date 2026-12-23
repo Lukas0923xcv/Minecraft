@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code crowdtest spawn <count> <size> <mob>[,<mob>...]} fills a size x size cage at 0/-59/0.
  * {@code crowdtest corners ...} does the same with all mobs squeezed into the four corners.
  * {@code crowdtest hash} prints a hash over the exact position, motion, health and random state of all of them.
+ * {@code crowdtest race} searches while other threads move mobs, see {@link Race}.
  */
 public final class CrowdTest implements ModInitializer {
     private static final int FIRST_ID = 1_000_000;
@@ -45,6 +46,7 @@ public final class CrowdTest implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
             Commands.literal("crowdtest")
                 .then(Commands.literal("hash").executes(CrowdTest::hash))
+                .then(Commands.literal("race").executes(CrowdTest::race))
                 .then(Commands.literal("spawn")
                     .then(Commands.argument("count", IntegerArgumentType.integer(1))
                         .then(Commands.argument("size", IntegerArgumentType.integer(1))
@@ -87,6 +89,16 @@ public final class CrowdTest implements ModInitializer {
     private static double place(SplittableRandom places, boolean corners) {
         double place = places.nextDouble();
         return !corners ? place : place < 0.5 ? place * 0.1 : 1 - (1 - place) * 0.1;
+    }
+
+    private static int race(CommandContext<CommandSourceStack> context) {
+        try {
+            String line = Race.run(context.getSource().getLevel());
+            context.getSource().sendSuccess(() -> Component.literal(line), false);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return 1;
     }
 
     private static int hash(CommandContext<CommandSourceStack> context) {
