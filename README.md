@@ -242,7 +242,8 @@ Details, rollback and what is kept: [`UPDATING.md`](UPDATING.md).
 
 ### Run saved scripts from Crafty
 
-[crafty/](crafty/README.md) adds a Scripts tab to Crafty: drag in text files with commands, click Run.
+[crafty/](crafty/README.md) adds two tabs to Crafty: Scripts runs text files with commands, and Performance shows graphs,
+warnings and checked backups.
 
 ## Thread tuning
 
@@ -366,7 +367,7 @@ crowd/                    source of the mobcrowd mod; crowd/test is its test hel
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
-crafty/                   Scripts tab for Crafty (installer, not part of the pack)
+crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
 .github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR)
 ```
