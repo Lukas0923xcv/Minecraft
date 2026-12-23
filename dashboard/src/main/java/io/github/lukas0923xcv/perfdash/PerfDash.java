@@ -155,7 +155,7 @@ public final class PerfDash implements ModInitializer {
                         .then(Commands.literal("selftest").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
                             String result = SelfTest.run(ctx.getSource().getServer(), snapshotLines(ctx.getSource().getServer(), false),
                                     Sidebar.title(packVersion), List.of(startPage(ctx.getSource()),
-                                            historyPage(History.Range.TEN_MINUTES), historyPage(History.Range.DAY),
+                                            historyPage(History.Range.TEN_MINUTES, false), historyPage(History.Range.DAY, true),
                                             LagFinder.counts(pageTitle("Lag finder"), ctx.getSource().getServer(), true), lagTimePage(true)));
                             ctx.getSource().sendSystemMessage(Component.literal(result));
                             return 1;
@@ -164,9 +164,10 @@ public final class PerfDash implements ModInitializer {
 
     private static LiteralArgumentBuilder<CommandSourceStack> historyCommand() {
         LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("history")
-                .executes(ctx -> open(ctx.getSource(), historyPage(History.Range.TEN_MINUTES)));
+                .executes(ctx -> open(ctx.getSource(), historyPage(History.Range.TEN_MINUTES, false)));
         for (History.Range range : History.Range.values()) {
-            command.then(Commands.literal(range.id).executes(ctx -> open(ctx.getSource(), historyPage(range))));
+            command.then(Commands.literal(range.id).executes(ctx -> open(ctx.getSource(), historyPage(range, false)))
+                    .then(Commands.literal("tests").executes(ctx -> open(ctx.getSource(), historyPage(range, true)))));
         }
         return command;
     }
@@ -228,8 +229,8 @@ public final class PerfDash implements ModInitializer {
                 player != null && VIEWERS.containsKey(player.getUUID()));
     }
 
-    private static Page historyPage(History.Range range) {
-        return Pages.history(pageTitle("History"), HISTORY, range);
+    private static Page historyPage(History.Range range, boolean tests) {
+        return Pages.history(pageTitle("History"), HISTORY, range, tests);
     }
 
     private static Component pageTitle(String name) {

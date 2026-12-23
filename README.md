@@ -83,7 +83,8 @@ The types are:
 current numbers, the two busiest types of work and the tick time of the last 10 minutes. From there, **History**
 shows graphs of TPS, tick time, CPU, memory, mobs and players over the last 10 minutes, hour or 24 hours. Point
 at a column to see its time and values. Empty columns mean that the server was off, or paused because nobody
-was online.
+was online. Times with a load test such as `/mobtest` are gray and left out of the numbers until you click
+**Show load tests**.
 
 The pages are vanilla dialogs, so they work without a client mod. They can't update themselves: click Refresh, or
 use the live panel. In the Crafty console, `dashboard menu` and `dashboard history 1h` print them as text.
