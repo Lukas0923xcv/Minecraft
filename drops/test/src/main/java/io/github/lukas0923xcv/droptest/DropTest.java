@@ -245,6 +245,9 @@ public final class DropTest implements ModInitializer {
             return say(context, Pickup.run(context.getSource().getLevel()));
         } catch (ReflectiveOperationException e) {
             return say(context, "droptest pickup: needs Async, " + e);
+        } catch (RuntimeException e) {
+            e.printStackTrace(); // the console only says that an unexpected error occurred
+            return say(context, "droptest pickup: failed with " + e);
         }
     }
 

@@ -10,6 +10,7 @@
     "DolphinItemGoalMixin",
     "EndermanLeaveBlockGoalMixin",
     "EndermanTakeBlockGoalMixin",
+    "EntityEquipmentMixin",
     "EntityFluidInteractionMixin",
     "EntityMixin",
     "EntitySectionMixin",
