@@ -235,13 +235,22 @@ of others, every tick:
   does that for chunks on its main thread; C2ME and Async search again every time.
 * Searches take no lock. If another thread moves a mob meanwhile, only that mob is looked at again.
 
+Since 1.8.0 it also takes work off the server thread, which is what a server with many cores waits for in the end:
+
+* With Async and VMP, telling the players what has moved is spread over Async's threads. They have nothing to do at
+  that moment, and each entity still gets the same steps in the same order. `-Dmobcrowd.spread=false` turns it off.
+* For the mob caps, vanilla goes through all entities every tick. Loose items never count, so they are left out.
+* Async ticks everything on the server thread that has just been in a portal. Now that only happens in the tick in
+  which it can change dimensions.
+
 It also fixes one problem of parallel ticking: mobs that die at the same moment near the same sculk catalyst no
 longer break its list of charges.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
 rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla. It also searches
-on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order.
+on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order. With
+`--async`, a player on a server with Async watches a crowd with loot. What the client was told has to match what is there.
 
 Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms per tick after the first 60 ticks:
 
@@ -282,6 +291,10 @@ Dropped items and XP orbs regularly look for others to merge with. Vanilla tests
 16x16x16 chunk section each time, also the ones that can never merge. dropindex keeps them grouped: items by type
 and count, orbs by value and by the part of their id that vanilla compares. A search only gets the drops that could
 merge, in vanilla's order, and vanilla's own conditions still decide.
+
+Mobs that pick things up and hoppers look for items within a block or two, and vanilla goes through the whole section for
+that too. Since 1.4.0 dropindex knows in which block each item lies. A piglin that looks for gold gets the items within 32
+blocks from near to far and stops at the first one it wants and sees, instead of sorting all of them first.
 
 `scripts/test_drops.py` (in CI) runs piles of items and orbs with and without dropindex and compares everything the
 drops would save to disk, in the pack without Async and in plain vanilla. It includes named items, other stack sizes,
@@ -577,7 +590,7 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
      round-trips every sidebar packet through the game's network codecs.
    * **mobtest**: the same start and checks, with a full `/mobtest` instead of the load test.
    * **crowd-pack-1/2, crowd-vanilla-1/2**: `test_crowd.py` in two halves, with the pack's mods except Async
-     and with plain vanilla.
+     and with plain vanilla. **crowd-async** checks what a player gets to see when Async is there.
    * **parity-mechanics, parity-chance**: `test_parity.py` compares the pack with vanilla tick by tick, see [PARITY.md](PARITY.md).
 3. **release** (only on `main` with a new `[pack] version`, and only if every test passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.
 

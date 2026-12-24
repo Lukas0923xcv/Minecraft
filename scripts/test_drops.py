@@ -37,6 +37,8 @@ import smoke_test as st  # noqa: E402
 import test_crowd as tc  # noqa: E402
 
 CAGE = 14
+PIGLINS = [f"summon piglin {x} -58 {z} {{CanPickUpLoot:1b,IsImmuneToZombification:1b,PersistenceRequired:1b}}"
+           for x in (-5, -1, 1, 5) for z in (-4, 0, 4)]
 SCENARIOS = {
     # name: commands for each round; 60 ticks and a hash follow. The cage is around a corner of four chunks.
     "items": [["droptest spawn 1500 {size} items"], ["droptest change"], ["droptest spawn 600 {size} few,items"], []],
@@ -47,6 +49,8 @@ SCENARIOS = {
     "flow": [["setblock 0 -59 0 water", "setblock -5 -59 4 water", "fill -6 -60 -6 6 -60 -6 hopper",
               "droptest spawn 1500 {size} items,few,orbs"], ["droptest award 500 {size}"],
              ["setblock 0 -59 0 air", "droptest change"], ["droptest spawn 300 {size} few"]],
+    # piglins look for gold and pick up what they walk over
+    "mobs": [["droptest spawn 1500 {size} items", *PIGLINS], ["droptest spawn 900 {size} items,few"], ["droptest change"], [], []],
 }
 OFF, ON, VERIFYING = "-Ddropindex.enabled=false", "-Ddropindex.enabled=true", "-Ddropindex.verify=true"
 
@@ -130,8 +134,8 @@ def run(base: Path, work: Path, java: str, scenario: list, prop: str, port: int)
     hashes = []
     for commands in scenario:
         for cmd in commands:
-            cmd = cmd.format(size=CAGE)
-            need(cmd, r"droptest \w+ \d+|Changed the block|Successfully filled")
+            cmd = cmd.replace("{size}", str(CAGE))
+            need(cmd, r"droptest \w+ \d+|Changed the block|Successfully filled|Summoned new")
         need("tick sprint 60", r"Sprint completed")
         hashes.append(need("droptest hash", r"droptest hash .*").removeprefix("droptest hash "))
     if prop == VERIFYING:

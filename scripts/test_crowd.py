@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check that the mobcrowd mod (crowd/) leaves the behaviour of mobs exactly as it is.
 
-    python scripts/test_crowd.py
+    python scripts/test_crowd.py [--minimal] [--part 1/2]
+    python scripts/test_crowd.py --async
 
 Each scenario fills a cage with mobs and starts the server twice, with and without mobcrowd, using the same
 random seeds. After every 60 ticks the position, motion, rotation and health of every mob is hashed, bit
@@ -13,7 +14,8 @@ Villagers and hoglins are left out of the hashes too, because their AI iterates 
 Java randomizes at every start. For them the last scenario compares the index with a full
 scan at every single query instead.
 
-What Async needs is checked on its own: `crowdtest race` searches on some threads while others move mobs.
+What Async needs is checked on its own: `crowdtest race` searches on some threads while others move mobs, and
+with --async a player on a server with Async watches a crowd with loot. Afterwards the client's picture has to match.
 """
 
 from __future__ import annotations
@@ -112,6 +114,7 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
     need("forceload add -32 -32 47 47", r"(?i)force.?load")
     need("tick freeze", r"(?i)frozen")
     need("kill @e[type=!player]", r"(?i)killed|no entity")
+    need("kill @e[type=!player]", r"(?i)killed|no entity")  # what those dropped would count as touching
     need(f"fill -1 -60 -1 {size} -55 {size} minecraft:glass hollow", r"(?i)filled")
     need(f"crowdtest {where[0] if where else 'spawn'} {count} {size} {mobs}", r"crowdtest spawned")
     for cmd in commands:
@@ -134,6 +137,55 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
     return hashes, "\n".join(srv.lines)
 
 
+def run_async(base: Path, work: Path, java: str, cache: Path) -> list[str]:
+    """With Async, what a player gets to see is worked out on several threads. Compares it with what is there."""
+    shutil.copytree(base, work)
+    mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
+    (work / "mods" / mod["filename"]).write_bytes(fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"]))
+    st.set_property(work / "server.properties", "server-port", str(st.free_port()))
+    srv = st.Server([java, "-Xms1500M", "-Xmx1500M", "-jar", "server.jar", "--nogui"], work, work / "console.log")
+    if not srv.wait_for(r"Done \(", 300):
+        raise SystemExit(f"server did not start, see {work / 'console.log'}")
+
+    def need(cmd: str, expect: str) -> str:
+        m = srv.command(cmd, expect, 300)
+        if not m:
+            raise SystemExit(f"no answer to '{cmd}', see {work / 'console.log'}")
+        return m.group(0)
+
+    def watched(label: str) -> str:
+        need("tick freeze", r"(?i)frozen")
+        time.sleep(5)  # 60 ticks and some more: the server also tells players what is there while time stands still
+        return f"{label}: " + need("crowdtest watched", r"crowdtest watch: .*")
+
+    srv.send("gamerule spawn_mobs false")
+    srv.send("gamerule mob_griefing false")  # a mob that takes a part of a stack doesn't tell the players, also in vanilla
+    need("forceload add -32 -32 47 47", r"(?i)force.?load")
+    need("fill -1 -60 -1 14 -55 14 minecraft:glass hollow", r"(?i)filled")
+    need("execute positioned 7 -50 7 run crowdtest watch", r"crowdtest watch started")
+    need("crowdtest spawn 1200 14 zombified_piglin,item_frame,cow,chicken,piglin,zombie", r"crowdtest spawned")
+    srv.send("item replace entity @e[type=zombie,limit=100] weapon.mainhand with golden_sword")
+    # loot for 300 ticks: items appear, move, merge and get picked up
+    srv.send("setblock 7 -59 7 water")
+    lines = []
+    for i in range(3):
+        need("tick unfreeze", r"(?i)normally|running|unfro")
+        for _ in range(5):
+            srv.send("execute as @e[type=cow,limit=40,sort=random] at @s run loot spawn ~ ~1 ~ loot minecraft:chests/simple_dungeon")
+            srv.send("kill @e[type=chicken,limit=20]")
+            time.sleep(1)
+        lines.append(watched(f"near {i + 1}"))
+    # out of sight and back, with entities older and younger than the 200 ticks after which VMP sorts them by chunk
+    need("execute positioned 400 -50 400 run crowdtest watch", r"crowdtest watch started")
+    lines.append(watched("away"))
+    need("execute positioned 7 -50 7 run crowdtest watch", r"crowdtest watch started")
+    lines.append(watched("back"))
+    srv.send("stop")
+    srv.proc.wait(timeout=180)
+    lines += [line for line in srv.lines if "Error during" in line or "Mixin apply" in line][:5]
+    return lines
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--java", default=os.environ.get("JAVA_BIN", "java"))
@@ -142,6 +194,7 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
     ap.add_argument("--minimal", action="store_true", help="only Fabric API and mobcrowd, no other mods")
     ap.add_argument("--part", default="1/1", metavar="N/M", help="only every Mth scenario, starting with the Nth")
+    ap.add_argument("--async", dest="with_async", action="store_true", help="only check with Async what a player gets to see")
     args = ap.parse_args()
     part, parts = map(int, args.part.split("/"))
     if not 1 <= part <= parts:
@@ -153,6 +206,16 @@ def main() -> int:
 
     tmp = Path(tempfile.mkdtemp(prefix="mc-crowd-"))
     prepare(tmp / "base", args.cache, args.minimal)
+    if args.with_async:
+        lines = run_async(tmp / "base", tmp / "async", args.java, args.cache)
+        print("\n".join(lines))
+        good = r"\w+( \d)?: crowdtest watch: (\d+) entities, \d+ packets, 0 missing, 0 misplaced, 0 miscounted, 0 gone, 0 added twice"
+        found = [re.fullmatch(good, line) for line in lines]
+        if not all(found) or any((int(m.group(2)) == 0) != line.startswith("away") for m, line in zip(found, lines)):
+            print(f"FAIL: the player saw something else. Server folder kept at {tmp}")
+            return 1
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 0
     off, on = "-Dmobcrowd.enabled=false", ENABLED
     failed = False
     results = []

@@ -10,6 +10,9 @@
     "EntitySectionStorageMixin",
     "LevelMixin",
     "LivingEntityMixin",
+    "NaturalSpawnerMixin",
+    "NearbyEntityTrackingMixin",
+    "ParallelProcessorMixin",
     "PersistentEntitySectionManagerAccessor",
     "PersistentEntitySectionManagerMixin",
     "ScoreboardMixin",
@@ -17,7 +20,8 @@
     "ServerChunkCacheMixin",
     "ServerEntityMixin",
     "ServerLevelAccessor",
-    "SynchedEntityDataMixin"
+    "SynchedEntityDataMixin",
+    "TrackedEntityMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

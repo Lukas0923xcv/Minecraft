@@ -12,6 +12,10 @@ public final class Entry {
     DropIndex.Bucket bucket;
     int slot;
     ItemStack stack;
+    /** Where it lies, see {@link ItemMap}. Negative if it isn't in there. */
+    int cell = -1;
+    Entry before;
+    Entry after;
 
     Entry(DropIndex index, Entity entity, long order) {
         this.index = index;
@@ -28,6 +32,11 @@ public final class Entry {
         if (this.stack == stack) {
             this.index.update(this, stack);
         }
+    }
+
+    /** Has to be called after the entity has its new bounding box. */
+    public void onMoved() {
+        this.index.onMoved(this);
     }
 
     public void onValueChanged() {
