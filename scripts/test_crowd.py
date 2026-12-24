@@ -114,6 +114,7 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
     need("forceload add -32 -32 47 47", r"(?i)force.?load")
     need("tick freeze", r"(?i)frozen")
     need("kill @e[type=!player]", r"(?i)killed|no entity")
+    need("kill @e[type=!player]", r"(?i)killed|no entity")  # what those dropped would count as touching
     need(f"fill -1 -60 -1 {size} -55 {size} minecraft:glass hollow", r"(?i)filled")
     need(f"crowdtest {where[0] if where else 'spawn'} {count} {size} {mobs}", r"crowdtest spawned")
     for cmd in commands:

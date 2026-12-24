@@ -3,10 +3,12 @@ package io.github.lukas0923xcv.mobcrowd;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
+import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
@@ -56,9 +58,15 @@ public final class MobCrowd implements ModInitializer {
         }
     }
 
-    /** For {@link SpawnCounted}. */
+    /**
+     * For {@link SpawnCounted}, which keeps vanilla's order. Lithium goes through the mobs chunk by chunk instead, so
+     * next to it only the mobs themselves can be compared.
+     */
     public static void verifyCounted(List<Entity> counted, List<Entity> scanned) {
-        if (!counted.equals(scanned) && WRONG.incrementAndGet() <= 10) {
+        boolean same = FabricLoader.getInstance().isModLoaded("lithium")
+            ? counted.size() == scanned.size() && new HashSet<>(counted).equals(new HashSet<>(scanned))
+            : counted.equals(scanned);
+        if (!same && WRONG.incrementAndGet() <= 10) {
             LOG.error("mobcrowd mismatch: {} mobs count towards the mob caps, not {}", scanned.size(), counted.size());
         }
     }

@@ -17,8 +17,11 @@ import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** What gets counted and where mobs spawn stays the same. */
-@Mixin(NaturalSpawner.class)
+/**
+ * What gets counted and where mobs spawn stays the same. The low priority puts this inside C2ME's wrapper of the same
+ * call: that one leaves out chunks beyond the simulation distance, and must also do so with the list from here.
+ */
+@Mixin(value = NaturalSpawner.class, priority = 500)
 public abstract class NaturalSpawnerMixin {
     @WrapOperation(method = "createState", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/server/level/ServerLevel;getAllEntities()Ljava/lang/Iterable;"))
