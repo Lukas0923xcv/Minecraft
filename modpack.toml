@@ -15,7 +15,7 @@
 [pack]
 # Release version of this pack. A new number on main makes build.yml test, build and
 # publish the release v<version>; without a new number nothing is published.
-version = "1.16.0"
+version = "1.17.0"
 
 [minecraft]
 version = "26.3"
