@@ -34,7 +34,7 @@ body:
     attributes:
       label: Versions
       description: Minecraft, Fabric Loader, Fabric API and Mob Crowd
-      placeholder: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2, mobcrowd 1.5.1
+      placeholder: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2, mobcrowd 1.6.2
     validations:
       required: true
   - type: textarea

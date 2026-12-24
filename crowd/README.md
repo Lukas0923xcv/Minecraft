@@ -39,11 +39,13 @@ Players don't need to install anything. There is no config file. The mod doesn't
 
 ## Other mods
 
-Tested on Minecraft 26.3 with mobcrowd 1.5.1 on 23.12.2026. In each case, 700 mobs moved exactly as without the mod: Lithium, C2ME, VMP, ScalableLux with FerriteCore, ServerCore, Krypton, Carpet, NumFlux and Worldthreader, each on its own. Lithium, C2ME, VMP, ScalableLux, FerriteCore, Krypton, ServerCore and Alternate Current were also tested all together.
+Tested on Minecraft 26.3 with mobcrowd 1.6.2 on 24.12.2026. In each case, 700 mobs moved exactly as without the mod: Lithium, C2ME, VMP, ScalableLux with FerriteCore, ServerCore, Krypton, Carpet, NumFlux and Worldthreader, each on its own. Lithium, C2ME, VMP, ScalableLux, FerriteCore, Krypton, ServerCore and Alternate Current were also tested all together.
 
 - Async: runs together with Mob Crowd, but can't be compared exactly (see Known limits).
 - Moonrise: doesn't work, because it replaces the part of the game that Mob Crowd searches. Fabric Loader stops the server at startup and names the conflict.
 - Accelerated Recoiling: does the same job. With both installed, it takes over and Mob Crowd does nothing, so pick one.
+
+Version 1.5.1 had two bugs with other mods, both fixed in 1.6.2. With Lithium, hoppers waiting for items could stop picking them up for good. With Async, a mob that died near a sculk catalyst could miss the rest of a tick and log an error.
 
 ## Turn it off
 
