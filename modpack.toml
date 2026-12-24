@@ -15,7 +15,7 @@
 [pack]
 # Release version of this pack. A new number on main makes build.yml test, build and
 # publish the release v<version>; without a new number nothing is published.
-version = "1.15.2"
+version = "1.15.3"
 
 [minecraft]
 version = "26.3"
@@ -46,7 +46,7 @@ version = "1.6.2"
 
 [drops]
 # dropindex: merge index for dropped items and XP orbs, built from drops/ the same way.
-version = "1.0.0"
+version = "1.1.0"
 
 [[dashboard.compile]]
 coord = "net.fabricmc:fabric-loader:0.20.1"

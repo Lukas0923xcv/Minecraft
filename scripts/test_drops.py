@@ -10,7 +10,8 @@ mod show that the scenario is repeatable.
 
 A fourth run compares the index with vanilla's search every time something looks for a partner. Async is left out,
 because two runs with it are never the same. What it needs is checked by `droptest race`, which changes an index
-from several threads.
+from several threads, and by a server of its own with Async: `droptest pickup` counts whether gold gets lost when a
+piglin picks it up in the moment it dies, or when two stacks merge.
 """
 
 from __future__ import annotations
@@ -55,6 +56,23 @@ def prepare(base: Path, cache: Path, minimal: bool) -> None:
     pack = mr.load_modpack()
     build_dashboard.build(pack, cache, base / "mods" / "dropindex.jar", "drops")
     build_dashboard.build(pack, cache, base / "mods" / "droptest.jar", "drops/test")
+
+
+def run_pickup(base: Path, work: Path, java: str, cache: Path, port: int) -> str:
+    shutil.copytree(base, work)
+    mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
+    (work / "mods" / mod["filename"]).write_bytes(tc.fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"]))
+    st.set_property(work / "server.properties", "server-port", str(port))
+    srv = st.Server([java, "-Xms1G", "-Xmx1G", "-jar", "server.jar", "--nogui"], work, work / "console.log")
+    if not srv.wait_for(r"Done \(", 300):
+        raise SystemExit(f"server did not start, see {work / 'console.log'}")
+    srv.send("gamerule spawn_mobs false")
+    srv.command("forceload add -32 -32 31 31", r"(?i)force.?load", 180)
+    srv.command("tick freeze", r"(?i)frozen", 60)
+    m = srv.command("droptest pickup", r"droptest pickup: .*", 240)
+    srv.send("stop")
+    srv.proc.wait(timeout=120)
+    return m.group(0) if m else "FAIL: droptest pickup did not finish"
 
 
 def run(base: Path, work: Path, java: str, scenario: list, prop: str, port: int) -> tuple[list[str], str]:
@@ -123,6 +141,10 @@ def main() -> int:
 
         jobs = {name: [start(name, label, prop) for label, prop in
                        (("off", OFF), ("again", OFF), ("on", ON), ("verify", VERIFYING))] for name in names}
+        port = next(p for p in iter(st.free_port, None) if p not in ports)
+        ports.add(port)
+        # One of the parts is enough
+        pickup = pool.submit(run_pickup, tmp / "base", tmp / "pickup", args.java, args.cache, port) if part == 1 else None
         for name, futures in jobs.items():
             (off, _), (again, _), (on, _), (verified, log) = (f.result() for f in futures)
             if off != again:
@@ -141,6 +163,9 @@ def main() -> int:
             m = re.search(r"droptest race: (\d+) searches during (\d+) changes, (\d+) failed, (\d+) wrong", log)
             results.append("  " + (m.group(0) if m else "FAIL: droptest race did not finish"))
             failed |= not m or 0 in (int(m.group(1)), int(m.group(2))) or int(m.group(3)) + int(m.group(4)) != 0
+        if pickup:
+            results.append(pickup.result())
+            failed |= not re.search(r"kills 0 wrong 0 lost, \d+ merges 0 wrong 0 lost", results[-1])
     print("\n".join(results))
     if failed:
         print(f"server folders kept at {tmp}")

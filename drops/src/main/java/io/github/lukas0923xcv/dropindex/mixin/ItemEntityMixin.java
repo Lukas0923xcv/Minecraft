@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.dropindex.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.lukas0923xcv.dropindex.DropSearch;
@@ -8,10 +9,12 @@ import io.github.lukas0923xcv.dropindex.Entry;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,6 +24,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ItemEntityMixin implements Dropped {
     @Unique
     private volatile Entry dropindex$entry;
+
+    @Shadow
+    protected abstract boolean isMergable();
 
     @Override
     public Entry dropindex$entry() {
@@ -45,5 +51,31 @@ public abstract class ItemEntityMixin implements Dropped {
     private List<ItemEntity> dropindex$search(Level level, Class<ItemEntity> type, AABB box, Predicate<? super ItemEntity> selector,
                                               Operation<List<ItemEntity>> original) {
         return DropSearch.items(level, (ItemEntity) (Object) this, box, selector, () -> original.call(level, type, box, selector));
+    }
+
+    /**
+     * Async locks an item while a mob picks it up, but not while it merges. A mob on another thread could take one of
+     * the two in between, and then items get lost or appear twice.
+     */
+    @WrapMethod(method = "tryToMerge")
+    private void dropindex$mergeLocked(ItemEntity other, Operation<Void> original) {
+        ItemEntity self = (ItemEntity) (Object) this;
+        boolean selfFirst = self.getId() < other.getId();
+        synchronized (selfFirst ? self : other) {
+            synchronized (selfFirst ? other : self) {
+                if (this.isMergable() && ((ItemEntityMixin) (Object) other).isMergable()) {
+                    original.call(other);
+                }
+            }
+        }
+    }
+
+    @WrapMethod(method = "playerTouch")
+    private void dropindex$touchLocked(Player player, Operation<Void> original) {
+        synchronized (this) {
+            if (!((ItemEntity) (Object) this).isRemoved()) {
+                original.call(player);
+            }
+        }
     }
 }

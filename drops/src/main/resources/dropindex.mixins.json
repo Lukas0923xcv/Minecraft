@@ -8,7 +8,10 @@
     "ExperienceOrbMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
+    "LivingEntityMixin",
+    "MobMixin",
     "PersistentEntitySectionManagerAccessor",
+    "PiglinAiMixin",
     "ServerLevelAccessor"
   ],
   "injectors": {"defaultRequire": 1}
