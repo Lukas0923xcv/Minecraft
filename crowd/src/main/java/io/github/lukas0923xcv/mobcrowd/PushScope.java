@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.ChunkPos;
@@ -44,7 +45,10 @@ public final class PushScope {
         @Override
         protected Boolean computeValue(Class<?> type) {
             return LivingEntity.class.isAssignableFrom(type)
-                && declaredIn(type, "push", Entity.class) == LivingEntity.class
+                && (declaredIn(type, "push", Entity.class) == LivingEntity.class
+                    // Slimes and magma cubes: the same, and then they hurt an iron golem. Golems have their own
+                    // doPush, so they never use the shortcuts.
+                    || declaredIn(type, "push", Entity.class) == AbstractCubeMob.class)
                 && declaredIn(type, "push", double.class, double.class, double.class) == Entity.class
                 && declaredIn(type, "doPush", Entity.class) == LivingEntity.class
                 && declaredIn(type, "isPushable") == LivingEntity.class
@@ -187,6 +191,12 @@ public final class PushScope {
      */
     boolean accepts(Body body, int flags, double x, double z) {
         Entity neighbour = body.entity;
+        if ((flags & Body.NEVER) != 0) {
+            if (MobCrowd.VERIFY) {
+                MobCrowd.verify(neighbour, neighbour.isSpectator() || !this.filter.test(neighbour));
+            }
+            return false;
+        }
         if (this.quick && (flags & Body.TARGET) != 0) {
             boolean accepted = this.isTicking(neighbour, x, z);
             if (MobCrowd.VERIFY) {

@@ -27,6 +27,11 @@ public final class Body {
     static final int UNRIDDEN = 4;
     /** A boat. It is pushable everywhere, and {@code push(Entity)} compares heights before its arithmetic. */
     static final int BOAT = 16;
+    /**
+     * Dead or removed, so nothing pushes it, whoever asks. A mob stays in the world for a second after its death,
+     * and in a farm that kills by cramming or with a sword that is a good part of the crowd.
+     */
+    static final int NEVER = 32;
 
     /**
      * Held while an entity gets its body, and nothing else is locked under it. The monitor of the entity won't
@@ -134,7 +139,12 @@ public final class Body {
             if (!entity.noPhysics && !living.mobcrowd$readSleeping()) {
                 flags |= PLAIN;
             }
-            if (PushScope.isPlainTarget(type) && !entity.isRemoved() && living.mobcrowd$readHasHealth()) {
+            if (!PushScope.isPlainTarget(type)) {
+                return flags;
+            }
+            if (entity.isRemoved() || !living.mobcrowd$readHasHealth()) {
+                flags |= NEVER;
+            } else {
                 BlockState state = ((IndexedEntity) entity).mobcrowd$knownBlock();
                 if (state != null && !state.is(BlockTags.CLIMBABLE) && !(state.getBlock() instanceof TrapDoorBlock)) {
                     flags |= TARGET;

@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.droptest;
 
+import io.github.lukas0923xcv.dropindex.Touches;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -92,6 +93,9 @@ final class Lost {
         Map<String, Case> cases = new LinkedHashMap<>();
         cases.put("section", this::section);
         cases.put("move", this::move);
+        cases.put("age", this::age);
+        cases.put("delay", this::delay);
+        cases.put("hopper", this::hopper);
         cases.put("orbs", this::orbs);
         cases.put("awards", this::awards);
         cases.put("item-portal", this::itemPortal);
@@ -200,6 +204,58 @@ final class Lost {
         ItemEntity item = this.drop(place, new ItemStack(Items.DIAMOND));
         return new Round(item::discard, () -> item.setPos(place.x, 220, place.z),
             () -> this.level.getEntitiesOfClass(ItemEntity.class, new AABB(place, place.add(0, 20, 0)).inflate(1)).contains(item) ? 1 : 0, 0);
+    }
+
+    /** A fresh item joins an old one in the moment the old one would vanish. The stack has to be as young as the fresh one. */
+    private Round age() throws ReflectiveOperationException {
+        ItemEntity old = this.drop(PLACE, new ItemStack(Items.DIAMOND, 2));
+        ItemEntity fresh = this.drop(PLACE, new ItemStack(Items.DIAMOND));
+        Field age = field("age");
+        age.setInt(old, this.random.nextBoolean() ? 5999 : 3000);
+        return new Round(old::tick, () -> call(ItemEntity.class, "tryToMerge", fresh, old),
+            () -> this.merged(3) == null || age.getInt(this.merged(3)) <= 1 ? this.count(Items.DIAMOND) == 1 ? 3 : this.count(Items.DIAMOND) : 0, 3);
+    }
+
+    /** The same for an item that nobody may pick up yet. */
+    private Round delay() throws ReflectiveOperationException {
+        ItemEntity ready = this.drop(PLACE, new ItemStack(Items.DIAMOND, 2));
+        ItemEntity thrown = this.drop(PLACE, new ItemStack(Items.DIAMOND));
+        Field delay = field("pickupDelay");
+        delay.setInt(ready, 3);
+        delay.setInt(thrown, 40);
+        return new Round(ready::tick, () -> call(ItemEntity.class, "tryToMerge", thrown, ready),
+            () -> this.merged(3) != null && delay.getInt(this.merged(3)) >= 39 ? 3 : 0, 3);
+    }
+
+    private static Field field(String name) throws ReflectiveOperationException {
+        Field field = ItemEntity.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
+    }
+
+    private ItemEntity merged(int size) {
+        for (Entity entity : this.level.getAllEntities()) {
+            if (entity instanceof ItemEntity item && !item.isRemoved() && item.getItem().getCount() == size) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /** Many items lie in the same hopper, some of them tick on another thread. */
+    private Round hopper() {
+        this.level.setBlock(BLOCK, Blocks.HOPPER.defaultBlockState(), 2);
+        List<ItemEntity> items = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            items.add(this.drop(PLACE.add(0, 0.7, 0), new ItemStack(i % 2 == 0 ? Items.DIAMOND : Items.GOLDEN_SWORD)));
+        }
+        Container hopper = (Container) this.level.getBlockEntity(BLOCK);
+        return new Round(() -> items.subList(0, 10).forEach(ItemEntity::tick), () -> items.subList(10, 20).forEach(ItemEntity::tick), () -> {
+            ((Touches.Holder) this.level).dropindex$touches().run();
+            int found = this.count(Items.DIAMOND) + this.count(Items.GOLDEN_SWORD) + hopper.countItem(Items.DIAMOND) + hopper.countItem(Items.GOLDEN_SWORD);
+            hopper.clearContent();
+            return found;
+        }, 20);
     }
 
     /** New XP is added to orbs that are just merging. */

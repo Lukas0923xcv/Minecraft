@@ -29,6 +29,11 @@ public abstract class ItemEntityMixin implements Dropped {
     private volatile Entry dropindex$entry;
 
     @Shadow
+    private int age;
+    @Shadow
+    private int pickupDelay;
+
+    @Shadow
     protected abstract boolean isMergable();
 
     @Override
@@ -90,6 +95,53 @@ public abstract class ItemEntityMixin implements Dropped {
         }
         synchronized (this) {
             return !((ItemEntity) (Object) this).isRemoved() && original.call(level, source, damage);
+        }
+    }
+
+    /**
+     * A merge on another thread gives the item the lower age and the longer pickup delay of the two. Counting on from
+     * the value read before that would undo it, and the item would vanish too early.
+     */
+    @WrapOperation(method = "tick", at = @At(value = "FIELD", opcode = 181, // PUTFIELD
+        target = "Lnet/minecraft/world/entity/item/ItemEntity;age:I"))
+    private void dropindex$countAge(ItemEntity self, int age, Operation<Void> original) {
+        if (!ManyCores.ACTIVE) {
+            original.call(self, age);
+            return;
+        }
+        synchronized (this) {
+            if (this.age != -32768) { // never vanishes
+                original.call(self, this.age + 1);
+            }
+        }
+    }
+
+    @WrapOperation(method = "tick", at = @At(value = "FIELD", opcode = 181,
+        target = "Lnet/minecraft/world/entity/item/ItemEntity;pickupDelay:I"))
+    private void dropindex$countDelay(ItemEntity self, int delay, Operation<Void> original) {
+        if (!ManyCores.ACTIVE) {
+            original.call(self, delay);
+            return;
+        }
+        synchronized (this) {
+            if (this.pickupDelay > 0 && this.pickupDelay != 32767) { // can never be picked up
+                original.call(self, this.pickupDelay - 1);
+            }
+        }
+    }
+
+    /** A younger stack may have been added since the age was compared. */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", ordinal = 1,
+        target = "Lnet/minecraft/world/entity/item/ItemEntity;discard()V"))
+    private void dropindex$vanish(ItemEntity self, Operation<Void> original) {
+        if (!ManyCores.ACTIVE) {
+            original.call(self);
+            return;
+        }
+        synchronized (this) {
+            if (this.age >= 6000) {
+                original.call(self);
+            }
         }
     }
 }

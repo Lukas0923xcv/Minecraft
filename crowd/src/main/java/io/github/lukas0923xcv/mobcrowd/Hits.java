@@ -99,9 +99,11 @@ final class Hits {
     void accept(int from, Body except, PushScope scope) {
         int common = -1;
         int combined = 0; // at least as high as the highest tag
+        int settled = Body.TARGET;
         for (int i = from; i < this.count; i++) {
             common &= this.tags[i];
             combined |= this.tags[i];
+            settled &= this.tags[i] | isNever(this.tags[i]);
         }
         int words = (combined >>> Cell.FLAG_BITS + 6) + 1;
         if (words > this.marks.length) {
@@ -110,7 +112,7 @@ final class Hits {
         }
         if (scope.isQuick() && this.areInTickingChunk(from, scope)) {
             this.commonFlags &= common;
-            this.markQuickly(from, except, scope, (common & Body.TARGET) == 0 || (combined & Cell.GONE) != 0);
+            this.markQuickly(from, except, scope, settled == 0 || (combined & Cell.GONE) != 0);
         } else {
             this.markOneByOne(from, except, scope);
         }
@@ -165,7 +167,7 @@ final class Hits {
      * The same as {@link #markOneByOne}, for hits that are nearly all ordinary mobs in one ticking chunk. Marks
      * them all first and corrects the others afterwards.
      *
-     * @param others whether any hit isn't a {@link Body#TARGET} or has left
+     * @param others whether any hit is neither {@link Body#TARGET} nor {@link Body#NEVER}, or has left
      */
     private void markQuickly(int from, Body except, PushScope scope, boolean others) {
         long[] marks = this.marks;
@@ -176,7 +178,8 @@ final class Hits {
         int count = this.count;
         for (int i = from; i < count; i++) {
             int order = tags[i] >>> Cell.FLAG_BITS;
-            marks[order >> 6] = marks[order >> 6] & ~(1L << order) | isPositive(overlaps[i]) << order;
+            marks[order >> 6] = marks[order >> 6] & ~(1L << order)
+                | (isPositive(overlaps[i]) & ~isNever(tags[i])) << order;
             places[order] = i;
         }
         for (int i = from; i < count; i++) {
@@ -187,7 +190,8 @@ final class Hits {
         }
         for (int i = from; others && i < count; i++) {
             int tag = tags[i];
-            if ((tag & (Body.TARGET | Cell.GONE)) != Body.TARGET && ((tag & Cell.GONE) != 0
+            int kind = tag & (Body.TARGET | Body.NEVER | Cell.GONE);
+            if (kind != Body.TARGET && kind != Body.NEVER && ((tag & Cell.GONE) != 0
                 || !(overlaps[i] > 0.0) || bodies[i] == except || bodies[i] == null
                 || places[tag >>> Cell.FLAG_BITS] == i && !scope.accepts(bodies[i], tag, this.xs[i], this.zs[i]))) {
                 this.unmark(i);
@@ -246,6 +250,11 @@ final class Hits {
             common &= tag | (int) accepted - 1;
         }
         this.commonFlags = common;
+    }
+
+    /** 1 if the tag has the flag {@link Body#NEVER} and otherwise 0. */
+    private static int isNever(int tag) {
+        return tag >>> 5 & 1;
     }
 
     /** 1 if {@code value > 0.0} and otherwise 0, also for NaN. The bits of positive doubles are 1 to INFINITY. */

@@ -3,7 +3,7 @@
   "id": "dropindex",
   "version": "${version}",
   "name": "dropindex",
-  "description": "Dropped items and XP orbs find what they can merge with through an index instead of testing every drop of the chunk section. Same merges, same order as vanilla. Also keeps items and XP from getting lost or copied when Async ticks mobs on other threads.",
+  "description": "Dropped items and XP orbs find what they can merge with through an index instead of testing every drop of the chunk section. Same merges, same order as vanilla. Also keeps items and XP from getting lost or copied when Async ticks mobs and items on other threads.",
   "authors": ["Lukas0923xcv"],
   "environment": "server",
   "entrypoints": {
