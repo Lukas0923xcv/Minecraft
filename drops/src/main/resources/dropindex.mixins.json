@@ -17,6 +17,7 @@
     "FluidBoxMixin",
     "FoxEatBerriesGoalMixin",
     "FoxMixin",
+    "HopperMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
     "ItemTouchMixin",

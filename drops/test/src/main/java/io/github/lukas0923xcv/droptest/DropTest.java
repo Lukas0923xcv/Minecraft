@@ -11,13 +11,18 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code droptest award <count> <size>} gives XP the way a dying mob does.
  * {@code droptest change} takes something from stacks or swaps them, like players and hoppers do.
  * {@code droptest hash} prints a hash over everything the drops save to disk.
+ * {@code droptest total} counts all items, also those in hoppers and those that mobs have.
  * {@code droptest race} changes an index from several threads, see {@link Race}.
  * {@code droptest pickup} lets a piglin pick up gold while another thread kills it, see {@link Pickup}. Only with Async.
  * {@code droptest lost <rounds> <cases>} lets two threads meet at other items, drops and mobs, see {@link Lost}. Only with Async.
@@ -63,6 +69,7 @@ public final class DropTest implements ModInitializer {
                 .then(Commands.literal("start").executes(DropTest::start))
                 .then(Commands.literal("change").executes(DropTest::change))
                 .then(Commands.literal("hash").executes(DropTest::hash))
+                .then(Commands.literal("total").executes(DropTest::total))
                 .then(Commands.literal("race").executes(DropTest::race))
                 .then(Commands.literal("pickup").executes(DropTest::pickup))
                 .then(Commands.literal("lost")
@@ -193,6 +200,35 @@ public final class DropTest implements ModInitializer {
             }
         }
         return say(context, String.format("droptest hash %016x items %d orbs %d", hash, items, orbs));
+    }
+
+    private static int total(CommandContext<CommandSourceStack> context) {
+        ServerLevel level = context.getSource().getLevel();
+        long lying = 0;
+        long carried = 0;
+        long stored = 0;
+        for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof ItemEntity item) {
+                lying += item.getItem().getCount();
+            } else if (entity instanceof Mob mob) {
+                for (EquipmentSlot slot : EquipmentSlot.values()) {
+                    carried += mob.getItemBySlot(slot).getCount();
+                }
+                if (mob instanceof InventoryCarrier carrier) {
+                    for (ItemStack stack : carrier.getInventory()) {
+                        carried += stack.getCount();
+                    }
+                }
+            }
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(-8, -61, -8, 8, -55, 8)) {
+            if (level.getBlockEntity(pos) instanceof Container container) {
+                for (ItemStack stack : container) {
+                    stored += stack.getCount();
+                }
+            }
+        }
+        return say(context, "droptest total " + (lying + carried + stored) + " lying " + lying + " carried " + carried + " stored " + stored);
     }
 
     private static int race(CommandContext<CommandSourceStack> context) {

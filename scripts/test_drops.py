@@ -13,7 +13,8 @@ A fourth run compares the index with vanilla's search every time something looks
 because two runs with it are never the same. What it needs is checked by `droptest race`, which changes an index
 from several threads, and with --async by a server that has it: `droptest pickup` counts whether gold gets lost when a
 piglin picks it up in the moment it dies, or when two stacks merge. `droptest lost` lets many other pairs of things
-happen at the same time (Lost.java lists them) and counts what is missing or there twice afterwards.
+happen at the same time (Lost.java lists them) and counts what is missing or there twice afterwards. Then water carries
+thousands of items around, past hoppers and piglins, with items ticking on the threads of Async, and all have to be there.
 """
 
 from __future__ import annotations
@@ -60,6 +61,27 @@ def prepare(base: Path, cache: Path, minimal: bool) -> None:
     build_dashboard.build(pack, cache, base / "mods" / "droptest.jar", "drops/test")
 
 
+STREAM = ["kill @e[type=!player]", "fill -8 -61 -8 8 -55 8 minecraft:glass hollow", "fill -7 -60 -7 7 -60 7 minecraft:stone",
+          "fill -6 -60 -6 6 -60 -6 hopper", "setblock 0 -59 0 water", "setblock -5 -59 4 water", "setblock 6 -58 6 water",
+          "setblock 3 -59 3 stone_pressure_plate", "setblock -3 -59 -3 oak_pressure_plate"]
+
+
+def run_stream(srv: st.Server) -> str:
+    """Items on several threads, in real ticks, for half of the time after which an item vanishes."""
+    for cmd in STREAM:
+        srv.command(cmd, r"(?i)killed|no entity|filled|changed the block", 60)
+    for i in range(40):
+        srv.send(f"summon piglin {i % 8 - 4} -58 {i // 8 - 2} {{CanPickUpLoot:1b,IsImmuneToZombification:1b,PersistenceRequired:1b}}")
+    before = srv.command(f"droptest spawn 4000 {CAGE} items,few", r"droptest spawned", 60) and srv.command("droptest total", r"droptest total (\d+).*", 60)
+    for _ in range(5):
+        srv.command("tick sprint 600", r"Sprint completed", 400)
+    after = srv.command("droptest total", r"droptest total (\d+).*", 60)
+    if not before or not after:
+        return "FAIL: droptest total did not answer"
+    result = "same" if before.group(1) == after.group(1) else "FAIL"
+    return f"stream: {result}, before {before.group(0)}, after {after.group(0)}"
+
+
 def run_async(base: Path, work: Path, java: str, cache: Path, port: int) -> str:
     shutil.copytree(base, work)
     mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
@@ -74,10 +96,12 @@ def run_async(base: Path, work: Path, java: str, cache: Path, port: int) -> str:
     srv.command("tick freeze", r"(?i)frozen", 60)
     m = srv.command("droptest pickup", r"droptest pickup: .*", 240)
     lost = srv.command("droptest lost 1000 all", r"droptest lost finished", 400)
+    stream = run_stream(srv)
     srv.send("stop")
     srv.proc.wait(timeout=120)
     lines = [m.group(0) if m else "FAIL: droptest pickup did not finish"]
     lines += re.findall(r"droptest lost [\w-]+: .*", "\n".join(srv.lines))
+    lines.append(stream)
     return "\n".join(lines if lost else [*lines, "FAIL: droptest lost did not finish"])
 
 
