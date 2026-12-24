@@ -4,6 +4,7 @@ import io.github.lukas0923xcv.dropindex.mixin.PersistentEntitySectionManagerAcce
 import io.github.lukas0923xcv.dropindex.mixin.ServerLevelAccessor;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +44,8 @@ public final class DropSearch {
             // With Async, a change on another thread can slip through while the index is being built
             entry.onStackChanged(stack);
         }
-        List<ItemEntity> found = search(server, ItemEntity.class, stack.getItem(), max - stack.getCount(), box, selector);
+        List<ItemEntity> found = search(server, ItemEntity.class,
+            (section, out) -> section.dropindex$collect(stack.getItem(), max - stack.getCount(), out), box, selector);
         if (DropMerge.VERIFY) {
             Predicate<ItemEntity> fits = other -> ItemEntity.areMergable(stack, other.getItem());
             DropMerge.verify(self, found.stream().filter(fits).toList(), vanilla.get().stream().filter(fits).toList());
@@ -56,22 +58,36 @@ public final class DropSearch {
         if (!DropMerge.ENABLED || !(level instanceof ServerLevel server) || id < 0) {
             return vanilla.get();
         }
-        List<ExperienceOrb> found = search(server, ExperienceOrb.class, DropIndex.orbKey(value, id), 0, box, selector);
+        Object key = DropIndex.orbKey(value, id);
+        List<ExperienceOrb> found = search(server, ExperienceOrb.class, (section, out) -> section.dropindex$collect(key, 0, out), box, selector);
         if (DropMerge.VERIFY) {
             DropMerge.verify("orb of value " + value, found, vanilla.get());
         }
         return found;
     }
 
+    /** Every item that touches the box, for mobs that pick things up. Vanilla looks at all items in the chunk section. */
+    public static List<ItemEntity> near(Level level, AABB box, Supplier<List<ItemEntity>> vanilla) {
+        if (!DropMerge.ENABLED || !(level instanceof ServerLevel server)) {
+            return vanilla.get();
+        }
+        List<ItemEntity> found = search(server, ItemEntity.class, (section, out) -> section.dropindex$near(box, out), box, item -> true);
+        if (DropMerge.VERIFY) {
+            DropMerge.verify("items in " + box, found, vanilla.get());
+        }
+        return found;
+    }
+
     @SuppressWarnings("unchecked") // the storage of a level always holds entities
-    private static <T extends Entity> List<T> search(ServerLevel level, Class<T> type, Object key, int maxCount, AABB box,
+    private static <T extends Entity> List<T> search(ServerLevel level, Class<T> type,
+                                                     BiPredicate<IndexedSection, List<Entity>> index, AABB box,
                                                      Predicate<? super T> selector) {
         List<T> found = new ArrayList<>();
         List<Entity> candidates = new ArrayList<>();
         ((PersistentEntitySectionManagerAccessor<Entity>) ((ServerLevelAccessor) level).dropindex$entityManager())
             .dropindex$sectionStorage().forEachAccessibleNonEmptySection(box, section -> {
                 candidates.clear();
-                if (((IndexedSection) section).dropindex$collect(key, maxCount, candidates)) {
+                if (index.test((IndexedSection) section, candidates)) {
                     for (Entity entity : candidates) {
                         if (entity.getBoundingBox().intersects(box) && selector.test(type.cast(entity))) {
                             found.add(type.cast(entity));

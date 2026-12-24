@@ -56,6 +56,13 @@ public final class MobCrowd implements ModInitializer {
         }
     }
 
+    /** For {@link SpawnCounted}. */
+    public static void verifyCounted(List<Entity> counted, List<Entity> scanned) {
+        if (!counted.equals(scanned) && WRONG.incrementAndGet() <= 10) {
+            LOG.error("mobcrowd mismatch: {} mobs count towards the mob caps, not {}", scanned.size(), counted.size());
+        }
+    }
+
     public static void verify(Entity pusher, List<Entity> indexed, List<Entity> scanned) {
         CHECKED.incrementAndGet();
         NEIGHBOURS.addAndGet(scanned.size());

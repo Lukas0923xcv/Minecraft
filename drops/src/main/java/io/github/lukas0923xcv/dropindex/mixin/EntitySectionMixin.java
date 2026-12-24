@@ -9,6 +9,7 @@ import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntitySection;
+import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,6 +39,11 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
     @Unique
     private volatile int dropindex$drops;
 
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void dropindex$introduce(CallbackInfo ci) {
+        ((IndexedSection.Storage) this.storage).dropindex$setSection(this);
+    }
+
     @Inject(method = "add", at = @At("RETURN"))
     private void dropindex$onAdd(T entity, CallbackInfo ci) {
         if (DropMerge.ENABLED && entity instanceof Dropped) {
@@ -66,14 +72,20 @@ public abstract class EntitySectionMixin<T extends EntityAccess> implements Inde
 
     @Override
     public boolean dropindex$collect(Object key, int maxCount, List<Entity> out) {
+        DropIndex index = this.dropindex$indexOrNull();
+        return index != null && index.collect(key, maxCount, out);
+    }
+
+    @Override
+    public boolean dropindex$near(AABB box, List<Entity> out) {
+        DropIndex index = this.dropindex$indexOrNull();
+        return index != null && index.near(box, out);
+    }
+
+    @Unique
+    private DropIndex dropindex$indexOrNull() {
         DropIndex index = this.dropindex$index;
-        if (index == null) {
-            if (this.dropindex$drops < DROPINDEX_BUILD_AT) {
-                return false;
-            }
-            index = this.dropindex$build();
-        }
-        return index.collect(key, maxCount, out);
+        return index != null || this.dropindex$drops < DROPINDEX_BUILD_AT ? index : this.dropindex$build();
     }
 
     @Unique

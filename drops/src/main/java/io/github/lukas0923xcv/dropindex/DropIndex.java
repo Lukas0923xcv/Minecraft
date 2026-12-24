@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.dropindex;
 
+import java.lang.invoke.VarHandle;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -8,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 /**
  * The drops of one chunk section, grouped by what they can merge with: items by item type and count, XP orbs
@@ -23,6 +25,8 @@ public final class DropIndex {
     private final Map<Object, Bucket> buckets = new HashMap<>();
     private long nextOrder;
     private boolean usable = true;
+    /** Only there once something has searched this section by place. */
+    private volatile ItemMap map;
 
     record OrbKey(int value, int id) {}
 
@@ -58,6 +62,10 @@ public final class DropIndex {
 
     private synchronized void remove(Entry entry) {
         this.leaveBucket(entry);
+        ItemMap map = this.map;
+        if (map != null) {
+            map.remove(entry);
+        }
         forget(entry);
     }
 
@@ -89,6 +97,43 @@ public final class DropIndex {
             this.leaveBucket(entry);
             this.buckets.computeIfAbsent(key, Bucket::new).insert(entry, count);
         }
+        ItemMap map = this.map;
+        if (map != null && entry.cell < 0 && stack != null) {
+            map.put(entry);
+        }
+    }
+
+    void onMoved(Entry entry) {
+        // Whoever makes the map reads the boxes after it has set this field, so one of the two sees the new place
+        ItemMap map = this.map;
+        if (map != null && entry.cell != ItemMap.cellOf(entry.entity.getBoundingBox()) && entry.entity instanceof ItemEntity) {
+            synchronized (this) {
+                if (((Dropped) entry.entity).dropindex$entry() == entry && this.map == map) {
+                    map.put(entry);
+                }
+            }
+        }
+    }
+
+    /** Appends the items that touch this box, in the order of the section's list. */
+    public synchronized boolean near(AABB box, List<Entity> out) {
+        if (!this.usable) {
+            return false;
+        }
+        ItemMap map = this.map;
+        if (map == null) {
+            this.map = map = new ItemMap();
+            VarHandle.fullFence();
+            for (Bucket bucket : this.buckets.values()) {
+                for (Entry entry : bucket.entries) {
+                    if (entry != null && entry.entity instanceof ItemEntity) {
+                        map.put(entry);
+                    }
+                }
+            }
+        }
+        map.collect(box, out);
+        return true;
     }
 
     private void leaveBucket(Entry entry) {
@@ -134,6 +179,7 @@ public final class DropIndex {
             }
         }
         this.buckets.clear();
+        this.map = null;
     }
 
     static final class Bucket {

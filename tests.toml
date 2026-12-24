@@ -59,6 +59,12 @@ name = "crowd-vanilla-2"
 run = "python scripts/test_crowd.py --minimal --part 2/2"
 ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
+# A player next to a crowd with loot, on a server with Async: what the client was told has to match what is there.
+[[test]]
+name = "crowd-async"
+run = "python scripts/test_crowd.py --async"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
 # The exactmobs prototype (exact/) against vanilla, bit for bit, also with random delays in its threads. It isn't
 # in the pack.
 [[test]]

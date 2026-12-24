@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
  * {@code crowdtest corners ...} does the same with all mobs squeezed into the four corners.
  * {@code crowdtest hash} prints a hash over the exact position, motion, health and random state of all of them.
  * {@code crowdtest race} searches while other threads move mobs, see {@link Race}.
+ * {@code crowdtest watch} puts a listening player at the position of the command, or moves it there, and
+ * {@code crowdtest watched} compares what that player knows with what there is, see {@link Watcher}.
  */
 public final class CrowdTest implements ModInitializer {
     private static final int FIRST_ID = 1_000_000;
@@ -47,6 +49,8 @@ public final class CrowdTest implements ModInitializer {
             Commands.literal("crowdtest")
                 .then(Commands.literal("hash").executes(CrowdTest::hash))
                 .then(Commands.literal("race").executes(CrowdTest::race))
+                .then(Commands.literal("watch").executes(c -> say(c, Watcher.start(c.getSource().getLevel(), c.getSource().getPosition()))))
+                .then(Commands.literal("watched").executes(c -> say(c, Watcher.compare(c.getSource().getLevel()))))
                 .then(Commands.literal("spawn")
                     .then(Commands.argument("count", IntegerArgumentType.integer(1))
                         .then(Commands.argument("size", IntegerArgumentType.integer(1))
@@ -92,6 +96,11 @@ public final class CrowdTest implements ModInitializer {
     private static double place(SplittableRandom places, boolean corners) {
         double place = places.nextDouble();
         return !corners ? place : place < 0.5 ? place * 0.1 : 1 - (1 - place) * 0.1;
+    }
+
+    private static int say(CommandContext<CommandSourceStack> context, String line) {
+        context.getSource().sendSuccess(() -> Component.literal(line), false);
+        return 1;
     }
 
     private static int race(CommandContext<CommandSourceStack> context) {

@@ -3,10 +3,12 @@ package io.github.lukas0923xcv.dropindex.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.lukas0923xcv.dropindex.DropMerge;
+import io.github.lukas0923xcv.dropindex.IndexedSection;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import net.minecraft.util.ClassInstanceMultiMap;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -14,7 +16,20 @@ import org.spongepowered.asm.mixin.injection.At;
  * before it from memory. Comparing the references finds the same place without that.
  */
 @Mixin(ClassInstanceMultiMap.class)
-public abstract class ClassInstanceMultiMapMixin {
+public abstract class ClassInstanceMultiMapMixin implements IndexedSection.Storage {
+    @Unique
+    private IndexedSection dropindex$section;
+
+    @Override
+    public void dropindex$setSection(IndexedSection section) {
+        this.dropindex$section = section;
+    }
+
+    @Override
+    public IndexedSection dropindex$section() {
+        return this.dropindex$section;
+    }
+
     @WrapOperation(method = "remove", at = @At(value = "INVOKE", target = "Ljava/util/List;remove(Ljava/lang/Object;)Z"))
     private boolean dropindex$remove(List<?> list, Object entity, Operation<Boolean> original) {
         if (DropMerge.ENABLED && list instanceof ObjectArrayList<?> entities) {
