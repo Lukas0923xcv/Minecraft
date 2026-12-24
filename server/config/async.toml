@@ -36,7 +36,7 @@ maxThreads = -1
 #Entity IDs or namespaces (*):
 #  - 'minecraft:zombie' = specific entity
 #  - 'minecraft:*'      = all entities in namespace
-synchronizedEntities = ["minecraft:tnt", "minecraft:experience_orb", "minecraft:item"]
+synchronizedEntities = ["minecraft:tnt", "minecraft:experience_orb"]
 #Enables async entity spawning. WARNING: incompatible with Carpet's lagFreeSpawning.
 enableAsyncSpawn = false
 #Experimental! Enables async random ticks.

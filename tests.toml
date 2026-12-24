@@ -133,6 +133,12 @@ name = "drops-vanilla-2"
 run = "python scripts/test_drops.py --minimal --part 2/2"
 ignore = ["dashboard/", "crowd/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:crowd.version"]
 
+# Two threads of Async at the same item, drop or mob: nothing may be lost or copied.
+[[test]]
+name = "drops-async"
+run = "python scripts/test_drops.py --async"
+ignore = ["dashboard/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version"]
+
 # Vanilla against the pack, tick by tick (PARITY.md). Where neither chance nor threads are involved the whole pack has to be
 # identical, elsewhere the pack without Async and with the same dice. Statistics, world generation and Mojang's own server are
 # compared by hand, because they take too long here.

@@ -2,6 +2,7 @@
 """Check that the dropindex mod (drops/) merges dropped items and XP orbs exactly as vanilla does.
 
     python scripts/test_drops.py [--minimal] [--part 1/2]
+    python scripts/test_drops.py --async
 
 Like test_crowd.py: each scenario fills a cage with drops and starts the server twice without and once with
 dropindex, using the same random seeds and entity ids. Every 60 ticks everything that the drops would save to
@@ -10,8 +11,9 @@ mod show that the scenario is repeatable.
 
 A fourth run compares the index with vanilla's search every time something looks for a partner. Async is left out,
 because two runs with it are never the same. What it needs is checked by `droptest race`, which changes an index
-from several threads, and by a server of its own with Async: `droptest pickup` counts whether gold gets lost when a
-piglin picks it up in the moment it dies, or when two stacks merge.
+from several threads, and with --async by a server that has it: `droptest pickup` counts whether gold gets lost when a
+piglin picks it up in the moment it dies, or when two stacks merge. `droptest lost` lets many other pairs of things
+happen at the same time (Lost.java lists them) and counts what is missing or there twice afterwards.
 """
 
 from __future__ import annotations
@@ -58,7 +60,7 @@ def prepare(base: Path, cache: Path, minimal: bool) -> None:
     build_dashboard.build(pack, cache, base / "mods" / "droptest.jar", "drops/test")
 
 
-def run_pickup(base: Path, work: Path, java: str, cache: Path, port: int) -> str:
+def run_async(base: Path, work: Path, java: str, cache: Path, port: int) -> str:
     shutil.copytree(base, work)
     mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
     (work / "mods" / mod["filename"]).write_bytes(tc.fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"]))
@@ -68,11 +70,15 @@ def run_pickup(base: Path, work: Path, java: str, cache: Path, port: int) -> str
         raise SystemExit(f"server did not start, see {work / 'console.log'}")
     srv.send("gamerule spawn_mobs false")
     srv.command("forceload add -32 -32 31 31", r"(?i)force.?load", 180)
+    srv.command("execute in minecraft:the_nether run forceload add 0 0 15 15", r"(?i)force.?load", 180)
     srv.command("tick freeze", r"(?i)frozen", 60)
     m = srv.command("droptest pickup", r"droptest pickup: .*", 240)
+    lost = srv.command("droptest lost 1000 all", r"droptest lost finished", 400)
     srv.send("stop")
     srv.proc.wait(timeout=120)
-    return m.group(0) if m else "FAIL: droptest pickup did not finish"
+    lines = [m.group(0) if m else "FAIL: droptest pickup did not finish"]
+    lines += re.findall(r"droptest lost [\w-]+: .*", "\n".join(srv.lines))
+    return "\n".join(lines if lost else [*lines, "FAIL: droptest lost did not finish"])
 
 
 def run(base: Path, work: Path, java: str, scenario: list, prop: str, port: int) -> tuple[list[str], str]:
@@ -118,6 +124,7 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=3, help="servers at the same time")
     ap.add_argument("--minimal", action="store_true", help="only Fabric API and dropindex, no other mods")
     ap.add_argument("--part", default="1/1", metavar="N/M", help="only every Mth scenario, starting with the Nth")
+    ap.add_argument("--async", dest="with_async", action="store_true", help="only check that nothing gets lost with Async")
     ap.add_argument("--only", help="names of scenarios, with commas")
     args = ap.parse_args()
 
@@ -127,6 +134,16 @@ def main() -> int:
         ap.error(f"--part {args.part} has no scenario")
     tmp = Path(tempfile.mkdtemp(prefix="mc-drops-"))
     prepare(tmp / "base", args.cache, args.minimal)
+    if args.with_async:
+        result = run_async(tmp / "base", tmp / "async", args.java, args.cache, st.free_port())
+        print(result)
+        lost = re.findall(r"droptest lost .*", result)
+        if ("FAIL" in result or not lost or any(not line.endswith(" rounds, 0 lost, 0 copied") for line in lost)
+                or not re.search(r"kills 0 wrong 0 lost, \d+ merges 0 wrong 0 lost", result)):
+            print(f"server folder kept at {tmp}")
+            return 1
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 0
     failed = False
     results = []
     # Server.send prints every command; with three servers at once that is only noise
@@ -141,10 +158,6 @@ def main() -> int:
 
         jobs = {name: [start(name, label, prop) for label, prop in
                        (("off", OFF), ("again", OFF), ("on", ON), ("verify", VERIFYING))] for name in names}
-        port = next(p for p in iter(st.free_port, None) if p not in ports)
-        ports.add(port)
-        # One of the parts is enough
-        pickup = pool.submit(run_pickup, tmp / "base", tmp / "pickup", args.java, args.cache, port) if part == 1 else None
         for name, futures in jobs.items():
             (off, _), (again, _), (on, _), (verified, log) = (f.result() for f in futures)
             if off != again:
@@ -163,9 +176,6 @@ def main() -> int:
             m = re.search(r"droptest race: (\d+) searches during (\d+) changes, (\d+) failed, (\d+) wrong", log)
             results.append("  " + (m.group(0) if m else "FAIL: droptest race did not finish"))
             failed |= not m or 0 in (int(m.group(1)), int(m.group(2))) or int(m.group(3)) + int(m.group(4)) != 0
-        if pickup:
-            results.append(pickup.result())
-            failed |= not re.search(r"kills 0 wrong 0 lost, \d+ merges 0 wrong 0 lost", results[-1])
     print("\n".join(results))
     if failed:
         print(f"server folders kept at {tmp}")

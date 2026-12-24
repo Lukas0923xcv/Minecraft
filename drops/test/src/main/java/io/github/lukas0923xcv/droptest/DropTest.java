@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code droptest hash} prints a hash over everything the drops save to disk.
  * {@code droptest race} changes an index from several threads, see {@link Race}.
  * {@code droptest pickup} lets a piglin pick up gold while another thread kills it, see {@link Pickup}. Only with Async.
+ * {@code droptest lost <rounds> <cases>} lets two threads meet at other items, drops and mobs, see {@link Lost}. Only with Async.
  */
 public final class DropTest implements ModInitializer {
     private static final Item[] ITEMS = {Items.GOLD_NUGGET, Items.ROTTEN_FLESH, Items.ENDER_PEARL, Items.GOLDEN_SWORD, Items.COBBLESTONE};
@@ -64,6 +65,9 @@ public final class DropTest implements ModInitializer {
                 .then(Commands.literal("hash").executes(DropTest::hash))
                 .then(Commands.literal("race").executes(DropTest::race))
                 .then(Commands.literal("pickup").executes(DropTest::pickup))
+                .then(Commands.literal("lost")
+                    .then(Commands.argument("rounds", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("cases", StringArgumentType.greedyString()).executes(DropTest::lost))))
                 .then(Commands.literal("award")
                     .then(Commands.argument("count", IntegerArgumentType.integer(1))
                         .then(Commands.argument("size", IntegerArgumentType.integer(1)).executes(DropTest::award))))
@@ -205,6 +209,18 @@ public final class DropTest implements ModInitializer {
             return say(context, Pickup.run(context.getSource().getLevel()));
         } catch (ReflectiveOperationException e) {
             return say(context, "droptest pickup: needs Async, " + e);
+        }
+    }
+
+    private static int lost(CommandContext<CommandSourceStack> context) {
+        try {
+            int rounds = IntegerArgumentType.getInteger(context, "rounds");
+            for (String line : Lost.run(context.getSource().getLevel(), rounds, StringArgumentType.getString(context, "cases"))) {
+                say(context, line);
+            }
+            return say(context, "droptest lost finished");
+        } catch (ReflectiveOperationException e) {
+            return say(context, "droptest lost: needs Async, " + e);
         }
     }
 }
