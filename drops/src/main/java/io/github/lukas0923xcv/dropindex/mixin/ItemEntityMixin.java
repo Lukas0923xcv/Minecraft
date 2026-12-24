@@ -6,8 +6,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.lukas0923xcv.dropindex.DropSearch;
 import io.github.lukas0923xcv.dropindex.Dropped;
 import io.github.lukas0923xcv.dropindex.Entry;
+import io.github.lukas0923xcv.dropindex.ManyCores;
 import java.util.List;
 import java.util.function.Predicate;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -76,6 +79,17 @@ public abstract class ItemEntityMixin implements Dropped {
             if (!((ItemEntity) (Object) this).isRemoved()) {
                 original.call(player);
             }
+        }
+    }
+
+    /** A shulker box that burns or is blown up drops its contents, so nobody may pick it up meanwhile. */
+    @WrapMethod(method = "hurtServer")
+    private boolean dropindex$hurtLocked(ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
+        if (!ManyCores.ACTIVE) {
+            return original.call(level, source, damage);
+        }
+        synchronized (this) {
+            return !((ItemEntity) (Object) this).isRemoved() && original.call(level, source, damage);
         }
     }
 }
