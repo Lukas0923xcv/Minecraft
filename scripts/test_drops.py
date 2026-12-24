@@ -87,7 +87,7 @@ def run_async(base: Path, work: Path, java: str, cache: Path, port: int) -> str:
     mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
     (work / "mods" / mod["filename"]).write_bytes(tc.fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"]))
     st.set_property(work / "server.properties", "server-port", str(port))
-    srv = st.Server([java, "-Xms1G", "-Xmx1G", "-jar", "server.jar", "--nogui"], work, work / "console.log")
+    srv = st.Server([java, "-Xms1G", "-Xmx1G", "-Ddropindex.parallelItems=0", "-jar", "server.jar", "--nogui"], work, work / "console.log")
     if not srv.wait_for(r"Done \(", 300):
         raise SystemExit(f"server did not start, see {work / 'console.log'}")
     srv.send("gamerule spawn_mobs false")

@@ -27,6 +27,7 @@
     "MinecartHopperMixin",
     "MobMixin",
     "PandaSitGoalMixin",
+    "ParallelProcessorMixin",
     "PersistentEntitySectionManagerAccessor",
     "PersistentEntitySectionManagerMixin",
     "PiglinAiMixin",

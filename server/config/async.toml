@@ -15,10 +15,12 @@
 #   Set it once for both pools with [tuning] worker_threads in modpack.toml, or
 #   edit this line on the server and run /async config reload.
 #
-# SAFETY DEFAULTS (kept as shipped by Async)
-#   synchronizedEntities: TNT, dropped items and XP orbs tick on the main thread
-#   (TNT for chain-reaction order, items/orbs for merge logic). Async also always
-#   ticks minecarts on the main thread.
+# SAFETY DEFAULTS
+#   synchronizedEntities: TNT and XP orbs tick on the main thread (TNT for
+#   chain-reaction order, orbs for merge logic). Async also always ticks
+#   minecarts there. Async's own default also has minecraft:item in the list.
+#   This pack doesn't need it, because dropindex keeps items safe. Put it back
+#   if you remove dropindex, or items get lost.
 #
 # EXPERIMENTAL, OFF BY DEFAULT
 #   enableAsyncSpawn: parallel mob spawning. Turn on with

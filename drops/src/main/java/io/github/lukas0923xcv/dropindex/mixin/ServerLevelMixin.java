@@ -20,10 +20,11 @@ public abstract class ServerLevelMixin implements Touches.Holder {
         return this.dropindex$touches;
     }
 
-    /** Chunks may have been loaded since. */
+    /** Chunks may have been loaded since the last tick. */
     @Inject(method = "tick", at = @At("HEAD"))
     private void dropindex$onTick(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
         BlockMemory.onBlocksChanged();
+        this.dropindex$touches.onTick();
     }
 
     /** Only the server thread is running again, and hoppers haven't had their turn yet. */

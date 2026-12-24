@@ -36,6 +36,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * once. The block then gets its turn right after the entities, on the server thread and still in the same tick.
  */
 public final class Touches {
+    /**
+     * With fewer items in a level all of them tick on the server thread, in vanilla's order. That costs little then, and
+     * item sorters and the like stay exactly as in vanilla. {@code -Ddropindex.parallelItems=<count>} changes it.
+     */
+    private static final int PARALLEL_FROM = Integer.getInteger("dropindex.parallelItems", 1000);
     /** With these a dropped item at most moves, burns, breaks or enters a portal. Everything else waits, also of other mods. */
     private static final Set<Class<?>> HARMLESS_INSIDE = Set.of(BlockBehaviour.class, BaseFireBlock.class, BubbleColumnBlock.class,
         CactusBlock.class, CampfireBlock.class, CropBlock.class, EndPortalBlock.class, EyeblossomBlock.class, FrogspawnBlock.class,
@@ -48,6 +53,9 @@ public final class Touches {
     private static final ClassValue<Boolean> ON = harmless(HARMLESS_ON, "stepOn", Level.class, BlockPos.class, BlockState.class, Entity.class);
 
     private final Queue<Touch> waiting = new ConcurrentLinkedQueue<>();
+
+    private int items;
+    private int itemsBefore;
 
     private record Touch(ItemEntity item, BlockPos pos, BlockState state, boolean on, boolean precise) {}
 
@@ -77,6 +85,17 @@ public final class Touches {
         }
         ((Holder) level).dropindex$touches().waiting.add(new Touch(item, pos.immutable(), state, on, precise));
         return true;
+    }
+
+    public void onTick() {
+        this.itemsBefore = this.items;
+        this.items = 0;
+    }
+
+    /** @return true if there are so few items that this one belongs on the server thread */
+    public boolean countItem() {
+        this.items++;
+        return this.itemsBefore < PARALLEL_FROM;
     }
 
     public void run() {

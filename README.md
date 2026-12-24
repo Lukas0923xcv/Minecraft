@@ -229,6 +229,8 @@ of others, every tick:
   once.
 * "Does this chunk tick?" and "is this mob pushable?" are answered once instead of several times per push, and
   a server-wide lock that Async puts around every team lookup is gone.
+* Dead mobs stay in the world for a second and nothing pushes them. They are sorted out by a flag, so the crowd of a farm
+  that kills all the time no longer falls back to vanilla's slower way. The same goes for slimes and magma cubes in it.
 * Each thread remembers the last chunks and entity sections it looked up, and which chunks tick. Vanilla
   does that for chunks on its main thread; C2ME and Async search again every time.
 * Searches take no lock. If another thread moves a mob meanwhile, only that mob is looked at again.
@@ -295,9 +297,24 @@ and two of them could change the same thing at once. Then items or XP got lost o
 - two mobs broke, took or placed the same block, or an explosion hit it at the same time,
 - two copper golems, or one and a hopper minecart, used the same chest.
 
-Now one of the two comes first, as in vanilla. `scripts/test_drops.py --async` (in CI) lets each of these pairs happen at
-the same time 1,000 times and counts afterwards. With `-Ddropindex.guards=false` it shows what gets lost otherwise. Without
-Async none of this is active.
+Now one of the two comes first, as in vanilla. An item that merges or falls into a hopper in the moment it grows older,
+vanishes or is picked up is covered too, because in this pack dropped items also tick on the threads of Async.
+`scripts/test_drops.py --async` (in CI) lets each of these pairs happen at the same time 1,000 times and counts afterwards.
+With `-Ddropindex.guards=false` it shows what gets lost otherwise. Without Async none of this is active. The test then lets water carry about 106,000 items around for 3,000 ticks, past hoppers and
+piglins that pick them up, and all of them have to be there afterwards.
+
+**Dropped items on several cores.** Async ticks items on the server thread by default, because they merge. In a farm with
+5,000 to 7,000 loose items they took about 40 % of that thread's time. With the guards above they can tick on the other
+threads, so this pack takes `minecraft:item` out of `synchronizedEntities`. That starts at 1,000 items in a dimension, fewer
+tick on the server thread in vanilla's order (`-Ddropindex.parallelItems=<count>` in the start command changes the number). Hoppers, pressure plates, tripwire and other
+blocks that change when an item touches them wait until all entities are done and then get their turn on the server thread,
+in the same tick. Items also remember for one tick how high the water is at a place and where it flows, instead of looking
+at up to nine blocks again for each item.
+
+What differs from vanilla: from 1,000 items on, they tick in a changing order, as mobs do with Async, so which of two stacks takes in the other
+or goes into a hopper first can change from run to run. No item is lost, copied or removed early. To go back, run
+`async config synchronizedEntities add minecraft:item`. Servers that were installed before mobs and items shared the
+threads keep their own setting and switch it on with `async config synchronizedEntities remove minecraft:item`.
 
 `-Ddropindex.enabled=false` in the start command switches the search off. The fix for Async stays on.
 
@@ -314,8 +331,8 @@ main thread:
   contraptions or duplicate/delete items. No maintained Fabric mod does this safely, and
   this pack does not try to.
 * **Player actions, commands, chunk tickets, world border, raids, the game loop itself.**
-* Inside Async: **TNT, dropped items, XP orbs** (Async's default `synchronizedEntities`)
-  and **minecarts** (forced by Async) tick on the main thread.
+* Inside Async: **TNT, XP orbs** (`synchronizedEntities`), **minecarts** (forced by Async) and fewer than 1,000 dropped
+  items tick on the main thread.
 * **Random ticks** (crop growth, leaf decay...) and **mob spawning** *can* run in parallel
   through Async, but both are **off by default** (experimental). See "Thread tuning" below.
 
