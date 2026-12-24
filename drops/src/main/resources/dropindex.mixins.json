@@ -4,15 +4,20 @@
   "package": "io.github.lukas0923xcv.dropindex.mixin",
   "compatibilityLevel": "JAVA_25",
   "server": [
+    "ClassInstanceMultiMapMixin",
+    "EntityFluidInteractionMixin",
+    "FluidBoxMixin",
     "EntitySectionMixin",
     "ExperienceOrbMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
+    "LevelChunkMixin",
     "LivingEntityMixin",
     "MobMixin",
     "PersistentEntitySectionManagerAccessor",
     "PiglinAiMixin",
-    "ServerLevelAccessor"
+    "ServerLevelAccessor",
+    "ServerLevelMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }
