@@ -285,7 +285,11 @@ merge, in vanilla's order, and vanilla's own conditions still decide.
 drops would save to disk, in the pack without Async and in plain vanilla. It includes named items, other stack sizes,
 water, hoppers and stacks that change while they lie there.
 
-`-Ddropindex.enabled=false` in the start command switches the mod off.
+The mod also closes a gap of Async. A mob that was killed by a player in the moment it picked up items on another
+thread took those items with it, and two stacks that merged in the moment a mob took one of them could lose or double
+items. Both now happen one after the other, as in vanilla. `droptest pickup` checks this with Async 6,000 times.
+
+`-Ddropindex.enabled=false` in the start command switches the search off. The fix for Async stays on.
 
 ---
 

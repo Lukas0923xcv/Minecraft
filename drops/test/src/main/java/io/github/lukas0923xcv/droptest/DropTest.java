@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code droptest change} takes something from stacks or swaps them, like players and hoppers do.
  * {@code droptest hash} prints a hash over everything the drops save to disk.
  * {@code droptest race} changes an index from several threads, see {@link Race}.
+ * {@code droptest pickup} lets a piglin pick up gold while another thread kills it, see {@link Pickup}. Only with Async.
  */
 public final class DropTest implements ModInitializer {
     private static final Item[] ITEMS = {Items.GOLD_NUGGET, Items.ROTTEN_FLESH, Items.ENDER_PEARL, Items.GOLDEN_SWORD, Items.COBBLESTONE};
@@ -62,6 +63,7 @@ public final class DropTest implements ModInitializer {
                 .then(Commands.literal("change").executes(DropTest::change))
                 .then(Commands.literal("hash").executes(DropTest::hash))
                 .then(Commands.literal("race").executes(DropTest::race))
+                .then(Commands.literal("pickup").executes(DropTest::pickup))
                 .then(Commands.literal("award")
                     .then(Commands.argument("count", IntegerArgumentType.integer(1))
                         .then(Commands.argument("size", IntegerArgumentType.integer(1)).executes(DropTest::award))))
@@ -195,6 +197,14 @@ public final class DropTest implements ModInitializer {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return 0;
+        }
+    }
+
+    private static int pickup(CommandContext<CommandSourceStack> context) {
+        try {
+            return say(context, Pickup.run(context.getSource().getLevel()));
+        } catch (ReflectiveOperationException e) {
+            return say(context, "droptest pickup: needs Async, " + e);
         }
     }
 }
