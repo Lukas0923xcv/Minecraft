@@ -285,9 +285,19 @@ merge, in vanilla's order, and vanilla's own conditions still decide.
 drops would save to disk, in the pack without Async and in plain vanilla. It includes named items, other stack sizes,
 water, hoppers and stacks that change while they lie there.
 
-The mod also closes a gap of Async. A mob that was killed by a player in the moment it picked up items on another
-thread took those items with it, and two stacks that merged in the moment a mob took one of them could lose or double
-items. Both now happen one after the other, as in vanilla. `droptest pickup` checks this with Async 6,000 times.
+The mod also closes gaps of Async. Mobs tick on other threads while the server thread ticks players, items and minecarts,
+and two of them could change the same thing at once. Then items or XP got lost or existed twice, for example when
+
+- a player killed a mob in the moment it picked something up, turned into another mob or went through a portal,
+- two stacks or orbs merged while a mob took one of them, or several mobs died next to the same orb,
+- an item was the first in a chunk section that another item just left. No hopper or player found it then, and it
+  wasn't saved,
+- two mobs broke, took or placed the same block, or an explosion hit it at the same time,
+- two copper golems, or one and a hopper minecart, used the same chest.
+
+Now one of the two comes first, as in vanilla. `scripts/test_drops.py --async` (in CI) lets each of these pairs happen at
+the same time 1,000 times and counts afterwards. With `-Ddropindex.guards=false` it shows what gets lost otherwise. Without
+Async none of this is active.
 
 `-Ddropindex.enabled=false` in the start command switches the search off. The fix for Async stays on.
 

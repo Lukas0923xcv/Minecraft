@@ -4,15 +4,32 @@
   "package": "io.github.lukas0923xcv.dropindex.mixin",
   "compatibilityLevel": "JAVA_25",
   "server": [
+    "AllayAiMixin",
+    "BreakableMixin",
+    "DolphinItemGoalMixin",
+    "EndermanLeaveBlockGoalMixin",
+    "EndermanTakeBlockGoalMixin",
+    "EntityMixin",
     "EntitySectionMixin",
     "ExperienceOrbMixin",
+    "FoxEatBerriesGoalMixin",
+    "FoxMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
+    "LevelMixin",
     "LivingEntityMixin",
+    "MinecartHopperMixin",
     "MobMixin",
+    "PandaSitGoalMixin",
     "PersistentEntitySectionManagerAccessor",
+    "PersistentEntitySectionManagerMixin",
     "PiglinAiMixin",
-    "ServerLevelAccessor"
+    "PiglinMixin",
+    "RaiderBannerGoalMixin",
+    "SectionCallbackMixin",
+    "ServerExplosionMixin",
+    "ServerLevelAccessor",
+    "TransportItemsMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }
