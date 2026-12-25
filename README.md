@@ -207,6 +207,10 @@ Simulated players exist only inside the server. Packets for them are encoded and
 thrown away. They don't show up in the chat and leave no files. They can make the server generate chunks around
 the test, so don't run this one in a place where you want the terrain to stay new.
 
+`/clicker <player> <ticks>` and `/clicker <player> stop` (operators only) are a tool for testing farms: a fake player of
+the Carpet mod left-clicks at the moment a real client's click would count. It refuses real players and does nothing
+without Carpet, which isn't part of this pack.
+
 Results of both commands are added to `config/perfdash-loadtests.csv` with count, tick time, TPS, pack version,
 cores and whether a player was nearby. Compare only runs of the same test with the same target, both with a player nearby or
 both without.
