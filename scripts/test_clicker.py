@@ -25,6 +25,7 @@ import smoke_test as st  # noqa: E402
 from build import fetch_verified  # noqa: E402
 from test_loadtests import Case, Failed  # noqa: E402
 
+# The fake player is called zz_clicktest_zz because Carpet takes the skin and spelling of an existing account.
 CARPET = "https://cdn.modrinth.com/data/TQTTVgYE/versions/yt9oDFOj/fabric-carpet-26.3%2Bv260915.jar"
 CARPET_SHA512 = "7a479ba69eb5049cb94365d5044bd58c9f970c50b3484861fe3675f1917f7c99c1b1f50a5e01bdd9ded940d76a995539009a3656e05be2f513f20ec14de991a7"
 # When the sensor turns active: how much of its 10 ticks of red the golem still has. That compares the hit with
@@ -55,18 +56,25 @@ def heard(case: Case, start: str, stop: str) -> int:
     return int(delays[0][0])
 
 
-def clicks(case: Case):
-    case.ask("player tester spawn at 0.5 -60 0.5 facing 0 90 in minecraft:overworld in survival", "tester joined the game")
-    case.ask("effect give tester resistance infinite 4 true", "Applied effect")
-    case.ask("summon iron_golem 0.5 -61.5 0.5 {NoAI:1b,NoGravity:1b,Invulnerable:0b}", "Summoned")
-    time.sleep(4)
+def rhythm(case: Case, where: str):
     before = health(case)
-    case.ask("clicker tester 20", "tester clicks every 20 ticks")
+    case.ask("clicker zz_clicktest_zz 20", "zz_clicktest_zz clicks every 20 ticks")
     time.sleep(8.5)
-    case.ask("clicker tester stop", "tester stopped clicking")
+    case.ask("clicker zz_clicktest_zz stop", "zz_clicktest_zz stopped clicking")
     lost = before - health(case)
     if not 6 <= lost <= 9:
-        raise Failed(f"{lost} hits in 8.5 seconds, one per second expected")
+        raise Failed(f"{where}: {lost} hits in 8.5 seconds, one per second expected")
+
+
+def clicks(case: Case):
+    case.ask("player zz_clicktest_zz spawn at 0.5 -60 0.5 facing 0 90 in minecraft:overworld in survival", "zz_clicktest_zz joined the game")
+    case.ask("effect give zz_clicktest_zz resistance infinite 4 true", "Applied effect")
+    case.ask("summon iron_golem 0.5 -61.5 0.5 {NoAI:1b,NoGravity:1b,Invulnerable:0b}", "Summoned")
+    time.sleep(4)
+    rhythm(case, "golem below the player")
+    # A player crawling in the same block as an armor stand, as in the gold farm, looks from inside its box.
+    case.ask("tp @e[type=iron_golem] 0.5 -60 0.5", "Teleported")
+    rhythm(case, "eyes inside the golem")
     after = health(case)
     time.sleep(3)
     if health(case) != after:
@@ -75,14 +83,14 @@ def clicks(case: Case):
     case.ask("setblock 3 -60 0 sculk_sensor", "Changed the block")
     for line in SCRIPT:
         case.srv.send("script run " + line)
-    ours = heard(case, "clicker tester 60", "clicker tester stop")
-    carpet = heard(case, "player tester attack interval 60", "player tester stop")
+    ours = heard(case, "clicker zz_clicktest_zz 60", "clicker zz_clicktest_zz stop")
+    carpet = heard(case, "player zz_clicktest_zz attack interval 60", "player zz_clicktest_zz stop")
     print(f"HurtTime when the sensor hears the hit: /clicker {ours}, Carpet's attack {carpet}")
 
-    case.ask("clicker tester 20", "tester clicks every 20 ticks")
-    case.ask("player tester kill", "tester left the game")
-    case.ask("player tester spawn at 0.5 -60 0.5 facing 0 90 in minecraft:overworld in survival", "tester joined the game")
-    case.ask("clicker tester stop", "wasn't clicking")
+    case.ask("clicker zz_clicktest_zz 20", "zz_clicktest_zz clicks every 20 ticks")
+    case.ask("player zz_clicktest_zz kill", "zz_clicktest_zz left the game")
+    case.ask("player zz_clicktest_zz spawn at 0.5 -60 0.5 facing 0 90 in minecraft:overworld in survival", "zz_clicktest_zz joined the game")
+    case.ask("clicker zz_clicktest_zz stop", "wasn't clicking")
     if ours != carpet + 1:
         raise Failed(f"/clicker's hits should be heard one tick earlier than Carpet's: {ours} and {carpet}")
 

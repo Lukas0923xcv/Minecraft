@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -93,10 +94,16 @@ final class Clicker {
         }
     }
 
+    /** The nearest thing in the line of sight, found like the client does: also an entity whose box the eyes are in. */
     private static void click(ServerPlayer player) {
-        HitResult hit = ProjectileUtil.getHitResultOnViewVector(player,
-                EntitySelector.NO_SPECTATORS.and(Entity::isPickable), player.entityInteractionRange());
-        if (hit instanceof EntityHitResult at) player.connection.handleAttack(new ServerboundAttackPacket(at.getEntity().getId()));
+        double range = player.entityInteractionRange();
+        Vec3 eye = player.getEyePosition();
+        Vec3 reach = player.getViewVector(1).scale(range);
+        HitResult block = player.pick(range, 1, false);
+        double limit = block.getType() == HitResult.Type.MISS ? range * range : block.getLocation().distanceToSqr(eye);
+        EntityHitResult at = ProjectileUtil.getEntityHitResult(player, eye, eye.add(reach),
+                player.getBoundingBox().expandTowards(reach).inflate(1), EntitySelector.NO_SPECTATORS.and(Entity::isPickable), limit);
+        if (at != null) player.connection.handleAttack(new ServerboundAttackPacket(at.getEntity().getId()));
         player.resetAttackStrengthTicker();
     }
 }
