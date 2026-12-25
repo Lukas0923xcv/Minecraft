@@ -116,7 +116,8 @@ a moment, in vanilla it did not. Nothing followed from it.
 
 **Order of the mobs (Async).** Mobs tick on several threads at once, so who moves first changes from tick to tick, and two runs
 with the same seed differ. Since dropindex 1.3.0, dropped items do the same once there are 1,000 in a dimension, see
-"Piles of drops" in the README. Async is what makes large mob farms fast. The README says how to switch it off.
+"Piles of drops" in the README. Since mobcrowd 1.9.1 players always tick before the mobs, so a hit by Carpet's player no longer
+lands before or after a mob's move by chance. Async is what makes large mob farms fast. The README says how to switch it off.
 
 **Simulation distance below 10 (C2ME).** With `simulation-distance=6`, vanilla lets mobs spawn in 208 chunks around a player,
 C2ME only in the 169 that are ticked. The other 39 are 7 chunks away. With 10, the pack's default and vanilla's, the chunks are the

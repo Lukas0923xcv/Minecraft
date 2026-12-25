@@ -15,7 +15,8 @@ compares the answers.
 Async is left out here: it ticks mobs on several threads, so two runs with it are never the same.
 
 What Async needs is checked on its own: `crowdtest race` searches on some threads while others move mobs, and
-with --async a player on a server with Async watches a crowd with loot. Afterwards the client's picture has to match.
+with --async a player on a server with Async watches a crowd with loot. Afterwards the client's picture has to match,
+and the player has to tick before the mobs every time.
 """
 
 from __future__ import annotations
@@ -165,7 +166,8 @@ def run(base: Path, work: Path, java: str, scenario: tuple, prop: str, rounds: i
 
 
 def run_async(base: Path, work: Path, java: str, cache: Path) -> list[str]:
-    """With Async, what a player gets to see is worked out on several threads. Compares it with what is there."""
+    """With Async, what a player gets to see is worked out on several threads. Compares it with what is there.
+    Also counts the ticks in which a mob came before the player."""
     shutil.copytree(base, work)
     mod = next(m for m in mr.load_modpack()["mods"] if m["slug"] == "async")
     (work / "mods" / mod["filename"]).write_bytes(fetch_verified(mod["url"], "sha512", mod["sha512"], cache, mod["filename"]))
@@ -236,7 +238,8 @@ def main() -> int:
     if args.with_async:
         lines = run_async(tmp / "base", tmp / "async", args.java, args.cache)
         print("\n".join(lines))
-        good = r"\w+( \d)?: crowdtest watch: (\d+) entities, \d+ packets, 0 missing, 0 misplaced, 0 miscounted, 0 gone, 0 added twice"
+        good = r"\w+( \d)?: crowdtest watch: (\d+) entities, \d+ packets, 0 missing, 0 misplaced, 0 miscounted, 0 gone, 0 added twice, " \
+               r"\d{3,} player ticks, 0 after a mob"
         found = [re.fullmatch(good, line) for line in lines]
         if not all(found) or any((int(m.group(2)) == 0) != line.startswith("away") for m, line in zip(found, lines)):
             print(f"FAIL: the player saw something else. Server folder kept at {tmp}")
