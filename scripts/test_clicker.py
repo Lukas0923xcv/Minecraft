@@ -31,7 +31,9 @@ CARPET_SHA512 = "7a479ba69eb5049cb94365d5044bd58c9f970c50b3484861fe3675f1917f7c9
 # When the sensor turns active: how much of its 10 ticks of red the golem still has. That compares the hit with
 # the ticks of the mobs, which is what redstone beside a killing floor has to fit.
 SCRIPT = [
-    "global_heard = {}; global_was = false",
+    "global_heard = {}; global_was = false; global_hits = []",
+    "on_hit(p, e) -> (global_hits += tick_time(); null)",
+    "handle_event('player_attacks_entity', 'on_hit')",
     "watch() -> (on = block_state(3, -60, 0, 'sculk_sensor_phase') == 'active'; "
     "if(on && !global_was, k = entity_selector('@e[type=iron_golem]'):0 ~ 'nbt':'HurtTime'; "
     "global_heard:k = (global_heard:k || 0) + 1); global_was = on; schedule(1, 'watch'))",
@@ -57,34 +59,43 @@ def heard(case: Case, start: str, stop: str) -> int:
 
 
 def rhythm(case: Case, where: str):
-    before = health(case)
+    """Compares ticks, because a server that has fallen behind runs more than 20 of them in a second."""
+    case.ask("script run global_hits = []; 'cleared'", "cleared")
     case.ask("clicker zz_clicktest_zz 20", "zz_clicktest_zz clicks every 20 ticks")
     time.sleep(8.5)
     case.ask("clicker zz_clicktest_zz stop", "zz_clicktest_zz stopped clicking")
-    lost = before - health(case)
-    if not 6 <= lost <= 9:
-        raise Failed(f"{where}: {lost} hits in 8.5 seconds, one per second expected")
+    found = case.ask("script run 'hits ' + global_hits", r"hits \[(.*?)\]").group(1)
+    ticks = [int(t) for t in found.split(", ") if t]
+    if len(ticks) < 5 or {b - a for a, b in zip(ticks, ticks[1:])} != {20}:
+        raise Failed(f"{where}: hits in the ticks {ticks}, one every 20 ticks expected")
 
 
 def clicks(case: Case):
     case.ask("player zz_clicktest_zz spawn at 0.5 -60 0.5 facing 0 90 in minecraft:overworld in survival", "zz_clicktest_zz joined the game")
     case.ask("effect give zz_clicktest_zz resistance infinite 4 true", "Applied effect")
     case.ask("summon iron_golem 0.5 -61.5 0.5 {NoAI:1b,NoGravity:1b,Invulnerable:0b}", "Summoned")
+    # They share a place, and a player pushed away by the golem makes steps that the sensor hears.
+    case.ask("team add still", "Created team")
+    case.ask("team modify still collisionRule never", "[Cc]ollision rule")
+    case.ask("team join still @e[type=!item]", "Added .* to team")
+    for line in SCRIPT:
+        case.srv.send("script run " + line)
     time.sleep(4)
+    before = health(case)
     rhythm(case, "golem below the player")
-    # A player crawling in the same block as an armor stand, as in the gold farm, looks from inside its box.
-    case.ask("tp @e[type=iron_golem] 0.5 -60 0.5", "Teleported")
-    rhythm(case, "eyes inside the golem")
     after = health(case)
+    if after >= before:
+        raise Failed("the hits do no damage")
     time.sleep(3)
     if health(case) != after:
         raise Failed("still hits after stop")
 
     case.ask("setblock 3 -60 0 sculk_sensor", "Changed the block")
-    for line in SCRIPT:
-        case.srv.send("script run " + line)
     ours = heard(case, "clicker zz_clicktest_zz 60", "clicker zz_clicktest_zz stop")
     carpet = heard(case, "player zz_clicktest_zz attack interval 60", "player zz_clicktest_zz stop")
+    # A player crawling in the same block as an armor stand, as in the gold farm, looks from inside its box.
+    case.ask("tp @e[type=iron_golem] 0.5 -60 0.5", "Teleported")
+    rhythm(case, "eyes inside the golem")
     print(f"HurtTime when the sensor hears the hit: /clicker {ours}, Carpet's attack {carpet}")
 
     case.ask("clicker zz_clicktest_zz 20", "zz_clicktest_zz clicks every 20 ticks")
@@ -121,7 +132,7 @@ def main() -> int:
     (base / "eula.txt").write_text("eula=true\n")  # accepted in the temp copy only
     for key, value in (("level-type", "minecraft\\\\:flat"), ("generate-structures", "false"),
                        ("generator-settings", '{"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":3}]}'),
-                       ("spawn-monsters", "false"),
+                       ("spawn-monsters", "false"), ("spawn-animals", "false"),
                        ("online-mode", "false")):
         st.set_property(base / "server.properties", key, value)
     st.prefetch_vanilla(base)
