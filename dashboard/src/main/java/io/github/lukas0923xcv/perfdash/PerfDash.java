@@ -64,6 +64,7 @@ public final class PerfDash implements ModInitializer {
         LoadTest.registerEvents();
         MobTest.register();
         LoadTests.register();
+        Clicker.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             recorder = new Recorder(server, HISTORY,

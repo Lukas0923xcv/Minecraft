@@ -37,6 +37,12 @@ run = "python scripts/test_loadtests.py dist/*.zip --only blocks,players"
 name = "loadtests-2"
 run = "python scripts/test_loadtests.py dist/*.zip --only entities,crash"
 
+# /clicker: only for Carpet's fake players, and its clicks count when a real client's would.
+[[test]]
+name = "clicker"
+run = "python scripts/test_clicker.py dist/*.zip"
+ignore = ["exact/", "parity/", "launcher/"]
+
 # Same mob behavior with and without mobcrowd, bit for bit: once with the pack's mods except Async, once
 # against vanilla without the other mods. Each in three parts.
 [[test]]
