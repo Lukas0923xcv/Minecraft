@@ -141,7 +141,7 @@ final class Watcher {
                 miscounted += entity instanceof ItemEntity item && item.getItem().getCount() != seen.count.get() ? 1 : 0;
             }
         }
-        return String.format("crowdtest watch: %d entities, %d packets, %d missing, %d misplaced, %d miscounted, %d gone, %d added twice",
-            there, watcher.packets.get(), missing, misplaced, miscounted, gone.size(), watcher.addedTwice.get());
+        return String.format("crowdtest watch: %d entities, %d packets, %d missing, %d misplaced, %d miscounted, %d gone, %d added twice, %s",
+            there, watcher.packets.get(), missing, misplaced, miscounted, gone.size(), watcher.addedTwice.get(), TickOrder.report());
     }
 }

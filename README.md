@@ -253,15 +253,20 @@ mob and item nearby once per second. With 1,000 waiting piglins that was 60% of 
   fields, because hundreds of others ask for them.
 * The behaviors of a brain are in one list. Vanilla walks through a tree of maps of sets twice per tick.
 
-It also fixes one problem of parallel ticking: mobs that die at the same moment near the same sculk catalyst no
-longer break its list of charges.
+It also fixes two problems of parallel ticking:
+
+* Mobs that die at the same moment near the same sculk catalyst no longer break its list of charges.
+* Players tick before the mobs. Async ticks both at the same time, so it was up to chance whether a mob had already
+  moved when Carpet's player hit it. In vanilla the older one ticks first. That is the player, unless the mobs were
+  loaded before it joined. A real player's hit is handled before the tick starts and was never affected.
+  `-Dmobcrowd.playersfirst=false` turns it off.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
 rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla. One more scenario asks
 vanilla at every single answer and compares. The script also searches on some threads while others move mobs, and checks
 that no neighbour is missed, found twice or out of order. With `--async`, a player on a server with Async watches a crowd
-with loot. What the client was told has to match what is there.
+with loot. What the client was told has to match what is there, and the player has to tick before the mobs every time.
 
 Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms per tick after the first 60 ticks:
 

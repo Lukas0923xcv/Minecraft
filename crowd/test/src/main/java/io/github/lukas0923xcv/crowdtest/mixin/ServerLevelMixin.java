@@ -1,5 +1,6 @@
 package io.github.lukas0923xcv.crowdtest.mixin;
 
+import io.github.lukas0923xcv.crowdtest.TickOrder;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,5 +18,6 @@ public abstract class ServerLevelMixin {
     private void crowdtest$fixedSeed(CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
         level.getRandom().setSeed(level.getGameTime());
+        TickOrder.start();
     }
 }

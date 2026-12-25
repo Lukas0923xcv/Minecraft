@@ -46,7 +46,7 @@ Players don't need to install anything. There is no config file. The mod doesn't
 Tested on Minecraft 26.3 with mobcrowd 1.6.2 on 24.12.2026. In each case, 700 mobs moved exactly as without the mod: Lithium, C2ME, VMP, ScalableLux with FerriteCore, ServerCore, Krypton, Carpet, NumFlux and Worldthreader, each on its own. Lithium, C2ME, VMP, ScalableLux, FerriteCore, Krypton, ServerCore and Alternate Current were also tested all together.
 
 - Lithium: keeps its own list of what a mob is doing, unless `mixin.ai.task.launch` is off. Mob Crowd then leaves that part alone.
-- Async: runs together with Mob Crowd, but can't be compared exactly (see Known limits).
+- Async: runs together with Mob Crowd, but can't be compared exactly (see Known limits). Mob Crowd makes players tick before the mobs, as in vanilla when the player is older. Async ticks both at the same time. `-Dmobcrowd.playersfirst=false` leaves it that way.
 - VMP: with Async installed too, Mob Crowd takes part of VMP's entity tracking over. `-Dmobcrowd.spread=false` leaves it to VMP.
 - Moonrise: doesn't work, because it replaces the part of the game that Mob Crowd searches. Fabric Loader stops the server at startup and names the conflict.
 - Accelerated Recoiling: does the same job. With both installed, it takes over and Mob Crowd does nothing, so pick one.
