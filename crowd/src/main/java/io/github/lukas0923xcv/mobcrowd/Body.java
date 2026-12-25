@@ -30,6 +30,7 @@ public final class Body {
     /**
      * Dead or removed, so nothing pushes it, whoever asks. A mob stays in the world for a second after its death,
      * and in a farm that kills by cramming or with a sword that is a good part of the crowd.
+     * The same goes for a mob in a ladder or vines, like the thousands that wait in the shaft of some farms.
      */
     static final int NEVER = 32;
     /** Like {@link #TARGET}, unless there is a ladder below: it stands in an open trapdoor, which may be a part of one. */
@@ -148,7 +149,9 @@ public final class Body {
                 flags |= NEVER;
             } else {
                 BlockState state = ((IndexedEntity) entity).mobcrowd$knownBlock();
-                if (state != null && !state.is(BlockTags.CLIMBABLE)) {
+                if (state != null && state.is(BlockTags.CLIMBABLE) && !((LivingEntity) entity).isFallFlying()) {
+                    flags |= NEVER;
+                } else if (state != null && !state.is(BlockTags.CLIMBABLE)) {
                     flags |= state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN) ? IN_TRAPDOOR : TARGET;
                 }
             }
