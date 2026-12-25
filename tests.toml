@@ -38,25 +38,35 @@ name = "loadtests-2"
 run = "python scripts/test_loadtests.py dist/*.zip --only entities,crash"
 
 # Same mob behavior with and without mobcrowd, bit for bit: once with the pack's mods except Async, once
-# against vanilla without the other mods. Each in two halves.
+# against vanilla without the other mods. Each in three parts.
 [[test]]
 name = "crowd-pack-1"
-run = "python scripts/test_crowd.py --part 1/2"
+run = "python scripts/test_crowd.py --part 1/3"
 ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "crowd-pack-2"
-run = "python scripts/test_crowd.py --part 2/2"
+run = "python scripts/test_crowd.py --part 2/3"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+[[test]]
+name = "crowd-pack-3"
+run = "python scripts/test_crowd.py --part 3/3"
 ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "crowd-vanilla-1"
-run = "python scripts/test_crowd.py --minimal --part 1/2"
+run = "python scripts/test_crowd.py --minimal --part 1/3"
 ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 [[test]]
 name = "crowd-vanilla-2"
-run = "python scripts/test_crowd.py --minimal --part 2/2"
+run = "python scripts/test_crowd.py --minimal --part 2/3"
+ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
+
+[[test]]
+name = "crowd-vanilla-3"
+run = "python scripts/test_crowd.py --minimal --part 3/3"
 ignore = ["dashboard/", "drops/", "launcher/", "jvm-flags.txt", "modpack.toml:dashboard.version", "modpack.toml:drops.version"]
 
 # A player next to a crowd with loot, on a server with Async: what the client was told has to match what is there.

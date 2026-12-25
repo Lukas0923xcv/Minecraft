@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,6 +31,8 @@ public final class MobCrowd implements ModInitializer {
 
     private static final AtomicLong CHECKED = new AtomicLong();
     private static final AtomicLong NEIGHBOURS = new AtomicLong();
+    private static final AtomicLong VISIBLE = new AtomicLong();
+    private static final AtomicLong HIDDEN = new AtomicLong();
     private static final AtomicLong WRONG = new AtomicLong();
 
     @Override
@@ -47,7 +50,8 @@ public final class MobCrowd implements ModInitializer {
             Runtime.getRuntime().addShutdownHook(new Thread(() ->
                 // System.out goes through the logger, which is already shut down by then
                 new PrintStream(new FileOutputStream(FileDescriptor.out), true).println("mobcrowd verify: " + CHECKED
-                    + " indexed queries, " + NEIGHBOURS + " neighbours, " + WRONG + " mismatches")));
+                    + " indexed queries, " + NEIGHBOURS + " neighbours, " + VISIBLE + " free and " + HIDDEN
+                    + " blocked lines of sight, " + WRONG + " mismatches")));
         }
     }
 
@@ -68,6 +72,28 @@ public final class MobCrowd implements ModInitializer {
             : counted.equals(scanned);
         if (!same && WRONG.incrementAndGet() <= 10) {
             LOG.error("mobcrowd mismatch: {} mobs count towards the mob caps, not {}", scanned.size(), counted.size());
+        }
+    }
+
+    /** For {@link Nearest}. */
+    public static void verifyOrder(Entity center, List<LivingEntity> mobs, List<LivingEntity> sorted) {
+        boolean same = mobs.size() == sorted.size();
+        for (int i = 0; same && i < sorted.size(); i++) {
+            same = mobs.get(i) == sorted.get(i);
+        }
+        if (!same && WRONG.incrementAndGet() <= 10) {
+            LOG.error("mobcrowd mismatch: wrong order of the {} mobs around {}", sorted.size(), center);
+        }
+    }
+
+    /** For {@link Room}. */
+    public static void verifySight(LivingEntity viewer, Entity target, int seen, boolean visible) {
+        if (seen == Room.UNKNOWN) {
+            return;
+        }
+        (visible ? VISIBLE : HIDDEN).incrementAndGet();
+        if (visible != (seen == Room.VISIBLE) && WRONG.incrementAndGet() <= 10) {
+            LOG.error("mobcrowd mismatch: {} {} {}", viewer, visible ? "sees" : "doesn't see", target);
         }
     }
 

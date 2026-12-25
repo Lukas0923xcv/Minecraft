@@ -9,10 +9,10 @@ random seeds. After every 60 ticks the position, motion, rotation and health of 
 for bit. The hashes of both runs have to be equal. A third run without mobcrowd shows that the
 scenario itself is repeatable; without that, equal or different hashes would mean nothing.
 
+The last scenario also asks vanilla at every single neighbour search, line of sight and other shortcut, and
+compares the answers.
+
 Async is left out here: it ticks mobs on several threads, so two runs with it are never the same.
-Villagers and hoglins are left out of the hashes too, because their AI iterates over sets whose order
-Java randomizes at every start. For them the last scenario compares the index with a full
-scan at every single query instead.
 
 What Async needs is checked on its own: `crowdtest race` searches on some threads while others move mobs, and
 with --async a player on a server with Async watches a crowd with loot. Afterwards the client's picture has to match.
@@ -40,6 +40,18 @@ from build import fetch_verified  # noqa: E402
 
 MIXED = ("zombified_piglin,cow,sheep,chicken,zombie,slime,iron_golem,spider,bat,armor_stand,creeper,ghast,wolf,"
          "parrot,horse,magma_cube")
+# All mobs with a brain except piglins, and shulkers, which are solid
+BRAINS = ("villager,hoglin,frog,allay,goat,axolotl,camel,creaking,shulker,warden,armadillo,sniffer,copper_golem,happy_ghast,"
+          "breeze,tadpole,zoglin,nautilus,zombie_nautilus")
+# Walls of all shapes for the lines of sight. Mobs that end up inside a block look out of it.
+ROOMS = [
+    "fill 3 -59 0 3 -57 9 glass", "fill 6 -59 4 6 -58 13 stone_slab[type=top]", "fill 9 -59 0 9 -57 7 oak_fence",
+    "fill 10 -59 7 13 -58 7 oak_stairs[facing=north]", "fill 0 -57 11 3 -57 13 oak_trapdoor[half=top]",
+    "fill 4 -58 11 5 -58 13 oak_trapdoor[half=bottom]", "fill 4 -59 2 5 -57 2 oak_trapdoor[open=true]",
+    "fill 10 -59 10 11 -58 11 water", "fill 12 -59 11 13 -57 11 scaffolding", "fill 7 -59 1 8 -59 3 powder_snow",
+    "fill 0 -59 5 2 -59 5 soul_sand", "fill 12 -58 2 13 -58 4 iron_bars", "setblock 1 -58 3 cake",
+    "fill 6 -59 1 6 -59 3 ladder", "fill 6 -58 1 6 -58 3 oak_trapdoor[open=true]",
+]
 SCENARIOS = {
     # name: (mobs, count, cage size, max_entity_cramming, commands after spawning[, "corners"])
     # A command with "later: " in front runs after the first round, when the mobs are already indexed.
@@ -61,10 +73,25 @@ SCENARIOS = {
     "boats": ("oak_boat,zombified_piglin,birch_chest_boat,cow,oak_boat,zombified_piglin,bamboo_raft,minecart", 700, 11, 24, [
         "execute as @e[type=oak_boat,limit=60] at @s run tp @s ~ ~1.5 ~",
         "later: execute as @e[type=cow] run ride @s dismount"], "corners"),
+    # Piglins look for gold, for zombified ones to run away from and for wither skeletons to fight. Some of the mobs
+    # are hard to see, and later others are.
+    "piglins": ("piglin,zombified_piglin,piglin,piglin_brute,piglin,creeper,piglin,skeleton,piglin,wither_skeleton", 600, 14, 0, [
+        *ROOMS, "execute as @e[type=piglin,limit=60] run data merge entity @s {IsBaby:1b}",
+        "execute as @e[type=creeper] at @s run summon item ~ ~2 ~ {Item:{id:'minecraft:gold_ingot'}}",
+        "execute as @e[type=creeper] at @s run summon item ~ ~2 ~ {Item:{id:'minecraft:porkchop'}}",
+        "item replace entity @e[type=zombified_piglin,limit=30] armor.head with piglin_head",
+        "effect give @e[type=wither_skeleton,limit=30] invisibility infinite",
+        "later: item replace entity @e[type=zombified_piglin] armor.head with golden_helmet",
+        "later: effect clear @e[type=wither_skeleton]",
+        "later: effect give @e[type=piglin_brute,limit=30] invisibility infinite"]),
+    "brains": (BRAINS, 500, 14, 0, [
+        *ROOMS, "execute as @e[type=allay] at @s run summon item ~ ~1 ~ {Item:{id:'minecraft:bread',count:4}}",
+        "item replace entity @e[type=allay] weapon.mainhand with bread"]),
 }
 VERIFYING = "-Dmobcrowd.verify=true"
 ENABLED = "-Dmobcrowd.enabled=true"
-VERIFY = ("villager,hoglin,piglin,frog,oak_boat,warden,creaking,shulker,allay", 900, 14, 24, [])
+VERIFY = (BRAINS + ",piglin,oak_boat,piglin", 900, 14, 24, [
+    *ROOMS, "execute as @e[type=frog] at @s run summon item ~ ~2 ~ {Item:{id:'minecraft:gold_ingot'}}"])
 
 
 def prepare(base: Path, cache: Path, minimal: bool) -> None:
@@ -240,9 +267,10 @@ def main() -> int:
             for label, hashes in (("without", without), ("without", again), ("with", with_mod)):
                 results.append(f"  {label:8}" + " | ".join(hashes))
         if checked:
-            m = re.search(r"mobcrowd verify: (\d+) indexed queries, (\d+) neighbours, (\d+) mismatches", checked.result()[1])
+            m = re.search(r"mobcrowd verify: (\d+) indexed queries, \d+ neighbours, (\d+) free and (\d+) blocked lines of sight, "
+                          r"(\d+) mismatches", checked.result()[1])
             results.append(m.group(0) if m else "FAIL: no verify line")
-            failed |= not m or int(m.group(1)) == 0 or int(m.group(3)) != 0
+            failed |= not m or "0" in m.groups()[:3] or m.group(4) != "0"
         for run_with_race in [futures[2] for futures in jobs.values()] + ([checked] if checked else []):
             m = re.search(r"crowdtest race: (\d+) searches during (\d+) moves, (\d+) wrong", run_with_race.result()[1])
             results.append(m.group(0) if m else "FAIL: no race line")

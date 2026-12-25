@@ -10,7 +10,9 @@ Mob Crowd keeps the entities of a full section sorted into half-block columns an
 
 It also skips loose items when the server counts mobs for the mob caps. Together with Async and VMP, it spreads the work of telling players what has moved over Async's threads.
 
-Boats look for their neighbours in the same way. You will only notice the mod where mobs are packed. A section where fewer than 32 entities have gathered is searched the vanilla way, and the mod isn't made for hoppers, redstone, chunk loading or mobs that are spread out.
+Piglins, hoglins, villagers and other mobs that plan ahead look at every mob within 16 blocks once per second, which adds up in a crowd. Mob Crowd sorts those mobs faster and looks up the blocks around the eyes once instead of for every line of sight.
+
+Boats look for their neighbours in the same way as mobs. You will only notice the mod where mobs are packed. A section where fewer than 32 entities have gathered is searched the vanilla way, and the mod isn't made for hoppers, redstone, chunk loading or mobs that are spread out.
 
 ## What stays the same
 
@@ -18,9 +20,9 @@ Mobs push the same neighbours, in the same order, with the same strength. No pus
 
 ## How that was tested
 
-A script fills a cage with mobs and runs it with and without Mob Crowd, using the same random seeds. After every 60 ticks it compares the position, motion, rotation and health of every mob. All of them have to be identical to the last bit. This covers 17 kinds of mobs in six setups: a packed cage, a crowd in the corners, a mix of 16 kinds, a cage with ladders, water and teams, mobs riding each other, and mobs among boats and minecarts.
+A script fills a cage with mobs and runs it with and without Mob Crowd, using the same random seeds. After every 60 ticks it compares the position, motion, rotation and health of every mob. All of them have to be identical to the last bit. This covers 40 kinds of mobs in eight setups: a packed cage, a crowd in the corners, a mix of 16 kinds, a cage with ladders, water and teams, mobs riding each other, mobs among boats and minecarts, piglins among gold and enemies, and 19 kinds with other plans, such as villagers, hoglins and wardens.
 
-Villagers, hoglins and a few others can't be compared that way, because their AI depends on an order that Java shuffles at every start. For them, the test compares each neighbour search with a full vanilla search. Another test searches on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order.
+In a ninth setup, the test asks vanilla at every neighbour search and every line of sight, and compares the answers. Another test searches on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order.
 
 These tests have to pass before every release. You can read them and run them yourself: [test_crowd.py](../scripts/test_crowd.py) and, for the list of other mods below, [test_compat.py](../scripts/test_compat.py).
 
@@ -43,6 +45,7 @@ Players don't need to install anything. There is no config file. The mod doesn't
 
 Tested on Minecraft 26.3 with mobcrowd 1.6.2 on 24.12.2026. In each case, 700 mobs moved exactly as without the mod: Lithium, C2ME, VMP, ScalableLux with FerriteCore, ServerCore, Krypton, Carpet, NumFlux and Worldthreader, each on its own. Lithium, C2ME, VMP, ScalableLux, FerriteCore, Krypton, ServerCore and Alternate Current were also tested all together.
 
+- Lithium: keeps its own list of what a mob is doing, unless `mixin.ai.task.launch` is off. Mob Crowd then leaves that part alone.
 - Async: runs together with Mob Crowd, but can't be compared exactly (see Known limits).
 - VMP: with Async installed too, Mob Crowd takes part of VMP's entity tracking over. `-Dmobcrowd.spread=false` leaves it to VMP.
 - Moonrise: doesn't work, because it replaces the part of the game that Mob Crowd searches. Fabric Loader stops the server at startup and names the conflict.
