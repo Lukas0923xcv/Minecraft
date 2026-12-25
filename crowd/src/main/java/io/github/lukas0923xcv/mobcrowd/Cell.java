@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Cell {
     /** The lowest bits of {@link #tags} hold the flags of {@link Body}, the others the order. */
-    static final int FLAG_BITS = 6;
+    static final int FLAG_BITS = 7;
     /** Set in a tag, but not a flag of the body: the mob has left, and any earlier hit of it is void. */
     static final int GONE = 8;
     private static final int READ_TRIES = 4;

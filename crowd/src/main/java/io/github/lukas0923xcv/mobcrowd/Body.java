@@ -32,6 +32,8 @@ public final class Body {
      * and in a farm that kills by cramming or with a sword that is a good part of the crowd.
      */
     static final int NEVER = 32;
+    /** Like {@link #TARGET}, unless there is a ladder below: it stands in an open trapdoor, which may be a part of one. */
+    static final int IN_TRAPDOOR = 64;
 
     /**
      * Held while an entity gets its body, and nothing else is locked under it. The monitor of the entity won't
@@ -146,8 +148,8 @@ public final class Body {
                 flags |= NEVER;
             } else {
                 BlockState state = ((IndexedEntity) entity).mobcrowd$knownBlock();
-                if (state != null && !state.is(BlockTags.CLIMBABLE) && !(state.getBlock() instanceof TrapDoorBlock)) {
-                    flags |= TARGET;
+                if (state != null && !state.is(BlockTags.CLIMBABLE)) {
+                    flags |= state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN) ? IN_TRAPDOOR : TARGET;
                 }
             }
         } else if (PushScope.isBoat(type) && !entity.noPhysics) {

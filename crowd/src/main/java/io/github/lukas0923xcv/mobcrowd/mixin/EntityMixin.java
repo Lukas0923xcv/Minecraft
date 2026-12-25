@@ -1,15 +1,21 @@
 package io.github.lukas0923xcv.mobcrowd.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.lukas0923xcv.mobcrowd.Body;
 import io.github.lukas0923xcv.mobcrowd.IndexedEntity;
+import io.github.lukas0923xcv.mobcrowd.MobCrowd;
 import io.github.lukas0923xcv.mobcrowd.PushScope;
+import java.lang.invoke.VarHandle;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,6 +31,12 @@ public abstract class EntityMixin implements IndexedEntity {
     private static final int PUTFIELD = 181;
 
     @Shadow
+    @Final
+    protected static EntityDataAccessor<Byte> DATA_SHARED_FLAGS_ID;
+    @Shadow
+    @Final
+    protected SynchedEntityData entityData;
+    @Shadow
     private BlockState inBlockState;
     @Shadow
     private Vec3 deltaMovement;
@@ -32,6 +44,9 @@ public abstract class EntityMixin implements IndexedEntity {
     private volatile Body mobcrowd$body;
     @Unique
     private boolean mobcrowd$isPositionSet;
+    /** The same as in the synched data, which is several objects away. */
+    @Unique
+    private byte mobcrowd$flags;
 
     @Inject(method = "setBoundingBox", at = @At("RETURN"))
     private void mobcrowd$onBoxChanged(AABB box, CallbackInfo ci) {
@@ -89,6 +104,37 @@ public abstract class EntityMixin implements IndexedEntity {
         shift = At.Shift.AFTER, target = "Lnet/minecraft/world/entity/Entity;vehicle:Lnet/minecraft/world/entity/Entity;"))
     private void mobcrowd$onVehicleEntered(CallbackInfoReturnable<Boolean> cir) {
         Body.onStateChanged((Entity) (Object) this);
+    }
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void mobcrowd$onBuilt(CallbackInfo ci) {
+        this.mobcrowd$onAnyDataStored(null);
+    }
+
+    @Override
+    public void mobcrowd$onAnyDataStored(EntityDataAccessor<?> accessor) {
+        if (accessor != null && accessor.id() != DATA_SHARED_FLAGS_ID.id()) {
+            return;
+        }
+        byte flags;
+        do { // again if another thread stored something meanwhile, so that the last one to leave has the last value
+            flags = this.entityData.get(DATA_SHARED_FLAGS_ID);
+            this.mobcrowd$flags = flags;
+            VarHandle.fullFence();
+        } while (flags != this.entityData.get(DATA_SHARED_FLAGS_ID));
+    }
+
+    /** Whoever looks around asks every mob nearby whether it sneaks and whether it is invisible. */
+    @WrapMethod(method = "getSharedFlag")
+    private boolean mobcrowd$getSharedFlag(int flag, Operation<Boolean> original) {
+        if (!MobCrowd.ENABLED) {
+            return original.call(flag);
+        }
+        boolean set = (this.mobcrowd$flags & 1 << flag) != 0;
+        if (MobCrowd.VERIFY) {
+            MobCrowd.verify((Entity) (Object) this, set == original.call(flag));
+        }
+        return set;
     }
 
     @Inject(method = "getDeltaMovement", at = @At("HEAD"))

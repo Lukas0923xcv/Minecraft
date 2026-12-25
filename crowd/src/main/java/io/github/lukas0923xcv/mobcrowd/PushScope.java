@@ -22,6 +22,7 @@ import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntitySectionStorage;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -116,6 +117,9 @@ public final class PushScope {
     private Predicate<Entity> filter;
     private boolean quick;
     private ServerLevel level;
+    /** The last trapdoor of this search, and whether there is a ladder below it. */
+    private BlockPos trapdoor;
+    private boolean aboveLadder;
     /** A chunk that is known to tick. Crowds are mostly inside one, which makes this the only question. */
     double tickingMinX;
     double tickingMaxX;
@@ -149,6 +153,7 @@ public final class PushScope {
         this.quick = this.active && this.pusher == pusher && (isPlainTarget(pusher.getClass()) || isBoat(pusher.getClass()))
             && ((TeamLookup) pusher.level().getScoreboard()).mobcrowd$nobodyInTeam();
         this.level = this.quick ? (ServerLevel) pusher.level() : null;
+        this.trapdoor = null;
         this.hits.withHeights = pusher instanceof AbstractBoat;
     }
 
@@ -197,7 +202,7 @@ public final class PushScope {
             }
             return false;
         }
-        if (this.quick && (flags & Body.TARGET) != 0) {
+        if (this.quick && ((flags & Body.TARGET) != 0 || (flags & Body.IN_TRAPDOOR) != 0 && !this.isAboveLadder(neighbour))) {
             boolean accepted = this.isTicking(neighbour, x, z);
             if (MobCrowd.VERIFY) {
                 MobCrowd.verify(neighbour, accepted == (!neighbour.isSpectator() && this.filter.test(neighbour)));
@@ -211,6 +216,16 @@ public final class PushScope {
             return true;
         }
         return !neighbour.isSpectator() && !(neighbour instanceof EnderDragon) && this.filter.test(neighbour);
+    }
+
+    /** A crowd that is squeezed together mostly stands in the same block. */
+    private boolean isAboveLadder(Entity neighbour) {
+        BlockPos pos = neighbour.blockPosition();
+        if (!pos.equals(this.trapdoor)) {
+            this.trapdoor = pos;
+            this.aboveLadder = this.level.getBlockState(pos.below()).is(Blocks.LADDER);
+        }
+        return this.aboveLadder;
     }
 
     public int found() {

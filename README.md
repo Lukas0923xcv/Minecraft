@@ -243,14 +243,25 @@ Since 1.8.0 it also takes work off the server thread, which is what a server wit
 * Async ticks everything on the server thread that has just been in a portal. Now that only happens in the tick in
   which it can change dimensions.
 
+Since 1.9.0 it makes looking around cheaper. Piglins, villagers and the other mobs that plan with a brain look at every
+mob and item nearby once per second. With 1,000 waiting piglins that was 60% of the tick:
+
+* To sort the mobs nearby by distance, each distance is calculated once. Vanilla works out two for every comparison.
+* From one mob, most lines of sight lead through the same empty room. The blocks around its eyes are looked up once, and a
+  line that ends in there hits nothing. Every other line is followed block by block with vanilla's steps.
+* A mob keeps its health, its flags for sneaking and invisible, and whether something it wears hides it in plain
+  fields, because hundreds of others ask for them.
+* The behaviors of a brain are in one list. Vanilla walks through a tree of maps of sets twice per tick.
+
 It also fixes one problem of parallel ticking: mobs that die at the same moment near the same sculk catalyst no
 longer break its list of charges.
 
 Nothing is capped or skipped: each mob gets the same neighbours in the same order and pushes all of them.
 `scripts/test_crowd.py` (in CI) runs the same crowd with and without mobcrowd and compares position, motion,
-rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla. It also searches
-on some threads while others move mobs, and checks that no neighbour is missed, found twice or out of order. With
-`--async`, a player on a server with Async watches a crowd with loot. What the client was told has to match what is there.
+rotation and health of every mob bit for bit, in the pack without Async and in plain vanilla. One more scenario asks
+vanilla at every single answer and compares. The script also searches on some threads while others move mobs, and checks
+that no neighbour is missed, found twice or out of order. With `--async`, a player on a server with Async watches a crowd
+with loot. What the client was told has to match what is there.
 
 Measured with Async on 4 cores, zombified piglins in an 11x11 cage, average ms per tick after the first 60 ticks:
 
@@ -589,7 +600,7 @@ hash-verified jars, so it is identical for the same JDK build. CI always uses Te
      `dashboard print` (idle and under load, shown in the job summary), and runs `dashboard selftest`, which
      round-trips every sidebar packet through the game's network codecs.
    * **mobtest**: the same start and checks, with a full `/mobtest` instead of the load test.
-   * **crowd-pack-1/2, crowd-vanilla-1/2**: `test_crowd.py` in two halves, with the pack's mods except Async
+   * **crowd-pack-1 to 3, crowd-vanilla-1 to 3**: `test_crowd.py` in three parts, with the pack's mods except Async
      and with plain vanilla. **crowd-async** checks what a player gets to see when Async is there.
    * **parity-mechanics, parity-chance**: `test_parity.py` compares the pack with vanilla tick by tick, see [PARITY.md](PARITY.md).
 3. **release** (only on `main` with a new `[pack] version`, and only if every test passed): creates the tag, attaches the zip, `server.jar`, `server.jar.sha256` and `SHA256SUMS` and uses the version table as release notes. The release goes public after its files are attached.

@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "io.github.lukas0923xcv.crowdtest.mixin",
   "compatibilityLevel": "JAVA_25",
-  "server": ["RandomSourceMixin", "RandomSupportMixin"],
+  "server": ["RandomSourceMixin", "RandomSupportMixin", "ServerLevelMixin"],
   "injectors": {"defaultRequire": 1}
 }
