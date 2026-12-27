@@ -44,9 +44,9 @@ def functions(X, Y, Z, floors="cccccppppp", N="cropfarm"):
           "remove": [f"forceload add {area}", f"schedule function {N}:clear 1s"],
           "go": [f"tp @s {X+10.5} {Y+20} {Z+45.5} 180 10"]}
     fn["build"] = wait("build")+clear+[f"fill {a(*r[:3])} {a(*r[3:6])} {r[6]} strict" for r in runs(solid)+runs(crops)]+[f"schedule function {N}:mobs 2s"]
-    fn["mobs"] = []
+    fn["mobs"] = []   # Xp 1 = traded once. Without it a farmer can turn into a fisherman at the barrel in the middle and stop harvesting
     for x, y, z, t, prof in E:
-        nbt = "" if prof is None else f' {{PersistenceRequired:1b,CanPickUpLoot:1b,VillagerData:{{profession:"minecraft:{prof}",level:1,type:"minecraft:plains"}}}}'
+        nbt = "" if prof is None else f' {{PersistenceRequired:1b,CanPickUpLoot:1b,Xp:{int(prof == "farmer")},VillagerData:{{profession:"minecraft:{prof}",level:1,type:"minecraft:plains"}}}}'
         fn["mobs"].append(f"summon {t} {X+x} {Y+y} {Z+z}{nbt}")
     fn["mobs"].append("say Crop farm: ready.")
     AL = [k for k, b in B.items() if b.split("[")[0] in ("chest", "hopper", "barrel")]; ST = [k for k in AL if B[k].startswith("chest")]
