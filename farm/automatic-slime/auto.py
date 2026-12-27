@@ -47,7 +47,7 @@ def build(CLOCK=300):
                 if max(abs(x), abs(z)) == R+1: b(x, y, z, GLASS)
     for y in (2, 3, 4, 5):   # keeps the chicks in the middle, away from the outer walls
         for p in ((1, y, 0), (-1, y, 0), (0, y, 1), (0, y, -1)): b(*p, GLASS)
-    b(R+1, 1, 0, "crafter[orientation=east_up]"); clock(R+1, 1, -1, 3)
+    b(R+1, 1, 0, "crafter[orientation=east_up]"); clock(R+1, 1, -1, 3, 1)
     b(LX, 0, 0, "soul_sand")
     for y in range(1, 16):
         b(LX, y, 0, "water")
