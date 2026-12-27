@@ -37,7 +37,7 @@ def build(CLOCK=300):
     # killing pit: soul campfires on hoppers, crafter, lift. 5 wide, because a slime that appears in a wall gets out
     R = 2; LX = R+2
     for x in range(-R-1, LX+4):
-        for z in range(-R-2, R+3): b(x, 0, z, STONE)
+        for z in range(-R-3, R+3): b(x, 0, z, STONE)
     for x in range(-R, R+1):
         for z in range(-R, R+1):
             hop(x, 1, z, "east" if z == 0 else ("south" if z < 0 else "north")); b(x, 2, z, "soul_campfire"); b(x, 6, z, GLASS)
@@ -47,7 +47,7 @@ def build(CLOCK=300):
                 if max(abs(x), abs(z)) == R+1: b(x, y, z, GLASS)
     for y in (2, 3, 4, 5):   # keeps the chicks in the middle, away from the outer walls
         for p in ((1, y, 0), (-1, y, 0), (0, y, 1), (0, y, -1)): b(*p, GLASS)
-    b(R+1, 1, 0, "crafter[orientation=east_up]"); clock(R+1, 1, -1, 3, 1)
+    b(R+1, 1, 0, "crafter[orientation=east_up]"); L(R+1, 1, -1, "observer[facing=north]"); clock(R+1, 1, -2, 3, 2)   # short pulses, a powered crafter locks its hopper
     b(LX, 0, 0, "soul_sand")
     for y in range(1, 16):
         b(LX, y, 0, "water")
