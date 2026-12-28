@@ -14,7 +14,7 @@ def stack(floors="cccccppppp"):
             n = name(p)
             if n == "air": continue
             n = re.sub(r"^(beetroots|carrots|wheat|potatoes)\[age=\d\]", CROP[f]+"[age=7]", n)
-            B[x, y+dy, z] = n
+            B[x, y+dy, z] = n.replace("oak_fence_gate", "jungle_fence_gate")   # Lukas prefers jungle wood
         for e in R["Entities"]:
             x, y, z = e["Pos"]
             if e["id"].endswith("villager"):
