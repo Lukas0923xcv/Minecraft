@@ -11,7 +11,7 @@ To download one, click the file and then the download button at the top right ("
 | Piglin bartering | 19,700 items from 3,600 gold ingots | easy | 4 x 11 x 6 | nearby | [Download page](piglin-bartering-farm_19700-items-per-hour_easy.litematic) |
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | one, hits | [Download page](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic) |
 | Bamboo with bone meal | 4,200 bamboo in 7 minutes from 2,880 bone meal | easy | 8 x 7 x 3 | refills it | [Download page](bamboo-farm-with-bone-meal_4200-bamboo-in-7-minutes_easy.litematic) |
-| Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 9 x 13 | nearby | [Download page](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic) |
+| Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 9 x 14 | nearby | [Download page](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic) |
 | Melon and pumpkin | 900 melon slices (100 melons) and 195 pumpkins | medium | 11 x 5 x 11 | nearby | [Download page](melon-pumpkin-farm_900-melon-slices-and-195-pumpkins-per-hour_medium.litematic) |
 | Creeper | 15,000 gunpowder, high above an ocean | medium | 24 x 149 x 19 | one, hits | [Download page](creeper-farm_15000-gunpowder-per-hour_medium.litematic) |
 | Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [Download page](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic) |
@@ -76,6 +76,7 @@ Works without bone meal. A flying machine cuts the bamboo, minecarts collect it,
 
 - Put 9 hopper minecarts on the rails, one on the last rail of each lane, at the end away from the loader.
 - Every rail has dirt under it in the file. Where the ground is already solid, you can leave that dirt out.
+- The front torch of the comparator beside the crafter must be lit. If it is not, right-click the comparator once.
 - The four lowest layers go into the ground.
 - Place the two daylight sensors last.
 - Before you place the jungle plank in front of the piston gap, stand on the ladder, sneak and click the dispenser at the back of the gap with an empty shulker box. Then place the plank.
