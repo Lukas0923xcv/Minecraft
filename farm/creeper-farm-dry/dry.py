@@ -28,6 +28,8 @@ box = f"x={X-2},y={Y},z={Z-2},dx={SX+3},dy={SY+3},dz={SZ+3}"
 area = f"{X-2} {Z-2} {X+SX+1} {Z+SZ+1}"
 wait = lambda n: [f"execute unless loaded {X+a} {Y} {Z+b} run return run schedule function {N}:{n} 1s" for a in (-2, SX//2, SX+1) for b in (-2, SZ//2, SZ+1)]
 clear = [f"kill @e[type=!player,{box}]"] + [f"fill {at(-1, y, -1)} {at(SX, min(y+15, SY), SZ)} air strict" for y in range(0, SY+1, 16)] + [f"kill @e[type=item,{box}]"]
+# the flat test world is a desert, where snow golems melt
+biome = [f"fillbiome {at(0, y, 0)} {at(SX-1, min(y+31, SY-1), SZ-1)} plains" for y in range(0, SY, 32)]
 golems = [f"summon snow_golem {X+e['Pos'][0]} {Y+e['Pos'][1]} {Z+e['Pos'][2]} {{PersistenceRequired:1b,Tags:[\"keep\"]}}" for e in r["Entities"]]
 S = "scoreboard players"
 count = [f"{S} add #min {O} 1"] + [f"{S} set #{q} {O} 0" for q in ("store", "box", "ground")]
@@ -43,7 +45,7 @@ for v, sel in dict(creepers="type=creeper", golems="type=snow_golem", mobs="type
     count.append(f"execute store result storage {N}:c {v} int 1 run execute if entity @e[{sel},{box}]")
 count.append(f"function {N}:say with storage {N}:c")
 fn = {"place": [f"forceload add {area}", f"schedule function {N}:build 2s"],
-      "build": wait("build") + clear + cmds + golems + [f"forceload remove {area}", "say Dry creeper farm: placed."],
+      "build": wait("build") + clear + biome + cmds + golems + [f"forceload remove {area}", "say Dry creeper farm: placed."],
       "remove": [f"forceload add {area}", f"schedule function {N}:clear 2s"],
       "clear": wait("clear") + clear + [f"forceload remove {area}", "say Dry creeper farm: removed."],
       "go": [f"tp @s {X-12} {Y+30} {Z-12} -45 0"],
