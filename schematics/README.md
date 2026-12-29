@@ -11,6 +11,7 @@ To download one, click the file and then the download button at the top right ("
 | Piglin bartering | 19,700 items from 3,600 gold ingots | easy | 4 x 11 x 6 | nearby | [Download page](piglin-bartering-farm_19700-items-per-hour_easy.litematic) |
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | one, hits | [Download page](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic) |
 | Bamboo | 600 blocks of bamboo (1,200 planks) | medium | 42 x 7 x 13 | nearby | [Download page](bamboo-farm_600-bamboo-blocks-per-hour_medium.litematic) |
+| Melon and pumpkin | 900 melon slices (100 melons) and 195 pumpkins | medium | 11 x 5 x 11 | nearby | [Download page](melon-pumpkin-farm_900-melon-slices-and-195-pumpkins-per-hour_medium.litematic) |
 | Creeper | 18,000 gunpowder | medium | 24 x 149 x 19 | one, hits | [Download page](creeper-farm_18000-gunpowder-per-hour_medium.litematic) |
 | Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [Download page](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic) |
 | Iron | 2,700 iron ingots | medium | 48 x 32 x 37 | nearby | [Download page](iron-farm_2700-iron-per-hour_medium.litematic) |
@@ -19,6 +20,7 @@ To download one, click the file and then the download button at the top right ("
 | Sugar cane | 550 sugar cane, enough for 550 paper | medium | 49 x 16 x 14 | nearby | [Download page](sugar-cane-farm_550-paper-per-hour_medium.litematic) |
 | Super smelter | smelts 23,000 items | medium | 51 x 8 x 8 | nearby | [Download page](super-smelter_23000-items-per-hour_medium.litematic) |
 | Gold | 685,000 gold ingots | very hard | 37 x 127 x 98 and 272 x 6 x 272 | two, one hits | [Overworld](gold-farm_685000-ingots-per-hour_very-hard_part-1-overworld.litematic), [Nether](gold-farm_685000-ingots-per-hour_very-hard_part-2-nether.litematic) |
+| Villager breeder | 5 villagers, or 12 with extra carrots | medium | 12 x 5 x 14 | nearby | [Download page](villager-breeder_5-to-12-villagers-per-hour_medium.litematic) |
 | Villager trading hall | 10 villagers to trade with | medium | 30 x 6 x 8 | trades | [Download page](villager-trading-hall_10-villagers_medium.litematic) |
 
 "Nearby" means that somebody has to be close enough to keep the farm loaded. The rates were measured in test worlds at 20 ticks per second, with the farms placed by command. Most have not been built by hand yet.
@@ -65,6 +67,23 @@ A flying machine cuts the bamboo, minecarts collect it, and a crafter makes bloc
 - Put a hopper minecart into each of the 9 lanes.
 - The two lowest layers go into the ground.
 - Place the two daylight sensors last.
+
+### Melon and pumpkin farm
+
+Pistons break the melons and pumpkins as soon as they grow, and hoppers collect them. It needs open sky.
+
+- Pour the water in the middle before you plant. If the stems don't come with the file, plant the seeds by hand.
+- The first 30 to 40 minutes are slow, until the stems are grown.
+- For more, build several side by side, each one 10 blocks further east.
+
+### Villager breeder
+
+Works by itself with 2 grown villagers and makes about 5 new ones per hour. With 4 grown villagers and 128 carrots thrown in every 10 minutes it makes about 12.
+
+- Bring in 2 grown villagers without a job and give them 64 carrots to start.
+- Pour one bucket of water into the field and two into the channel.
+- Open the 12 lower trapdoors and keep the 6 upper ones closed.
+- Bring one minecart for every villager you fetch. The breeder can be joined to the trading hall.
 
 ### Villager trading hall
 
