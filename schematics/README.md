@@ -125,7 +125,11 @@ Zombified piglins, for two players. One stands in the Nether half, the other hit
 - Build one snow golem in the glass cell of every floor.
 - Stand in the killing room at the bottom and hit every 0.65 seconds with a Looting III and Sweeping Edge III sword. Bring food.
 - High above an ocean, leave out the six torches in the lowest layer. On a flat world, place them on the ground under the farm, otherwise other mobs gather there.
-- Keep empty shulker boxes in the supply chests of the three box fillers.
+- The trapdoors can be any wood. Don't put glass into the outer walls, because daylight stops the spawning.
+- Put empty shulker boxes into the top chest of each of the three box fillers, and one by hand into the gap under each piston before the first gunpowder arrives.
+- Don't eat the cakes in the box fillers. They set when a full box is swapped, at 1,604 gunpowder.
+- Empty the chests with the full boxes in time. Each filler has room for 54.
+- If a filler stops, open its box and take out everything that isn't gunpowder.
 
 ### Villager crop farm
 
