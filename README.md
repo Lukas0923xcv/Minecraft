@@ -554,7 +554,7 @@ crowd/                    source of the mobcrowd mod; crowd/test is its test hel
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
-schematics/               farm schematics for Litematica, one per farm (not part of the pack)
+schematics/               farm schematics for Litematica with building guides (not part of the pack)
 crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
 .github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
