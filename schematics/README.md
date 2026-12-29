@@ -11,6 +11,7 @@ To download one, click the file and then the download button at the top right ("
 | Piglin bartering | 19,700 items from 3,600 gold ingots | easy | 4 x 11 x 6 | nearby | [Download page](piglin-bartering-farm_19700-items-per-hour_easy.litematic) |
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | one, hits | [Download page](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic) |
 | Bamboo with bone meal | 4,200 bamboo in 7 minutes from 2,880 bone meal | easy | 8 x 7 x 3 | refills it | [Download page](bamboo-farm-with-bone-meal_4200-bamboo-in-7-minutes_easy.litematic) |
+| Bamboo with shulkers of bone meal | 1,000 blocks of bamboo (2,000 planks), in shulker boxes | medium | 7 x 12 x 6 | nearby | [Download page](bamboo-farm-with-bone-meal-shulkers_1000-bamboo-blocks-per-hour_medium.litematic) |
 | Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 9 x 14 | nearby | [Download page](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic) |
 | Melon and pumpkin | 900 melon slices (100 melons) and 195 pumpkins | medium | 11 x 5 x 11 | nearby | [Download page](melon-pumpkin-farm_900-melon-slices-and-195-pumpkins-per-hour_medium.litematic) |
 | Creeper | 15,000 gunpowder, high above an ocean | medium | 24 x 149 x 19 | one, hits | [Download page](creeper-farm_15000-gunpowder-per-hour_medium.litematic) |
@@ -69,6 +70,16 @@ Five small modules. Dispensers grow the bamboo with bone meal, and pistons break
 - Lever off means running. Click the lever on and off once after building. Do the same if the farm ever stands still.
 - Wait about 7 minutes between two fills, and empty the barrels in between.
 - Keep the cobblestone roof and the repeater, or about 16% of the bamboo gets lost.
+
+### Bamboo farm with shulkers of bone meal
+
+You put in shulker boxes full of bone meal and get shulker boxes full of blocks of bamboo. The emptied boxes are filled again. 7 boxes of bone meal gave 1,989 blocks in about 2 hours.
+
+- Set the two lowest repeaters (layer 3) to 4, all others stay at 1.
+- Before you place the jungle plank in layer 3, sneak and click the dispenser at the back of the gap with an empty shulker box. Then place the plank.
+- Put only shulker boxes of bone meal into the top chest. Then click the lever on, wait a second and click it off. Off means running. Do the same if the farm ever stands still.
+- The full boxes are in the lowest double chest. The last one, not full yet, stays in the gap behind the plank.
+- Emptied boxes fall out now and then (1 of 81 in the test).
 
 ### Bamboo farm
 
