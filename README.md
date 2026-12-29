@@ -22,6 +22,8 @@ Everything is **server-side only**, so vanilla 26.3 clients can join without ins
 Region threading (Folia and similar) is **not** used: a lag spike in one chunk
 does not lock a region to a single core; each pool takes work from the whole world.
 
+Farm schematics for Litematica are in [`schematics/`](schematics/).
+
 Pinned versions (Modrinth version IDs and sha512 for each file) are in [`modpack.toml`](modpack.toml).
 Each [release](https://github.com/Lukas0923xcv/minecraft/releases) lists them again.
 
@@ -552,6 +554,7 @@ crowd/                    source of the mobcrowd mod; crowd/test is its test hel
 dashboard/                source of the perfdash in-game dashboard mod
 launcher/                 source of PackLauncher, server.jar's main class (unpacks an update)
 UPDATING.md               one-button updates in Crafty
+schematics/               farm schematics for Litematica, one per farm (not part of the pack)
 crafty/                   Scripts and Performance tabs for Crafty (installer, not part of the pack)
 jvm-flags.txt             JVM flags + Crafty command
 .github/workflows/        build.yml (CI + releases), update-check.yml (weekly update PR),
