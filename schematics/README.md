@@ -12,7 +12,7 @@ To download one, click the file and then the download button at the top right ("
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | one, hits | [Download page](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic) |
 | Bamboo | 600 blocks of bamboo (1,200 planks) | medium | 42 x 7 x 13 | nearby | [Download page](bamboo-farm_600-bamboo-blocks-per-hour_medium.litematic) |
 | Melon and pumpkin | 900 melon slices (100 melons) and 195 pumpkins | medium | 11 x 5 x 11 | nearby | [Download page](melon-pumpkin-farm_900-melon-slices-and-195-pumpkins-per-hour_medium.litematic) |
-| Creeper | 18,000 gunpowder | medium | 24 x 149 x 19 | one, hits | [Download page](creeper-farm_18000-gunpowder-per-hour_medium.litematic) |
+| Creeper | 15,000 gunpowder, high above an ocean | medium | 24 x 149 x 19 | one, hits | [Download page](creeper-farm_15000-gunpowder-per-hour_medium.litematic) |
 | Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [Download page](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic) |
 | Iron | 2,700 iron ingots | medium | 48 x 32 x 37 | nearby | [Download page](iron-farm_2700-iron-per-hour_medium.litematic) |
 | Slime | 6,400 slime balls | medium | 20 x 34 x 27 | one, hits | [Download page](slime-farm_6400-slime-balls-per-hour_medium.litematic) |
@@ -106,10 +106,12 @@ Zombified piglins, for two players. One stands in the Nether half, the other hit
 
 33 floors with one snow golem each. No cats. The design follows Abfielder's 32k creeper farm.
 
+- The place decides how much you get. Build it over an ocean, about 150 blocks from land, with the lowest layer at y 130. There it made 14,200 to 15,400 gunpowder per hour.
+- At sea level on an ocean it made only 800 to 2,300, and on land with unlit caves 500 to 1,100. A flat world without caves gave 17,100 to 19,100.
 - Don't build it in a desert, savanna, badlands or the Nether, because snow golems melt there.
 - Build one snow golem in the glass cell of every floor.
 - Stand in the killing room at the bottom and hit every 0.65 seconds with a Looting III and Sweeping Edge III sword. Bring food.
-- Place the torches on the ground under the farm, otherwise other mobs gather there.
+- High above an ocean, leave out the six torches in the lowest layer. On a flat world, place them on the ground under the farm, otherwise other mobs gather there.
 - Keep empty shulker boxes in the supply chests of the three box fillers.
 
 ### Villager crop farm
