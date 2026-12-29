@@ -6,7 +6,11 @@ To download one, click the file and then the download button at the top right ("
 
 | Farm | Makes per hour | Difficulty | Size (x, height, z) | Player | File |
 |---|---|---|---|---|---|
-| Gold | 685,000 gold ingots | very hard | 37 x 127 x 98 and 272 x 6 x 272 | two, one hits | [Overworld](gold-farm_685000-ingots-per-hour_very-hard_part-1-overworld.litematic), [Nether](gold-farm_685000-ingots-per-hour_very-hard_part-2-nether.litematic) |
+| Wool | 1,100 wool, up to 16 colours | easy | 39 x 7 x 4 | nearby | [Download page](wool-farm_1100-wool-per-hour_easy.litematic) |
+| Bone meal | 1,500 bone meal | easy | 1 x 5 x 2 | nearby | [Download page](bone-meal-farm_1500-bone-meal-per-hour_easy.litematic) |
+| Piglin bartering | 19,700 items from 3,600 gold ingots | easy | 4 x 11 x 6 | nearby | [Download page](piglin-bartering-farm_19700-items-per-hour_easy.litematic) |
+| Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | one, hits | [Download page](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic) |
+| Bamboo | 600 blocks of bamboo (1,200 planks) | medium | 42 x 7 x 13 | nearby | [Download page](bamboo-farm_600-bamboo-blocks-per-hour_medium.litematic) |
 | Creeper | 18,000 gunpowder | medium | 24 x 149 x 19 | one, hits | [Download page](creeper-farm_18000-gunpowder-per-hour_medium.litematic) |
 | Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [Download page](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic) |
 | Iron | 2,700 iron ingots | medium | 48 x 32 x 37 | nearby | [Download page](iron-farm_2700-iron-per-hour_medium.litematic) |
@@ -14,8 +18,10 @@ To download one, click the file and then the download button at the top right ("
 | Automatic slime | 5,400 slime balls, as 600 slime blocks | hard | 23 x 19 x 17 | nearby | [Download page](automatic-slime-farm_5400-slime-balls-per-hour_hard.litematic) |
 | Sugar cane | 550 sugar cane, enough for 550 paper | medium | 49 x 16 x 14 | nearby | [Download page](sugar-cane-farm_550-paper-per-hour_medium.litematic) |
 | Super smelter | smelts 23,000 items | medium | 51 x 8 x 8 | nearby | [Download page](super-smelter_23000-items-per-hour_medium.litematic) |
+| Gold | 685,000 gold ingots | very hard | 37 x 127 x 98 and 272 x 6 x 272 | two, one hits | [Overworld](gold-farm_685000-ingots-per-hour_very-hard_part-1-overworld.litematic), [Nether](gold-farm_685000-ingots-per-hour_very-hard_part-2-nether.litematic) |
+| Villager trading hall | 10 villagers to trade with | medium | 30 x 6 x 8 | trades | [Download page](villager-trading-hall_10-villagers_medium.litematic) |
 
-"Nearby" means that somebody has to be close enough to keep the farm loaded. All rates are measured, on a test server or a local copy with 20 ticks per second.
+"Nearby" means that somebody has to be close enough to keep the farm loaded. The rates were measured in test worlds at 20 ticks per second, with the farms placed by command. Most have not been built by hand yet.
 
 - Easy: few blocks, little or no redstone.
 - Medium: many blocks, some redstone, or villagers to move.
@@ -25,6 +31,47 @@ To download one, click the file and then the download button at the top right ("
 ## What to know before you build
 
 Litematica shows the blocks. Mobs and most items in chests, hoppers and dispensers you have to add yourself.
+
+### Wool farm
+
+16 sheep in a row, one per cell. An observer sees when a sheep eats grass, and a dispenser shears it.
+
+- Add 16 sheep, shears in each of the 16 dispensers, and a hopper minecart on the last rail, at the end away from the chest.
+- Dye the sheep if you want colours.
+- The third layer from the bottom is the grass at ground level.
+
+### Bone meal farm
+
+Turns spare crops into bone meal, about 10 crops for 1. It reaches the full rate only while the input chest at the top has crops in it. Poisonous potatoes don't work.
+
+### Piglin bartering farm
+
+Build it in the Nether. You put in gold ingots, the piglins trade them. Per hour that gives for example 1,260 quartz, 311 obsidian and 234 ender pearls.
+
+- Lure in 6 to 8 grown piglins with gold and give each one a golden helmet, so it doesn't despawn.
+- The ninth layer from the bottom is ground level.
+
+### Enderman farm
+
+Build it in the End, with the lowest corner of the file at 298 48 -10. Reach it over a bridge of bottom slabs from the arrival platform, so no endermen spawn on the way.
+
+- Put an endermite with a name tag into a boat on the roof. The endermen run to it.
+- Stand at x 300, z 0 and hit with a Sweeping Edge III sword.
+
+### Bamboo farm
+
+A flying machine cuts the bamboo, minecarts collect it, and a crafter makes blocks of bamboo.
+
+- Put a hopper minecart into each of the 9 lanes.
+- The two lowest layers go into the ground.
+- Place the two daylight sensors last.
+
+### Villager trading hall
+
+10 cells, each with its own job block. Villagers refill their trades twice per Minecraft day.
+
+- Bring in 10 villagers. Place each job block only when you open its cell, or the wrong villager takes the job.
+- A zombie for curing villagers is optional.
 
 ### Gold farm
 
