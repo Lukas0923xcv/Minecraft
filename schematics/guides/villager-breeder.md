@@ -9,7 +9,7 @@ Directions below are those of the Litematica file when you don't rotate it: the 
 ## Building order
 
 1. Build layer 1: planks, dirt, the redstone block. The channel between field and beds stays empty for now.
-2. Build layer 2: dirt for the field, planks, then the rails. The last rail at the field end lies on the redstone block. Set the 5 glass blocks beside the rail and leave the place beside the last rail open.
+2. Build layer 2: dirt for the field, planks, then the rails. The last rail at the field end lies on the redstone block. Set the 6 glass blocks beside the rail, also beside the last one: husks with spears stab villagers through a gap there.
 3. Pour one bucket of water into the hole in the field, then hoe the dirt.
 4. Pour the other 2 buckets into the west end of the channel, side by side. The water flows east to the rail.
 5. Set the 12 lower trapdoors above the channel and open them all. They must stay open. Babies walk onto them and fall through.
@@ -38,7 +38,7 @@ Tested with this position: the hall's lowest corner is 11 blocks east and 12 blo
 1. Take away the button, both blocks behind the station and the station's powered rail with the plank under it.
 2. In its place, on the ground, lay a rail that goes up to the plain rail. Then lay one flat rail to the south, and one more that turns east.
 3. Take out the hall's fence and plank in that line and lay 2 powered rails there.
-4. Stand east of the breeder and set a minecart on the last rail at the field end, through the open place in the glass. It starts by itself, takes one adult along and stops in the hall's entrance. That took less than 10 seconds.
+4. By day, take out the glass block beside the last rail at the field end, stand east of the breeder and set a minecart on that rail. Put the glass back afterwards. It starts by itself, takes one adult along and stops in the hall's entrance. That took less than 10 seconds.
 5. If the cart arrives empty, break it and try again later.
 
 Send the next cart only when the entrance is empty. When you're done, close the hall's fence again, because zombies can use the gap.
@@ -52,6 +52,10 @@ Send the next cart only when the entrance is empty. When you're done, close the 
 | 4 | 128 carrots thrown in every 10 minutes | 16 in 3.5 game days, 4 per day, about 12 per hour |
 
 A game day is 20 minutes. I recommend 2 adults: it needs no more work, and fills the trading hall's 10 cells in about 2 hours. For 4 adults you need more patience at the doorway: in 2 minutes only 2 of 4 walked in. I didn't test how few extra carrots are enough. One baby costs 24.
+
+## If you built it before 30.12.2026
+
+Add one glass block beside the last rail at the field end, in the gap of the glass row. Husks with spears stabbed waiting villagers through that gap.
 
 ## Tested
 
@@ -67,8 +71,11 @@ Local copy of 26.3 with Fabric and Carpet.
 - Player 100 blocks away: it worked as usual.
 - No iron golems appeared.
 - About 1 ms per tick for the whole test server with few villagers, 2.6 ms with 45.
+- 30.12.2026, desert, 18 husks with spears around three breeders with 10 grown villagers each in the channel, 6 minutes: 13 deaths with the old gap in the glass, none with the 6th glass block. The Litematica file has it now.
 
-Not tested: servers with speed mods, a build by a real player, other hall positions, and a raid.
+On a real server with speed mods, 30.12.2026: three breeders with 2 adults each gave 5, 4 and 6 new villagers in 58 minutes, exactly as in the same local test, no deaths in 3 nights.
+
+Not tested: a build by a real player, other hall positions, and a raid.
 
 ## Materials
 
@@ -78,7 +85,7 @@ Not tested: servers with speed mods, a build by a real player, other hall positi
 | Dirt | 92 | 3 of them for the steps, taken away later |
 | Carrot | 44 | To plant, plus 64 to throw to the villagers |
 | Jungle trapdoor | 18 | |
-| Glass | 13 | |
+| Glass | 14 | |
 | Bed | 8 | Any colour |
 | Torch | 8 | |
 | Powered rail | 7 | |
