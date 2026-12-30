@@ -1,6 +1,6 @@
 # Big guardian farm
 
-The bigger version of the [guardian farm](guardian-farm.md). Two thin stream layers lie on top of each other under the sea surface, above an ocean monument. Guardians spawn in them, drift into an open slot in the middle and fall on a row of soul campfires. You stand 122 blocks above the sea. No clicking, no redstone, and the monument stays full of water.
+Two thin stream layers lie on top of each other under the sea surface, above an ocean monument. Guardians spawn in them, drift into an open slot in the middle and fall on a row of soul campfires. You stand 122 blocks above the sea. No clicking, no redstone, and the monument stays full of water.
 
 Size 32 x 19 blocks, 11 high, plus the scaffolding. 1,914 blocks, 1,697 of them jungle leaves. One player. Building effort: 4 of 5. The shapes are simple (every slice along the slot is the same), but it is a lot of leaves under water.
 
@@ -15,13 +15,13 @@ Size 32 x 19 blocks, 11 high, plus the scaffolding. 1,914 blocks, 1,697 of them 
 | Big, monument 3, not turned, 30 minutes, day | 8,910 | 3,620 | 3,500 |
 | Big, monument 4, after full chests, day | 9,400 | 3,490 | 3,600 |
 | Short, monument 1, night | 6,840 | 2,790 | 2,660 |
-| For comparison: the [guardian farm](guardian-farm.md), double | 3,260 | 1,210 | 1,340 |
+| For comparison: the [simple guardian farm](simple-guardian-farm.md), monument 1 | 3,810 | 1,530 | 1,490 |
 
 Runs of 8 minutes, except the one of 30. The crystals are enough for about 700 sea lanterns per hour with the big farm and 550 with the short one. Shards are left over for prismarine blocks.
 
 There is no XP, because you don't hit the guardians.
 
-The short version needs fewer leaves (1,157) than the double [guardian farm](guardian-farm.md) (1,221) and gives twice as much. If you want less work, build that one.
+The short version needs 1,157 leaves. If you want less work, build that one, or the [simple guardian farm](simple-guardian-farm.md), which needs no leaves under water.
 
 ## Files
 
@@ -49,7 +49,7 @@ Above any ocean monument. The heights are fixed. Check with F3:
 
 ## Building order
 
-Kill the three elder guardians first. Guardians shoot at you while you work. Remove kelp and seagrass where the farm goes.
+Kill the three elder guardians first. Guardians shoot at you while you work. A Potion of Invisibility without any armor stops that (the numbers are in the guide of the [simple guardian farm](simple-guardian-farm.md)). Remove kelp and seagrass where the farm goes.
 
 1. Place the row of hoppers at Y 56 with the chests and hoppers at both ends. Each half of the row points to its own end.
 2. Place the leaves around the campfire row (Y 57), the floor (Y 58) and the walls of the lower layer (Y 59). The 6 planks at one end of the slot go in place of leaves, because the ladder needs them. Leaves placed in water fill themselves with water, and that is needed. Leave the campfire row empty.
