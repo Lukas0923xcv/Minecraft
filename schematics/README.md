@@ -29,7 +29,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Slime | 6,400 slime balls | medium | 20 x 34 x 27 | hits | [File](slime-farm_6400-slime-balls-per-hour_medium.litematic), [guide](guides/slime-farm.md) |
 | Automatic slime | 5,400 slime balls, as 600 slime blocks | hard | 23 x 19 x 17 | nearby | [File](automatic-slime-farm_5400-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
 | Raid | 125 totems on Hard | medium | 15 x 113 x 7 | waits, drinks bottles | [File](raid-farm_125-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
-| Big raid | 860 emeralds and 125 totems on Hard | hard | 13 x 150 x 8 | hits | [File](big-raid-farm_860-emeralds-and-125-totems-per-hour_hard.litematic), [guide](guides/big-raid-farm.md) |
+| Big raid | 760 emeralds and 120 totems on Hard | hard | 13 x 151 x 8 | hits | [File](big-raid-farm_760-emeralds-and-120-totems-per-hour_hard.litematic), [guide](guides/big-raid-farm.md) |
 | Simple guardian | 3,800 prismarine shards and 1,500 crystals, needs a monument | medium | 33 x 8 x 15 plus scaffolding | waits | [File](simple-guardian-farm_3800-prismarine-shards-per-hour_medium.litematic), [guide](guides/simple-guardian-farm.md) |
 | Big guardian | 8,400 to 9,400 prismarine shards, needs a monument | hard | 32 x 11 x 19 plus scaffolding | waits | [File](big-guardian-farm_8400-to-9400-prismarine-shards-per-hour_hard.litematic), [guide](guides/big-guardian-farm.md) |
 | Simple drowned | about 14 nautilus shells and 3.3 tridents (calculated), for deep rivers in flat land | medium | 10 x 119 x 4 | hits | [File](simple-drowned-farm_14-nautilus-shells-and-3-tridents-per-hour_medium.litematic), [guide](guides/simple-drowned-farm.md) |
@@ -67,7 +67,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
 | Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [File](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic), [guide](guides/villager-crop-farm.md) |
-| Wheat | 230 to 250 wheat | medium | 21 x 3 x 22 | nearby | [File](wheat-farm_240-wheat-per-hour_medium.litematic), [guide](guides/wheat-farm.md) |
+| Wheat | 230 to 250 wheat | medium | 21 x 4 x 22 | nearby | [File](wheat-farm_240-wheat-per-hour_medium.litematic), [guide](guides/wheat-farm.md) |
 | Melon and pumpkin | 900 melon slices (100 melons) and 195 pumpkins | medium | 11 x 5 x 11 | nearby | [File](melon-pumpkin-farm_900-melon-slices-and-195-pumpkins-per-hour_medium.litematic), [guide](guides/melon-pumpkin-farm.md) |
 | Sugar cane | 550 sugar cane, enough for 550 paper | medium | 49 x 16 x 14 | nearby | [File](sugar-cane-farm_550-paper-per-hour_medium.litematic), [guide](guides/sugar-cane-farm.md) |
 | Cactus | 340 cacti | medium | 22 x 30 x 19 | nearby | [File](cactus-farm_340-cacti-per-hour_medium.litematic), [guide](guides/cactus-farm.md) |
