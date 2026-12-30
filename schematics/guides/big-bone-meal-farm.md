@@ -19,7 +19,7 @@ The [oak farm](oak-farm.md) uses about 4,000 bone meal per hour and the [nether 
 | Bone meal from | Per hour | Player | Blocks |
 |---|---|---|---|
 | this farm | about 5,400 | waits | 2,660 |
-| [big mob farm](big-mob-farm.md) | about 5,370, plus gunpowder, string and more | waits, ocean only | 5,803 |
+| [big mob farm](big-mob-farm.md) | about 6,230, plus gunpowder, string and more | waits, ocean only | 5,990 |
 | the [bone meal farm](bone-meal-farm.md) | 1,519 | none | 10, needs 15,573 crops |
 
 If you already have the big mob farm, you don't need this one. The bone crafter alone is enough then.

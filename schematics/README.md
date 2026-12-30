@@ -1,6 +1,6 @@
 # Farm schematics
 
-46 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
+52 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
 
 To download one, click "File" and then the download button at the top right ("Download raw file"). Put it into the `schematics` folder of your Minecraft folder and load it with the [Litematica](https://modrinth.com/mod/litematica) mod.
 
@@ -20,7 +20,8 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
 | Mob farm | 900 gunpowder, 770 arrows, 720 bones | medium | 21 x 74 x 21 | waits | [File](mob-farm_900-gunpowder-770-arrows-720-bones-per-hour_medium.litematic), [guide](guides/mob-farm.md) |
-| Big mob farm | 1,870 gunpowder, 1,790 arrows, 1,790 bones, 830 string | hard | 24 x 105 x 20 | waits | [File](big-mob-farm_8000-mob-drops-per-hour_hard.litematic), [guide](guides/big-mob-farm.md) |
+| Simple mob farm | 1,190 gunpowder, 1,000 arrows, 1,040 bones, 555 string, needs an ocean | medium | 26 x 135 x 20 | waits | [File](simple-mob-farm_4900-mob-drops-per-hour_medium.litematic), [guide](guides/simple-mob-farm.md) |
+| Big mob farm | 1,950 gunpowder, 2,060 arrows, 2,080 bones, 940 string, needs an ocean | hard | 26 x 135 x 20 | waits | [File](big-mob-farm_8900-mob-drops-per-hour_hard.litematic), [guide](guides/big-mob-farm.md) |
 | Creeper | 15,000 gunpowder | medium | 24 x 149 x 19 | hits | [File](creeper-farm_15000-gunpowder-per-hour_medium.litematic), [guide](guides/creeper-farm.md) |
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | hits | [File](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic), [guide](guides/enderman-farm.md) |
 | Blaze | 860 blaze rods and 4,300 XP | medium | 9 x 15 x 9 | hits | [File](blaze-farm_860-blaze-rods-per-hour_medium.litematic), [guide](guides/blaze-farm.md) |
@@ -29,10 +30,11 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Automatic slime | 5,400 slime balls, as 600 slime blocks | hard | 23 x 19 x 17 | nearby | [File](automatic-slime-farm_5400-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
 | Raid | 125 totems on Hard | medium | 15 x 113 x 7 | waits, drinks bottles | [File](raid-farm_125-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
 | Big raid | 860 emeralds and 125 totems on Hard | hard | 13 x 150 x 8 | hits | [File](big-raid-farm_860-emeralds-and-125-totems-per-hour_hard.litematic), [guide](guides/big-raid-farm.md) |
-| Guardian | 1,770 to 2,140 prismarine shards, needs a monument | medium | 19 x 10 x 19 plus scaffolding | waits | [File](guardian-farm_1770-to-2140-prismarine-shards-per-hour_medium.litematic), [guide](guides/guardian-farm.md) |
+| Simple guardian | 3,800 prismarine shards and 1,500 crystals, needs a monument | medium | 33 x 8 x 15 plus scaffolding | waits | [File](simple-guardian-farm_3800-prismarine-shards-per-hour_medium.litematic), [guide](guides/simple-guardian-farm.md) |
 | Big guardian | 8,400 to 9,400 prismarine shards, needs a monument | hard | 32 x 11 x 19 plus scaffolding | waits | [File](big-guardian-farm_8400-to-9400-prismarine-shards-per-hour_hard.litematic), [guide](guides/big-guardian-farm.md) |
-| Drowned | about 10 nautilus shells and 2.5 tridents (calculated) | medium | 20 x 134 x 18 | hits | [File](drowned-farm_10-nautilus-shells-and-2.5-tridents-per-hour_medium.litematic), [guide](guides/drowned-farm.md) |
-| Wither skeleton | 30 to 60 skulls (partly calculated) | hard | 21 x 5 x 21 and 4 x 6 x 9 | fights every 30 minutes | [Nether](wither-skeleton-farm_30-to-60-skulls-per-hour_hard_part-1-nether.litematic), [Overworld](wither-skeleton-farm_30-to-60-skulls-per-hour_hard_part-2-overworld.litematic), [guide](guides/wither-skeleton-farm.md) |
+| Simple drowned | about 14 nautilus shells and 3.3 tridents (calculated), for deep rivers in flat land | medium | 10 x 119 x 4 | hits | [File](simple-drowned-farm_14-nautilus-shells-and-3-tridents-per-hour_medium.litematic), [guide](guides/simple-drowned-farm.md) |
+| Drowned | about 10 nautilus shells and 2.5 tridents (calculated), for shallow rivers or hills | medium | 20 x 134 x 18 | hits | [File](drowned-farm_10-nautilus-shells-and-2.5-tridents-per-hour_medium.litematic), [guide](guides/drowned-farm.md) |
+| Wither skeleton | 35 to 45 skulls | hard | 21 x 5 x 21, 5 x 11 x 10 and 4 x 5 x 5 | fights every 25 minutes | [Nether](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-1-nether-floor.litematic), [Overworld](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-2-overworld-room.litematic), [Waiting spot](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-3-nether-waiting-spot.litematic), [guide](guides/wither-skeleton-farm.md) |
 | Shulker shells | 78 shells | medium | 25 x 17 x 19 | waits | [File](shulker-shell-farm_78-shells-per-hour_medium.litematic), [guide](guides/shulker-shell-farm.md) |
 | Big shulker shells | 330 shells | hard | 31 x 17 x 31 | waits | [File](big-shulker-shell-farm_330-shells-per-hour_hard.litematic), [guide](guides/big-shulker-shell-farm.md) |
 | Froglights | 870 to 1,055 froglights | medium | 22 x 122 x 17 | waits | [File](froglight-farm_870-to-1055-froglights-per-hour_medium.litematic), [guide](guides/froglight-farm.md) |
@@ -52,8 +54,12 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Wool | 1,100 wool, up to 16 colours | easy | 39 x 7 x 4 | nearby | [File](wool-farm_1100-wool-per-hour_easy.litematic), [guide](guides/wool-farm.md) |
 | Wool, 4 sheep per cell | 1,700 wool, up to 16 colours | easy | 39 x 7 x 4 | nearby | [File](wool-farm-4-sheep-per-cell_1700-wool-per-hour_easy.litematic), [guide](guides/wool-farm-4-sheep-per-cell.md) |
 | Chicken | 85 cooked chicken and 127 feathers | easy | 9 x 6 x 4 | nearby | [File](chicken-farm_85-cooked-chicken-per-hour_easy.litematic), [guide](guides/chicken-farm.md) |
+| Big chicken | 190 cooked chicken and 240 feathers | easy | 9 x 7 x 4 | nearby | [File](big-chicken-farm_190-cooked-chicken-per-hour_easy.litematic), [guide](guides/big-chicken-farm.md) |
 | Cow | 90 leather and 185 raw beef | easy | 7 x 5 x 12 | feeds every 5 minutes | [File](cow-farm_90-leather-and-185-beef-per-hour_easy.litematic), [guide](guides/cow-farm.md) |
-| Honey | 138 honeycombs and 25 honey bottles | medium | 11 x 4 x 10 | nearby | [File](honey-farm_138-honeycombs-and-25-honey-bottles-per-hour_medium.litematic), [guide](guides/honey-farm.md) |
+| Big cow | 455 leather and 615 raw beef | medium | 7 x 6 x 20 | feeds and hits every 5 minutes | [File](big-cow-farm_455-leather-and-615-beef-per-hour_medium.litematic), [guide](guides/big-cow-farm.md) |
+| Honey | 138 honeycombs and 25 honey bottles, in the Nether 320 and 64 | medium | 11 x 4 x 10 | nearby | [File](honey-farm_138-honeycombs-and-25-honey-bottles-per-hour_medium.litematic), [guide](guides/honey-farm.md) |
+| Big honey | 300 honeycombs and 62 honey bottles, in the Nether 770 and 142 | medium | 18 x 7 x 7 | nearby | [File](big-honey-farm_300-honeycombs-and-62-honey-bottles-per-hour_medium.litematic), [guide](guides/big-honey-farm.md) |
+| Big honeycomb | 580 honeycombs, in the Nether 1,560 | medium | 18 x 7 x 5 | nearby | [File](big-honeycomb-farm_580-honeycombs-per-hour_medium.litematic), [guide](guides/big-honey-farm.md) |
 
 ## Crops and plants
 
