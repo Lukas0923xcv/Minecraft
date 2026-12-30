@@ -1,6 +1,6 @@
 # Farm schematics
 
-52 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
+53 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
 
 To download one, click "File" and then the download button at the top right ("Download raw file"). Put it into the `schematics` folder of your Minecraft folder and load it with the [Litematica](https://modrinth.com/mod/litematica) mod.
 
@@ -37,6 +37,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Wither skeleton | 35 to 45 skulls | hard | 21 x 5 x 21, 5 x 11 x 10 and 4 x 5 x 5 | fights every 25 minutes | [Nether](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-1-nether-floor.litematic), [Overworld](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-2-overworld-room.litematic), [Waiting spot](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-3-nether-waiting-spot.litematic), [guide](guides/wither-skeleton-farm.md) |
 | Shulker shells | 78 shells | medium | 25 x 17 x 19 | waits | [File](shulker-shell-farm_78-shells-per-hour_medium.litematic), [guide](guides/shulker-shell-farm.md) |
 | Big shulker shells | 330 shells | hard | 31 x 17 x 31 | waits | [File](big-shulker-shell-farm_330-shells-per-hour_hard.litematic), [guide](guides/big-shulker-shell-farm.md) |
+| Fast shulker shells | 1,400 shells | hard | 37 x 28 x 37 | waits | [File](fast-shulker-shell-farm_1400-shells-per-hour_hard.litematic), [guide](guides/fast-shulker-shell-farm.md) |
 | Froglights | 870 to 1,055 froglights | medium | 22 x 122 x 17 | waits | [File](froglight-farm_870-to-1055-froglights-per-hour_medium.litematic), [guide](guides/froglight-farm.md) |
 
 ## Metals and bartering
