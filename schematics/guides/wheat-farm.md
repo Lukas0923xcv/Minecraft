@@ -4,7 +4,7 @@ Four farmers each work a field of wheat. In their free time they throw wheat to 
 
 It is one floor of the crop farm with one change. A farmer who can use a composter bakes nearly all wheat into bread. Here each composter stands in a ring of walls with one entrance under a closed trapdoor. The farmers get their job from it but never reach it, so the wheat stays wheat.
 
-Size: 21 x 22 blocks, 3 high, 927 blocks. Flat ground, nothing to dig, no redstone. Leave the sky above it open.
+Size: 21 x 22 blocks, 4 high, 1,007 blocks. Flat ground, nothing to dig, no redstone. Leave the sky above it open.
 
 Directions are those of the Litematica file when you don't rotate it: the chest is in the north.
 
@@ -12,7 +12,7 @@ Directions are those of the Litematica file when you don't rotate it: the chest 
 
 1. Layer 1: the double chest, then the 12 hoppers in a row to the south, starting at the chest. Sneak and click each new one against the one before. Then the 2 side hoppers in the middle, pointing into the row.
 2. Layer 1: the 4 slabs with a bucket of water in each, cobblestone, dirt. Hoe the dirt and plant the seeds.
-3. Layers 2 and 3, but leave these out for now: the 4 composters, the 4 fence gates, the torch in the middle of the south side, and one wall block in the outer wall of each field, straight in line with the ring in that field (north wall for the two northern fields, south wall for the two southern ones).
+3. Layers 2 and 3, but leave these out for now: the outer ring of cobblestone in layer 3 with the 8 torches on it (put these 8 torches on the posts in layer 3 for the time being), the 4 composters, the 4 fence gates, the torch in the middle of the south side, and one wall block in the outer wall of each field, straight in line with the ring in that field (north wall for the two northern fields, south wall for the two southern ones).
 4. The 4 trapdoors go in the upper half of the block and stay closed.
 5. The block above the chest must be a wall, not cobblestone. With a full block there, zombies climbed in over the chest in my test.
 
@@ -35,6 +35,10 @@ Do one field at a time:
 1. Put the composter into the ring of that field.
 2. Let a villager without a job out about 6 blocks outside the gap in the outer wall. He was inside after 2 to 5 seconds in 8 of 8 tries.
 3. Close the gap with the wall block, then do the next field.
+
+4. When all five villagers are inside, close the outer ring of layer 3: cobblestone on every outer wall block and in place of the 8 outer torches. Then set these 8 torches on top (layer 4).
+
+Don't leave out this ring. Husks and zombies with spears stab over a wall that is only 2 high. In a desert they killed 10 villagers in 60 minutes without the ring and none with it (two runs).
 
 Keep other villagers without a job away meanwhile. In earlier tries a loose one was on the field and the new one ran off. Check the farmland at the gap, a jump can turn a block back to dirt.
 
@@ -66,6 +70,7 @@ Local copy of 26.3 with Fabric and Carpet, skipped time.
 - No bread in any run. With reachable composters the same farm put almost no wheat into the chest (5 in 4 days for two farms), only some bread.
 - Way in: the middle villager in 5 of 5 tests with dirt around the hole, the gate order above in 2 of 2. All 4 farmers came in on their own in both.
 - One night on Hard with natural monsters and 12 extra zombies at the wall: nobody was hurt and nothing got in.
+- Desert with natural husks, 60 minutes of day and night: 10 villagers dead with the old low wall, none with the ring in two runs. The night test above was done in plains with the low wall, without spears.
 - Restart: it went on.
 - Full chest: no wheat on the ground after 2 days, and it went on after emptying.
 - Other versions: 2 openings instead of 4 and a longer room for the middle villager gave less, and hopper minecarts in the openings gave no more. In these comparisons a test helper dropped some extra wheat on all versions, so only the order counts, and the rates above come from runs without it. 2 farmers per field gave no more in a 3 day test.
@@ -79,7 +84,7 @@ Not tested: servers with speed mods, a build by a real player, a raid, a run of 
 |---|---|---|
 | Dirt | 288 | 4.5 stacks, becomes farmland. 16 more for the way in, taken away again |
 | Wheat seeds | 288 | 4.5 stacks |
-| Cobblestone | 206 | 3.2 stacks |
+| Cobblestone | 286 | 4.5 stacks, 80 of them for the ring on the outer wall |
 | Cobblestone wall | 101 | 1.6 stacks |
 | Hopper | 14 | 70 iron, 14 chests |
 | Torch | 12 | |
