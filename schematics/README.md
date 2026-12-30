@@ -1,6 +1,6 @@
 # Farm schematics
 
-53 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
+54 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
 
 To download one, click "File" and then the download button at the top right ("Download raw file"). Put it into the `schematics` folder of your Minecraft folder and load it with the [Litematica](https://modrinth.com/mod/litematica) mod.
 
@@ -26,6 +26,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | hits | [File](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic), [guide](guides/enderman-farm.md) |
 | Blaze | 860 blaze rods and 4,300 XP | medium | 9 x 15 x 9 | hits | [File](blaze-farm_860-blaze-rods-per-hour_medium.litematic), [guide](guides/blaze-farm.md) |
 | Witch | 1,700 to 2,450 redstone, needs a swamp hut | medium | 26 x 133 x 13 | waits | [File](witch-farm_1700-to-2450-redstone-per-hour_medium.litematic), [guide](guides/witch-farm.md) |
+| Big witch | 3,620 to 4,370 redstone, needs a swamp hut | medium | 17 x 138 x 17 | waits | [File](big-witch-farm_3600-to-4400-redstone-per-hour_medium.litematic), [guide](guides/big-witch-farm.md) |
 | Slime | 6,400 slime balls | medium | 20 x 34 x 27 | hits | [File](slime-farm_6400-slime-balls-per-hour_medium.litematic), [guide](guides/slime-farm.md) |
 | Automatic slime | 5,400 slime balls, as 600 slime blocks | hard | 23 x 19 x 17 | nearby | [File](automatic-slime-farm_5400-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
 | Raid | 125 totems on Hard | medium | 15 x 113 x 7 | waits, drinks bottles | [File](raid-farm_125-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
@@ -56,8 +57,8 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Wool, 4 sheep per cell | 1,700 wool, up to 16 colours | easy | 39 x 7 x 4 | nearby | [File](wool-farm-4-sheep-per-cell_1700-wool-per-hour_easy.litematic), [guide](guides/wool-farm-4-sheep-per-cell.md) |
 | Chicken | 85 cooked chicken and 127 feathers | easy | 9 x 6 x 4 | nearby | [File](chicken-farm_85-cooked-chicken-per-hour_easy.litematic), [guide](guides/chicken-farm.md) |
 | Big chicken | 190 cooked chicken and 240 feathers | easy | 9 x 7 x 4 | nearby | [File](big-chicken-farm_190-cooked-chicken-per-hour_easy.litematic), [guide](guides/big-chicken-farm.md) |
-| Cow | 90 leather and 185 raw beef | easy | 7 x 5 x 12 | feeds every 5 minutes | [File](cow-farm_90-leather-and-185-beef-per-hour_easy.litematic), [guide](guides/cow-farm.md) |
-| Big cow | 455 leather and 615 raw beef | medium | 7 x 6 x 20 | feeds and hits every 5 minutes | [File](big-cow-farm_455-leather-and-615-beef-per-hour_medium.litematic), [guide](guides/big-cow-farm.md) |
+| Cow | 90 leather and 185 raw beef | easy | 7 x 6 x 12 | feeds every 5 minutes | [File](cow-farm_90-leather-and-185-beef-per-hour_easy.litematic), [guide](guides/cow-farm.md) |
+| Big cow | 455 leather and 615 raw beef | medium | 7 x 7 x 20 | feeds and hits every 5 minutes | [File](big-cow-farm_455-leather-and-615-beef-per-hour_medium.litematic), [guide](guides/big-cow-farm.md) |
 | Honey | 138 honeycombs and 25 honey bottles, in the Nether 320 and 64 | medium | 11 x 4 x 10 | nearby | [File](honey-farm_138-honeycombs-and-25-honey-bottles-per-hour_medium.litematic), [guide](guides/honey-farm.md) |
 | Big honey | 300 honeycombs and 62 honey bottles, in the Nether 770 and 142 | medium | 18 x 7 x 7 | nearby | [File](big-honey-farm_300-honeycombs-and-62-honey-bottles-per-hour_medium.litematic), [guide](guides/big-honey-farm.md) |
 | Big honeycomb | 580 honeycombs, in the Nether 1,560 | medium | 18 x 7 x 5 | nearby | [File](big-honeycomb-farm_580-honeycombs-per-hour_medium.litematic), [guide](guides/big-honey-farm.md) |
