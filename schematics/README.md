@@ -1,6 +1,6 @@
 # Farm schematics
 
-54 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
+55 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
 
 To download one, click "File" and then the download button at the top right ("Download raw file"). Put it into the `schematics` folder of your Minecraft folder and load it with the [Litematica](https://modrinth.com/mod/litematica) mod.
 
@@ -47,6 +47,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 |---|---|---|---|---|---|
 | Iron | 2,700 iron ingots | medium | 48 x 32 x 37 | nearby | [File](iron-farm_2700-iron-per-hour_medium.litematic), [guide](guides/iron-farm.md) |
 | Gold | 685,000 gold ingots | very hard | 37 x 127 x 98 and 272 x 6 x 272 | two, one hits | [Overworld](gold-farm_685000-ingots-per-hour_very-hard_part-1-overworld.litematic), [Nether](gold-farm_685000-ingots-per-hour_very-hard_part-2-nether.litematic), [guide](guides/gold-farm.md) |
+| Cheaper gold | about 627,000 gold ingots (calculated) | very hard | 37 x 103 x 100 and 272 x 6 x 272 | two, one hits | [Overworld](cheaper-gold-farm_627000-ingots-per-hour_very-hard_part-1-overworld.litematic), [Nether](cheaper-gold-farm_627000-ingots-per-hour_very-hard_part-2-nether.litematic), [guide](guides/cheaper-gold-farm.md) |
 | Piglin bartering | 19,700 items from 3,600 gold ingots | easy | 4 x 11 x 6 | nearby | [File](piglin-bartering-farm_19700-items-per-hour_easy.litematic), [guide](guides/piglin-bartering-farm.md) |
 
 ## Animals
