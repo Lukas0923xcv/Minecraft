@@ -4,26 +4,28 @@ You stand in a small cell, look steeply down and hold both mouse buttons. You pl
 
 Why oak and not jungle: jungle saplings come only from jungle leaves, and few of them. An azalea always grows into an oak and comes from bone meal on moss, so no leaves have to be collected. A tree also accepts logs as walls, so it grows in a shaft 1 block wide.
 
-Size: 27 long (west to east), 9 wide, 9 high, 251 blocks. It stands on flat ground, nothing to dig. Leave 7 blocks free around the shaft. Ease 3 of 5.
+Size: 27 long (west to east), 9 wide, 9 high, 231 blocks. It stands on flat ground, nothing to dig. Leave 7 blocks free around the shaft. Ease 3 of 5.
+
+Simpler since 31.12.2026: two observers replace one of the three clocks, and scaffolding replaces the ladder. If you already built the older version (251 blocks), it can stay as it is.
 
 ## Building order
 
-Layer numbers are those of the Litematica file. North is where the dropper clock lies, the moss field is in the west. All levers stay off until the end.
+Layer numbers are those of the Litematica file. The moss field is in the west. North is the side of the two observers at the dropper. Both levers stay off until the end.
 
 1. Layers 1 and 2: double chest, the 3 hoppers, rail, hopper minecart on the rail. The minecart stands under the dirt block.
 2. Layers 3 and 4: dirt, the 2 obsidian, the 2 dispensers at the dirt (one north, one east, both face the spot above the dirt), the hoppers that feed them. The repeater stands on 1.
 3. Layers 5 to 7: the log walls. Every log in the file must be a log. With planks there no tree grows.
 4. The 2 sticky pistons in the east face west. The torch hangs on the north side of the plank beside the upper piston.
 5. Piston clock in layer 6: the repeater beside the plank with the torch stands on 1, the two in a row on 4, the one that points back to the comparator on 2.
-6. The cell: hopper as floor, barrel under the entrance, both trapdoors open at the west side, ladder. Leave out the 2 planks above that barrel, they are the entrance. Behind it the composter, a hopper above it, the sign and the dropper, which points down.
+6. The cell: hopper as floor, barrel under the entrance, both trapdoors open at the west side, 5 scaffolding from the ground up in front of the entrance (click the lowest one each time). Leave out the 2 planks above that barrel, they are the entrance. Behind it the composter, a hopper above it, the sign and the dropper, which points down.
 7. Layers 7 to 9: moss field with the hopper row at its east end, 2 dispensers under the moss that point up, dust between them, 2 barrels, water dispenser and flush clock. All 5 repeaters of the flush clock stand on 4.
-8. The observer behind the water dispenser last.
+8. The observer behind the water dispenser, then the two observers at the dropper (layer 8). Place them after everything else: the first against the north side of the dropper while you look north, the second behind it while you look south. They face each other and start to click at once. If they are quiet, break one and place it again. They run for good, take one out if the noise bothers you.
 9. Fill: water bucket into the dispenser at the west end of the field, bone meal into the other 4 dispensers (9 stacks each) and into 4 barrels: the 2 at the west end of the field and the 2 in layer 5 that stand beside hoppers in the north-west and south-east. The barrel under the entrance stays empty.
 
 ## Using it
 
-1. Switch on the 3 levers: piston clock (layer 6, east end), dropper clock (layer 8, north), flush clock (layer 9, west end). The dropper clock can stay on for good, leaves may cover its lever later. Switch off the other two when you stop, or the farm goes on using bone meal.
-2. Climb the ladder and look down into the shaft from the entrance. If a mob stands in it, kill it first, it can hit you in the cell. Go in and close the entrance behind you with 2 planks, the lower one first. No door: mobs with spears reach into an open doorway even beside a closed door, and zombies on Hard can break a door. To leave, break the planks. Press into the north-east corner. You stand on the rim of the hopper.
+1. Switch on the 2 levers: piston clock (layer 6, east end) and flush clock (layer 9, west end). Switch off both when you stop, or the farm goes on using bone meal.
+2. Climb the scaffolding at the south side (5 pieces on top of each other, stand inside and hold jump) and look down into the shaft from the entrance. If a mob stands in it, kill it first, it can hit you in the cell. Go in and close the entrance behind you with 2 planks, the lower one first. No door: mobs with spears reach into an open doorway even beside a closed door, and zombies on Hard can break a door. To leave, break the planks. Press into the north-east corner. You stand on the rim of the hopper.
 3. Axe in the main hand, 64 azaleas in the off hand. Fill the inventory with anything, or let it fill by itself with logs in the first hours.
 4. Press F3 and look at yaw -63, pitch 66 (between east and south-east, steeply down). Yaw -64 to -62 and pitch 65 to 66.7 work.
 5. Hold only the right button first. When an azalea or a tree stands in the shaft, your aim is right. Then hold the left button as well and leave both down.
@@ -32,7 +34,7 @@ Don't hold the left button before an azalea stands. With a wrong aim you cut the
 
 If the off hand is ever empty, the farm stops for good. Put new azaleas there and start again at step 5. The stock stayed between 43 and 64 in the tests.
 
-No azaleas yet: switch on the dropper and flush clocks and stand in the cell with an empty inventory. The field gives about 15 plain azaleas per minute. Flowering azaleas grow into the same oak, but they don't stack with the plain ones, so don't mix them.
+No azaleas yet: switch on the flush clock and stand in the cell with an empty inventory. The field gives about 15 plain azaleas per minute. Flowering azaleas grow into the same oak, but they don't stack with the plain ones, so don't mix them.
 
 The axe strips about two thirds of the logs. Stripped logs give the same 4 planks.
 
@@ -52,6 +54,10 @@ The [nether tree farm](nether-tree-farm.md) gives about 2,400 crimson or warped 
 
 Local copy of 26.3 with Fabric and Carpet, a fake player as the miner.
 
+The present version, 31.12.2026: 2,880 logs per hour in 24 minutes, the old one gave 2,862 and 2,880. Side by side for 10 minutes: 2,964 and 3,120. Built block by block with normal updates: no difference to the file, and it ran. A fake player climbed the scaffolding and walked into the cell. After a server restart it went on, the observers too. Not repeated: the full chest, night and spears. The cell itself is unchanged.
+
+The points below are from the versions before:
+
 - Rate as above, with an axe that wears out.
 - Built block by block with normal block updates: no difference to the file, and it ran.
 - Mobs with spears, changed on 29.12.2026: the first version had a door. No husk reached it from the ground. With extra blocks around the cell to stand on, as leaves may lie there, husks hurt the player on Hard through the open side of the doorway. With the 2 planks there was no damage from husks and baby husks with spears and from skeletons, put on every free place around the cell. Only a mob inside the shaft can hurt you.
@@ -64,28 +70,31 @@ Local copy of 26.3 with Fabric and Carpet, a fake player as the miner.
 
 Restart, full chest and night were tested with the player 0.3 blocks lower in the hopper and another aim. The farm itself was the same.
 
-Not tested: a real player's mouse. The fake player follows the rules of the real client for both buttons, but lag is not covered. Also not tested: servers with speed mods, a complete build by a real player, and hours without a break.
+On a real server with speed mods, 30.12.2026: 369 logs in 10 minutes, 368 in the same local test.
+
+Not tested: a real player's mouse. The fake player follows the rules of the real client for both buttons, but lag is not covered. Also not tested: a complete build by a real player, and hours without a break.
 
 ## Materials
 
 | Item | Count | Stacks | Note |
 |---|---|---|---|
-| Jungle planks | 91 | 1.4 | Take about 20 more as helper blocks |
+| Jungle planks | 78 | 1.2 | Take about 20 more as helper blocks |
 | Moss block | 35 | 0.5 | One block is enough to start: bone meal on moss turns stone around it into moss |
 | Hopper | 28 | 0.4 | |
-| Redstone dust | 26 | 0.4 | |
+| Redstone dust | 21 | 0.3 | |
 | Oak log | 23 | 0.4 | Any log works, stripped ones too. It must be logs, not planks |
 | Repeater | 10 | | |
-| Ladder | 7 | | |
+| Scaffolding | 5 | | |
 | Dispenser | 5 | | |
 | Barrel | 5 | | |
-| Comparator | 3 | | |
-| Lever | 3 | | |
+| Comparator | 2 | | |
+| Lever | 2 | | |
 | Obsidian | 2 | | |
 | Chest | 2 | | |
 | Sticky piston | 2 | | |
 | Jungle trapdoor | 2 | | |
-| Observer, dropper, composter | 1 each | | |
+| Observer | 3 | | |
+| Dropper, composter | 1 each | | |
 | Rail, hopper minecart | 1 each | | |
 | Redstone torch, jungle sign, dirt | 1 each | | |
 | Water bucket | 1 | | Goes into a dispenser |

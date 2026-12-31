@@ -33,8 +33,8 @@ The file's layer 9 counted from the bottom (y 8 in the file) is level with the g
 1. Dig a room 4 x 3 and 7 high under the spot: the two columns of the chests, a walkway on both sides and one along the south side (larger z). Dig your ladder down from the south. Above the room, dig out only the 2 x 2 hole, 2 deep, and set its walls.
 2. Set the chests and the hoppers between them. Sneak while you place things on chests and hoppers.
 3. Set the four hoppers in a ring directly under the hole (y 6 in the file). Each points to the next. Easiest order: a temporary block in the north-west corner, then the south-west hopper against it, the south-east one against that hopper, the north-east one against that. Break the temporary block and place the last hopper against the north-east one.
-4. Leave out the four hoppers below the ring (y 5) for now.
-5. Put one netherrack into each of the 5 slots of all four ring hoppers. Now they can't swallow the gold you lure with.
+4. Set the four hoppers below the ring too (y 5).
+5. Put 4 redstone torches on the side walls of your room at the height of the ring (y 6), so that each ring hopper has a torch right beside it: two on the west wall, two on the east wall. They lock the hoppers, so these can't swallow the gold you lure with. The torches are not in the file. They need the room's walls 1 block beside the ring, so keep the room exactly 4 wide.
 6. Put the four carpets on the ring hoppers. Without them the gold sinks into the hoppers where piglins can't see it.
 7. Build the timer, the hopper and the chest above ground, with the lever turned on (on = stopped). Leave the lid and the dropper off.
 
@@ -44,10 +44,10 @@ Wear at least one piece of gold armour the whole time and don't open any chest w
 
 1. Lay small piles of about 8 ingots from the piglins to the hole, 5 to 6 blocks apart, and throw 16 ingots into the hole. Piglins walk to gold up to 9 blocks away. They jump in and can't get out.
 2. Stand on the far side of the hole and add gold in the hole when it is gone. In the test 8 grown piglins from 20 blocks away were in after 4 minutes and 184 ingots. If there are none near, wait more than 24 blocks away so new ones can spawn.
-3. You need at least 6 grown piglins, 8 is better. Two babies in the hole did no harm.
+3. Lure at least 8 grown piglins. A test with 6 gave only about 13,000 items per hour. Two babies in the hole did no harm.
 4. Throw 12 golden helmets into the hole and wait half a minute. Piglins that took one stay for good. Without this, all 8 were gone 4 minutes after I went 90 blocks away.
 5. Close the hole with the dropper (pointing down) and the three blocks.
-6. Go down and set the four missing hoppers, clicking on the underside of the ring hoppers while sneaking. The netherrack and the items on the floor run into the chests.
+6. Go down and take off the 4 torches. The items on the floor run into the chests.
 
 ## Using it
 
@@ -58,14 +58,18 @@ Gold blocks don't work, piglins only trade for ingots.
 ## If something is wrong
 
 - Gold ingots in the storage chests: too few piglins. Open the lid and lure more.
-- To put more in, take out the four y 5 hoppers and block the ring hoppers again as above.
+- To put more in, place the 4 torches again before you open the lid.
 - For more storage, add another layer of two hoppers and two double chests at the bottom.
 
 ## Tested and not tested
 
+Changed on 31.12.2026: the 4 torches replace 20 netherrack in the hoppers and 4 hoppers that had to be set from below afterwards. Tested in 4 complete runs: no gold got into the hoppers while luring, 7 to 10 piglins were in after 5 minutes (the old way 7 to 10 in the same time), and after the torches were off three of them ran at the old rate (21,000 to 23,000 items per hour over 8 minutes, old 21,600). The fourth, with 6 grown piglins and a baby at the start, gave only 13,000, so lure 8 or more. In one more run the thrown gold vanished and no piglin came in 5 minutes. Two dust of the timer were missing there too, so I think the test setup had not loaded. It didn't happen again. The blocks of the farm are unchanged.
+
 Tested on a local 26.3 server with Carpet, in the Nether, on Easy, with a fake player and skipped time: one run of 28 minutes and several of 12 minutes, 6 to 8 piglins, no gold lost, no more than 2 items on the floor at a time. Also a restart followed by 8 minutes with the player 90 blocks away, a full storage that was emptied again, opening all seven chests, two extra babies, and luring from 10 and 20 blocks. The farm took 1 to 3 ms per tick.
 
-Not tested: building it by hand, throwing the gold and helmets by hand (commands placed them at the same spots), natural Nether terrain (I used a flat area), and servers with speed mods. A luring test with only naturally spawned piglins and no trail caught none in 5 minutes, so lay the trail.
+On a real server with speed mods, 30.12.2026: 338 items per minute, 335 in the same local test.
+
+Not tested: building it by hand, throwing the gold and helmets by hand (commands placed them at the same spots), natural Nether terrain (I used a flat area). A luring test with only naturally spawned piglins and no trail caught none in 5 minutes, so lay the trail.
 
 ## Materials
 
@@ -92,6 +96,6 @@ Not in the file:
 | gold ingot | about 3 stacks | luring the piglins, they give items for it |
 | golden helmet | 12 | keeps the piglins from disappearing |
 | gold armour piece | 1 | for you, or the piglins attack |
-| netherrack | 20 | blocks the hoppers while luring, comes from the digging |
+| redstone torch | 4 | lock the hoppers while luring, you get them back |
 | ladder | about 10 | way down to the chests |
 | gold ingot | 25 stacks per run | the farm uses them up in 27 minutes |
