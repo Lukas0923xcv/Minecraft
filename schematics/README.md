@@ -71,10 +71,10 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Melon and pumpkin | 900 melon slices (100 melons) and 175 pumpkins | medium | 11 x 6 x 11 | nearby | [File](melon-pumpkin-farm_900-melon-slices-and-175-pumpkins-per-hour_medium.litematic), [guide](guides/melon-pumpkin-farm.md) |
 | Sugar cane | 550 sugar cane, enough for 550 paper | medium | 49 x 16 x 14 | nearby | [File](sugar-cane-farm_550-paper-per-hour_medium.litematic), [guide](guides/sugar-cane-farm.md) |
 | Cactus | 340 cacti | medium | 22 x 30 x 19 | nearby | [File](cactus-farm_340-cacti-per-hour_medium.litematic), [guide](guides/cactus-farm.md) |
-| Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 9 x 14 | nearby | [File](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm.md) |
+| Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 7 x 14 | nearby | [File](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm.md) |
 | Big bamboo | 2,800 bamboo planks | medium | 88 x 12 x 17 | nearby | [File](big-bamboo-farm_2800-bamboo-planks-per-hour_medium.litematic), [guide](guides/big-bamboo-farm.md) |
 | Bamboo with bone meal | 4,200 bamboo in 7 minutes from 2,880 bone meal | easy | 8 x 7 x 3 | refills it | [File](bamboo-farm-with-bone-meal_4200-bamboo-in-7-minutes_easy.litematic), [guide](guides/bamboo-farm-with-bone-meal.md) |
-| Bamboo with shulkers of bone meal | 1,000 blocks of bamboo (2,000 planks), in shulker boxes | medium | 7 x 12 x 6 | nearby | [File](bamboo-farm-with-bone-meal-shulkers_1000-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm-with-bone-meal-shulkers.md) |
+| Bamboo with shulkers of bone meal | 1,000 blocks of bamboo (2,000 planks), in shulker boxes | medium | 7 x 12 x 7 | nearby | [File](bamboo-farm-with-bone-meal-shulkers_1000-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm-with-bone-meal-shulkers.md) |
 | Tall flowers | 3,000 dyes from 1,500 bone meal | easy | 11 x 4 x 3 | nearby | [File](tall-flower-farm_3000-dyes-per-hour_easy.litematic), [guide](guides/flower-farms.md) |
 | Flower field | 1,400 flowers | medium | 8 x 3 x 12 | nearby | [File](flower-field_1400-flowers-per-hour_medium.litematic), [guide](guides/flower-farms.md) |
 | Bone meal | 1,500 bone meal from crops | easy | 1 x 5 x 2 | nearby | [File](bone-meal-farm_1500-bone-meal-per-hour_easy.litematic), [guide](guides/bone-meal-farm.md) |
