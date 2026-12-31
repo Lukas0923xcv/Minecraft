@@ -2,9 +2,11 @@
 
 Two rows of cows stand on open trapdoors, as in the [cow farm](cow-farm.md). You feed them, the calves fall through into a water room and grow up there. In this version the grown cows stay alive until you hit them with a Looting III sword from the lane. That gives about 2.4 leather per calf instead of 1, for the same wheat.
 
-Size: 7 wide, 20 long, 7 high, 509 blocks. It stands on flat ground, nothing to dig. No redstone. Ease 2 of 5.
+Changed on 31.12.2026: the two lowest layers now lie in the ground. That saves 143 of 509 blocks (87 of 299 in the short farm), and the stairs are half as high. The rate is the same.
 
-There are two files. [`big-cow-farm_455-leather-and-615-beef-per-hour_medium`](../big-cow-farm_455-leather-and-615-beef-per-hour_medium.litematic) holds 36 cows. [`big-cow-farm-short`](../parts/big-cow-farm-short.litematic) is the same farm at half the length (13 long, 299 blocks, 18 cows) and fits the wheat of one [wheat farm](wheat-farm.md).
+Size: 7 wide, 20 long, 2 layers in the ground and 5 above it, 366 blocks. The third layer of the schematic stands on the ground. No redstone. Ease 2 of 5.
+
+There are two files. [`big-cow-farm_455-leather-and-615-beef-per-hour_medium`](../big-cow-farm_455-leather-and-615-beef-per-hour_medium.litematic) holds 36 cows. [`big-cow-farm-short`](../parts/big-cow-farm-short.litematic) is the same farm at half the length (13 long, 212 blocks, 18 cows) and fits the wheat of one [wheat farm](wheat-farm.md).
 
 ## Rate
 
@@ -35,10 +37,10 @@ Changed on 31.12.2026: 6 planks above the gates and 2 torches on the roof, again
 
 The chest is at the north end, the stairs at the south end. Turn the schematic as you like.
 
-1. Layer 1: the double chest, then the row of 14 hoppers. Start at the chest and sneak, each new hopper goes against the one before it. Then the planks.
-2. Layer 2: the outer wall, with the 2 glass blocks above the chest.
+1. Dig a pit 5 wide, 14 long (7 in the short farm) and 1 deep. In its middle dig a trench 1 deeper, it reaches 1 block under the north edge. North of that dig a hole for the double chest, 1 wide, 2 long, 2 deep. It stays open at the top. Keep natural ground around the pit.
+2. The double chest, then the row of 15 hoppers. Start at the chest and sneak, each new hopper goes against the one before it.
 3. Water: in each of the two outer rows, pour a bucket into blocks 1, 3, 5, 7, 9, 11, 13 and 14, counted from the chest side. The gaps fill by themselves. The water then runs to the middle.
-4. Layer 3: the end walls, and slabs in the upper half along both long sides. The slit below these slabs is needed later.
+4. Layer 3, the first one above the ground: the end walls, and slabs in the lower half along both long sides. The slit above these slabs is needed later.
 5. Layer 4, first part: the planks around the edge and the two rows of slabs beside the middle, in the upper half. Leave the glass panes out for now.
 6. The 28 trapdoors of layer 3: stand on the hoppers in the middle, look at the left or right row of slabs from below, and click its underside. Then click each trapdoor so that it stands open. It must stand on the side away from you. Only calves can swim under these trapdoors.
 7. Layer 4, second part: the 14 glass panes in the middle. Then stand on them and place the 28 trapdoors of the cow rows against the outer walls, on the upper half of the wall block. Click each one so that it stands open, upright against the outer wall. Do this now, later the walls are in the way.
@@ -66,13 +68,23 @@ Every 5 to 6 minutes (at night stay 2 blocks away from the gate of the lane, mob
 
 **Keep sneaking while you hit.** If you stand on the panes, the sword sweeps and kills calves too. In tests of an early version that cost 5 to 45 calves in one visit. If you see the white sweep arc, you are standing.
 
-About once an hour, or when a row of water looks full, walk around the outside. A few cows (up to 6 in 40 minutes) grow up beside the inner trapdoors, where you can't reach them from the lane. Stand about 1.5 blocks from the wall, look through the slit and hit them, one hit each.
+About once an hour, or when a row of water looks full, walk around the outside. A few cows (up to 6 in 40 minutes) grow up beside the inner trapdoors, where you can't reach them from the lane. Stand about half a block from the wall, hold sneak, look down through the slit and hit them, one hit each. Without sneaking your eyes are too high.
 
 If you skip visits, nothing breaks. In a test with 72 calves nobody hit a cow for 20 minutes, and 3 of the 72 died, probably crushed.
 
 ## Tested
 
 Local copy of 26.3 with Fabric and Carpet, with a fake player that walked, jumped, sneaked, aimed and hit by itself.
+
+The version in the ground, 31.12.2026, short farm:
+
+- Run side by side with the old one for 37 minutes: 243 leather and 317 beef per hour, the old one 243 and 338. With the slit moved up, 16 minutes: 248 and 356.
+- Built with normal block updates: same as the file, 8 buckets gave all 14 water blocks.
+- The slit: 2 of 2 cows killed with one hit each while sneaking.
+- Angry husks with spears in front of the stairs and along both sides, the player in the lane: nobody hurt in 4 rounds of 30 seconds.
+- The big file is the same farm twice as long. It wasn't run again.
+
+The points below are from the version above the ground.
 
 - Hanging in the ladder: the height stayed the same while moving along the lane. In the three long runs 287 grown cows and 6 calves were killed. No calf was left hurt.
 - Built in layers with normal block updates: same as the file. 16 buckets gave all 28 water blocks. The fake player placed 6 trapdoors by hand, at least one of each kind. The other blocks were placed by command.
@@ -81,7 +93,7 @@ Local copy of 26.3 with Fabric and Carpet, with a fake player that walked, jumpe
 - Husks with spears, 31.12.2026: without the planks a cow next to the gates was hit once in 4 rounds of 35 seconds with husks on the stairs, and in 2 of 4 rounds with husks on the roof. With the planks none in 6 rounds on the stairs. The player was hit only within about 1 block of the lane's gate. 10 minutes of desert night with natural monsters: all 36 cows alive, nothing on the roof. The short farm gave the same with and without the planks (240 and 244 leather per hour in 21 minutes).
 - Chest and hoppers full: items wait in the room. After emptying the chest they were collected.
 - Wheat: both wheat farms stood 24 and 48 blocks east of the cows, with normal days and nights. The farmers started with full slots of seeds and had two days of lead. In these runs the grown cows were removed by command, so they say nothing about leather.
-- The slit: 6 of 6 cows killed with one hit each from the ground outside.
+- The slit in the old version: 6 of 6 cows killed with one hit each from the ground outside.
 - 2.5 to 3 ms per tick for the whole test server.
 
 On a real server with speed mods, 30.12.2026: 68 leather and 82 beef in 10 minutes, 58 and 67 in the same local test.
@@ -92,21 +104,20 @@ Not tested: placing the 6 planks by hand with cows in the rows, a real player's 
 
 | Item | Big (36 cows) | Short (18 cows) | Note |
 |---|---|---|---|
-| Jungle planks | 260 | 162 | 4.1 stacks, 2.5 stacks |
+| Jungle planks | 124 | 82 | |
 | Jungle slab | 84 | 42 | |
 | Jungle trapdoor | 70 | 35 | |
 | Water bucket | 16 | 8 | Two are enough if you refill them. Litematica shows 28 and 14, the other blocks fill by themselves |
-| Hopper | 14 | 7 | 70 iron and 14 chests, or 35 and 7 |
+| Hopper | 15 | 8 | 75 iron and 15 chests, or 40 and 8 |
 | Glass pane | 14 | 7 | |
 | Ladder | 14 | 7 | |
-| Jungle stairs | 12 | 12 | |
+| Jungle stairs | 6 | 6 | |
 | Jungle fence | 4 | 4 | |
 | Jungle fence gate | 3 | 3 | |
 | Chest | 2 | 2 | |
 | Torch | 2 | 2 | On the roof |
-| Glass | 2 | 2 | Must be glass, or the chest doesn't open |
 
-Any other wood works too.
+Any other wood works too. You dig about 90 blocks for the big farm and 45 for the short one. 366 and 212 blocks in all.
 
 Not in the Litematica file: 1 lightning rod (3 copper ingots), about 50 fences for the pen in front of the stairs, a sword with Looting III (diamond with Sharpness V, or netherite with Sharpness III or more).
 

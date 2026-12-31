@@ -2,42 +2,39 @@
 
 Two rows of cows stand on open trapdoors, with a lane for you in the middle. You feed them wheat. The calves are small enough to fall through the trapdoors. Water pushes them under the lane, into a room only 1 block high. When a calf has grown up, its head is inside the ceiling, it suffocates and drops leather and raw beef. Hoppers bring everything to a double chest. You never hit a cow.
 
-Size: 7 wide, 12 long, 6 high, 238 blocks. It stands on flat ground, nothing to dig. No redstone.
+Changed on 31.12.2026: the lower half now lies in the ground. That saves 94 of 238 blocks and all stairs, and the cows walk in at ground level. The rate is the same.
 
-Changed on 31.12.2026: 6 planks above the gates and 2 torches on the roof, against husks and zombies with spears. If your farm is already built, do step 6 of "Filling it with cows" and put the 2 torches on the roof as in building step 7.
+Size: 7 wide, 11 long, 3 layers in the ground and 3 above it, 144 blocks. The third layer of the schematic is level with the ground. No redstone.
 
 ## Building order
 
-The chest is at the north end, the stairs at the south end. Turn the schematic as you like.
+The chest is at the north end, the gates at the south end. Turn the schematic as you like.
 
-1. Layer 1: the double chest, then the row of 7 hoppers. Start at the chest and sneak, each new hopper goes against the one before it. Then the planks.
-2. Layer 2: the outer wall, with the 2 glass blocks above the chest. The middle stays empty.
-3. Water: in each of the two rows under the later trapdoors, pour a bucket into blocks 1, 3, 5 and 7, counted from the chest side. The gaps fill by themselves. The water then runs to the middle.
-4. Layer 3: the planks. Then stand on the middle strip and place the 14 trapdoors against the outer walls, on the upper half of the wall block. Click each one so that it stands open, upright against the outer wall. Do this now, later the walls are in the way.
-5. Layer 4: the four walls, the 4 fences and the 3 gates.
-6. Layer 5: at the chest end of each row one block, then the 7 slabs, each against the last one, in the upper half. Without them the cows jump out.
-7. The three stairs. Light up the area. Put one torch on the roof of each row, on the fourth slab from the chest end. They keep monsters from spawning on the roof and in the lane.
-8. Leave out the 6 planks above the gates and fences (layer 5) until the cows are in. Cows don't fit under them.
+1. Dig a pit 5 wide, 7 long and 2 deep. In its middle dig a trench 1 deeper and 8 long, it reaches 1 block under the north edge. North of that dig a hole for the double chest, 1 wide, 2 long, 3 deep. It stays open at the top, that is how you reach the chest. Keep natural ground around the pit, fill holes in its walls.
+2. The double chest, then the row of 8 hoppers. Start at the chest and sneak, each new hopper goes against the one before it.
+3. Water: in each of the two outer rows of the pit, pour a bucket into blocks 1, 3, 5 and 7, counted from the chest side. The gaps fill by themselves. The water then runs to the middle.
+4. The lane floor: 3 rows of planks over the middle, level with the ground. Then stand on it and place the 14 trapdoors against the outer edges of the pit, on the upper half of the block. Click each one so that it stands open, upright against the outer edge.
+5. First layer above the ground: the four walls and the north wall, then the 4 fences and the 3 gates.
+6. Second layer: the planks on the north wall. Over each row of cows 7 slabs in the upper half, each against the last one. Without them the cows jump out. On both outer walls slabs in the lower half, 8 on each side. They make the wall 1.5 high, so that no monster can jump on it.
+7. Light up the area. Put one torch on the roof of each row, on the fourth slab from the chest end.
+8. Leave out the 6 planks above the gates and fences until the cows are in. Cows don't fit under them.
 
 ## Filling it with cows
 
-1. Bring about 25 cows to the south end and put a simple fence around them and the farm. They follow wheat from up to 10 blocks away.
-2. Go up the middle stairs into the lane, close its gate and open the gate of one row.
-3. Stand in the lane, two to three blocks from the gates (level with the fifth or sixth trapdoor from the chest), close to that row, with wheat in your hand. Cows walk up the stairs into the row.
+1. Bring about 25 cows to the south end and put a simple fence around them, joined to the south corners of the farm. They follow wheat from up to 10 blocks away.
+2. Go into the lane, close its gate and open the gate of one row.
+3. Stand in the lane, two to three blocks from the gates, close to that row, with wheat in your hand. The cows walk into the row.
 4. After 10 seconds close the gate. You reach it from the lane.
-5. Do the same with the other row, and repeat. After about 8 rounds each row has 8 or 9 cows. More don't go in easily.
-
-6. When the rows are full, put the 6 planks on the four fences and on the two gates of the rows. Leave the gate of the lane free. Lure the cows a few steps away from the gates with wheat first, a plank can't be placed where a cow stands. Start on top of a fence, the plank on a gate goes against the side of the one next to it. Without these planks a husk with a spear that wants you stabs the cow next to the gate. To add cows later, take the two planks above the gates off again.
-
-If you stand further back in the lane, the cows run to the sides of the farm and none comes up. If you leave a gate open for too long, some walk out again.
+5. Do the same with the other row, and repeat until each row has 8 or 9 cows.
+6. Put the 6 planks on the four fences and on the two gates of the rows. Leave the gate of the lane free. Lure the cows a few steps away from the gates with wheat first, a plank can't be placed where a cow stands. Start on top of a fence, the plank on a gate goes against the side of the one next to it. Without these planks a husk with a spear that wants you stabs the cow next to the gate. To add cows later, take the two planks above the gates off again.
 
 ## Lightning
 
-Put a lightning rod on the ground about 8 blocks away, under open sky. A strike can kill several cows at once. The rod itself was tested for the [chicken farm](chicken-farm.md) and the [big bamboo farm](big-bamboo-farm.md), not here.
+Put a lightning rod on the ground about 8 blocks away, under open sky. A strike can kill several cows at once. The rod itself was tested for an older chicken farm and the [big bamboo farm](big-bamboo-farm.md), not here.
 
 ## Using it
 
-Every 5 to 6 minutes walk along the lane, hold the right mouse button with wheat and look at each cow over the wall until it has hearts. That takes 10 to 30 seconds. Clicking a cow twice wastes nothing. At night stay 2 blocks away from the gates, mobs on the stairs can hit you over them. In between you can do something else, but stay close enough that the area stays loaded.
+Every 5 to 6 minutes walk along the lane, hold the right mouse button with wheat and look at each cow over the wall until it has hearts. That takes 10 to 30 seconds. Clicking a cow twice wastes nothing. At night stay 2 blocks away from the gates, mobs outside can hit you over them. In between you can do something else, but stay close enough that the area stays loaded.
 
 The first leather comes 20 minutes after the first feeding. Calves that are already below finish growing without you, as long as the area is loaded.
 
@@ -58,35 +55,35 @@ A sword with Looting III would give about 2.5 times the leather per cow, but you
 
 Local copy of 26.3 with Fabric and Carpet, with a fake player that held wheat and aimed at cows without hearts.
 
-- Built block by block with normal block updates: same as the file. 8 buckets gave all 14 water blocks. The fake player placed and opened one trapdoor on each side as described.
-- Filling: 28 and 40 cows on the ground, 17 to 18 were in after 12 rounds, most after 8. The gates were switched by command, and the cows for the rate tests were placed by command.
-- No breeder died and no grown cow got stuck in any run of this version.
-- Night on Hard with 20 monsters around the farm, then a server restart: all 18 breeders still there, nothing got inside.
-- Husks with and without spears on the stairs and around the farm on Hard: they hurt the player directly at the gate, but not 2 blocks away from it.
-- The same with cows in the rows, 31.12.2026: without the planks the first cow of a row lost 4 to 8 of its 10 health in 3 of 8 short rounds (35 seconds each) with husks on the ground or stairs. With them no cow was hurt in 10 rounds. 10 minutes of desert night with natural monsters: all 18 cows alive. Husks put on the roof dropped into the lane and killed the player. The torches keep them from spawning there. They don't stop a mob that comes from a hill beside the farm.
-- Chest and hoppers full: the cows keep dying and their items lie in the room. After emptying the chest it went on.
-- 1.2 to 1.6 ms per tick for the whole test server.
+This version, 31.12.2026:
 
-On a real server with speed mods, 30.12.2026: by day, 37 leather and 102 beef in the first 48 minutes, 42 and 98 in the same local test.
+- Rate with 18 cows, 53 minutes at full rate: 89 leather, 170 beef, 192 wheat per hour. This was measured before the slabs on the outer walls and the planks on the north wall were added, they don't touch the cows.
+- Built with normal block updates: same as the file. 8 buckets gave all 14 water blocks.
+- Night on Hard with 43 monsters around the farm, then a server restart: all 18 cows alive, nothing got inside.
+- Chest and hoppers full, then emptied: it went on.
+- Filling: 25 cows in a fence pen in front of the gates, 12 were in after 8 rounds and 16 after 12. The gates were switched by command.
+- Angry husks with spears in front of the gates and along both sides, the player in the lane: nobody was hurt in 4 rounds of 30 seconds. A first version with a lower outer wall let them climb in, that is why the slabs are there. A mob that drops onto the roof from a hill beside the farm still gets into the lane.
 
-Not tested: placing the 6 planks by hand with cows in the rows, a real player's mouse and two farms side by side.
+The older version above the ground also gave the 28 cow numbers. It ran on servers with speed mods (with its speed mods) on 30.12.2026: 37 leather and 102 beef in the first 48 minutes, 42 and 98 in the same local test.
+
+Not tested: this version on that server, placing the 6 planks by hand with cows in the rows, a real player's mouse and two farms side by side.
 
 ## Materials
 
+144 blocks.
+
 | Item | Count | Note |
 |---|---|---|
-| Jungle planks | 167 | 2.6 stacks |
+| Jungle planks | 67 | 1 stack |
+| Jungle slab | 30 | |
 | Jungle trapdoor | 14 | |
-| Jungle slab | 14 | |
-| Jungle stairs | 9 | |
 | Water bucket | 8 | Two are enough if you refill them. Litematica shows 14, the other 6 blocks fill by themselves |
-| Hopper | 7 | 35 iron, 7 chests |
+| Hopper | 8 | 40 iron, 8 chests |
 | Jungle fence | 4 | |
 | Jungle fence gate | 3 | |
 | Chest | 2 | |
 | Torch | 2 | On the roof |
-| Glass | 2 | Must be glass, or the chest doesn't open |
 
-Any other wood works too. For the cows: about 25 cows near the farm to fill it, and 200 wheat per hour of use. No sword needed.
+Any other wood works too. You dig about 80 blocks. For the cows: about 25 cows near the farm to fill it, and 200 wheat per hour of use. No sword needed.
 
 Also 1 lightning rod (3 copper ingots), it is not in the Litematica file.
