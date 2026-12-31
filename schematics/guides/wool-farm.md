@@ -62,6 +62,8 @@ Local copy of 26.3 with Fabric and Carpet. The version with 10 torches ran on 31
 
 On a real server with speed mods, 30.12.2026: 210 wool in 10 minutes, 203 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 1,660 wool per hour by day and 1,560 with nights.
+
 Not tested: building by a real player. In the test a script placed the blocks and a fake player held the wheat.
 
 ## Materials

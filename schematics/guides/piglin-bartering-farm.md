@@ -69,6 +69,8 @@ Tested on a local 26.3 server with Carpet, in the Nether, on Easy, with a fake p
 
 On a real server with speed mods, 30.12.2026: 338 items per minute, 335 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 19,700 items per hour with 8 piglins.
+
 Not tested: building it by hand, throwing the gold and helmets by hand (commands placed them at the same spots), natural Nether terrain (I used a flat area). A luring test with only naturally spawned piglins and no trail caught none in 5 minutes, so lay the trail.
 
 ## Materials

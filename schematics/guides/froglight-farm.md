@@ -93,6 +93,8 @@ Tested on a local 26.3 server with Carpet, with an idle fake player, natural spa
 
 On a real server with speed mods, 30.12.2026: 161 froglights in 10 minutes, 168 to 173 in the same local test. While three other Nether farms ran it was only 94, they share the mob cap.
 
+On a real server with speed mods, 31.12.2026, this version: 1,010 froglights per hour.
+
 Not tested: building it by hand as a player, fights while building.
 
 ## Materials

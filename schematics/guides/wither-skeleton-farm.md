@@ -109,7 +109,9 @@ Tested on a local 26.3 server with Carpet, with a fake player and skipped time, 
 
 So every brick brings skeletons and the file stays as it is. If you are short of bricks in a soul sand valley, leave out the corners.
 
-Not tested: building by hand as a player, lifting the piglin (tested for the older version), a second player, other fortresses, nether wastes, and servers with speed mods.
+On a real server with speed mods, 31.12.2026, this version: after 6.8 minutes of waiting 77 skeletons had arrived (about 680 per hour), and 64 kills gave 3 skulls.
+
+Not tested: building by hand as a player, lifting the piglin (tested for the older version), a second player, other fortresses and nether wastes.
 
 ## Materials
 

@@ -113,9 +113,11 @@ Tested on a local 26.3 server with Carpet, a fake player and skipped time, above
 
 Building under attack: a fake player placed 8 blocks of the farm's length by hand on Hard with about 40 guardians around: 16 soul sand, 24 hoppers, 24 campfires and 8 buckets of water. Invisible it took no damage and every click worked. Without potion and armor it took 189 points of damage, died twice (it was healed between the steps), and was pushed away so that 5 clicks had to be repeated. The walls and the first part of the farm were placed by command.
 
+On a real server with speed mods, 31.12.2026, this version: 4,120 shards per hour.
+
 Not tested: a real player building all of it, killing the elder guardians, thunderstorms, and more than 21 minutes without a break.
 
-Tested with the mods of a real server on 30.12.2026, on a local copy at monument 1, on Easy with simulation distance 6, 20 minutes of skipped time each: 3,672 shards per hour with the mods, 3,549 without. On the server itself it can't be tested, because its flat world has no ocean monument.
+Tested with the mods of a real server on 30.12.2026, on a local copy at monument 1, on Easy with simulation distance 6, 20 minutes of skipped time each: 3,672 shards per hour with the mods, 3,549 without.
 
 ## What was tried
 

@@ -68,6 +68,8 @@ The points below are from the versions before:
 
 On a real server with speed mods, 30.12.2026: 448 stems in 10 minutes, 457 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 2,310 stems per hour.
+
 Not tested: a real player's mouse. The fake player follows the rules of the real client for both buttons, which I read from the 26.3 client code, but lag is not covered. Also not tested: a complete build by a real player.
 
 ## Materials

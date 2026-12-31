@@ -96,7 +96,9 @@ The points below are from the version with dirt, flowers and buttons.
 
 On a real server with speed mods, 30.12.2026: 72 combs and 14 bottles in 10 minutes, 78 and 22 in the same local test. Honeycomb version, always day: 705 combs in the first 34 minutes, 783 locally.
 
-Not tested: this version on that server, a complete build by a real player, the lightning rod at this farm, and two farms side by side.
+On a real server with speed mods, 31.12.2026, this version: 740 honeycombs and 225 honey bottles per hour, and 1,510 honeycombs with the honeycomb version, both by day in the Overworld.
+
+Not tested: a complete build by a real player, the lightning rod at this farm and two farms side by side.
 
 ## Materials
 
