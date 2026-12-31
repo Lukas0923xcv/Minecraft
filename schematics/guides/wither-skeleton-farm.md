@@ -98,6 +98,16 @@ Tested on a local 26.3 server with Carpet, with a fake player and skipped time, 
 - A server restart while skeletons wait, twice: 365 before and 362 after, 205 before and 205 after. The piglin was still there, the player was back in the cabin, and the next visit went as usual. Nothing was kept loaded by command.
 - The chest path with real key presses, four times, in three runs in the soul sand valley: all three double chests could be opened, and no fall and no damage on the path. Twice the player also got back into the portal. The other two times the script steered it against the edge of the ladder, where it stopped. If you get stuck there, step a little away from the wall. After two rounds of 25 minutes 92 of the 162 slots were in use, with 1,467 bones and 883 coal.
 - The last of these runs, four visits after 10 minutes each with a restart and two walks to the chests: 473 kills and 31 skulls in 43 minutes, 659 kills per hour. So shorter waiting gives about the same.
+- 31.12.2026, looking for savings: smaller floors, 100 minutes each, only the skeletons that went through the farm's portal were counted. Soul sand valley and warped forest:
+
+| Floor | Nether bricks | Valley | Forest |
+|---|---|---|---|
+| 21 x 21 (as in the file) | 439 | 1,060 per hour | 1,381 |
+| 21 x 21, corners cut off, 15 blocks each | 379 | 1,016 (96%) | 1,198 (87%) |
+| round | 347 | 925 (87%) | 1,037 (75%) |
+| 19 x 19 | 359 | 955 (90%) | 1,105 (80%) |
+
+So every brick brings skeletons and the file stays as it is. If you are short of bricks in a soul sand valley, leave out the corners.
 
 Not tested: building by hand as a player, lifting the piglin (tested for the older version), a second player, other fortresses, nether wastes, and servers with speed mods.
 

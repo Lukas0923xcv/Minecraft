@@ -36,8 +36,8 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Simple drowned | about 14 nautilus shells and 3.3 tridents (calculated), for deep rivers in flat land | medium | 9 x 119 x 4 | hits | [File](simple-drowned-farm_14-nautilus-shells-and-3-tridents-per-hour_medium.litematic), [guide](guides/simple-drowned-farm.md) |
 | Drowned | about 10 nautilus shells and 2.5 tridents (calculated), for shallow rivers or hills | medium | 20 x 134 x 18 | hits | [File](drowned-farm_10-nautilus-shells-and-2.5-tridents-per-hour_medium.litematic), [guide](guides/drowned-farm.md) |
 | Wither skeleton | 35 to 45 skulls | hard | 21 x 5 x 21, 5 x 11 x 10 and 4 x 5 x 5 | fights every 25 minutes | [Nether](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-1-nether-floor.litematic), [Overworld](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-2-overworld-room.litematic), [Waiting spot](wither-skeleton-farm_35-to-45-skulls-per-hour_hard_part-3-nether-waiting-spot.litematic), [guide](guides/wither-skeleton-farm.md) |
-| Shulker shells | 80 shells, not yet tested on a real server | medium | 27 x 17 x 17 | waits | [File](shulker-shell-farm_80-shells-per-hour_medium.litematic), [guide](guides/shulker-shell-farm.md) |
-| Big shulker shells | 300 shells, not yet tested on a real server | hard | 41 x 17 x 41 | waits | [File](big-shulker-shell-farm_300-shells-per-hour_hard.litematic), [guide](guides/big-shulker-shell-farm.md) |
+| Shulker shells | 80 shells | medium | 27 x 17 x 17 | waits | [File](shulker-shell-farm_80-shells-per-hour_medium.litematic), [guide](guides/shulker-shell-farm.md) |
+| Big shulker shells | 300 shells | hard | 41 x 17 x 41 | waits | [File](big-shulker-shell-farm_300-shells-per-hour_hard.litematic), [guide](guides/big-shulker-shell-farm.md) |
 | Fast shulker shells | 1,400 shells | hard | 37 x 28 x 37 | waits | [File](fast-shulker-shell-farm_1400-shells-per-hour_hard.litematic), [guide](guides/fast-shulker-shell-farm.md) |
 | Froglights | 870 to 1,055 froglights | medium | 22 x 122 x 17 | waits | [File](froglight-farm_870-to-1055-froglights-per-hour_medium.litematic), [guide](guides/froglight-farm.md) |
 

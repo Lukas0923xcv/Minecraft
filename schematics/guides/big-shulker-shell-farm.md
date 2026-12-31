@@ -15,8 +15,6 @@ Size 41 x 41 blocks with the arms, 27 x 27 without, 17 high, 3,599 blocks. About
 
 If you have already built the old version, leave it as it is.
 
-**Not yet tested on a real server.** The rates here come from a local copy of the game. An older, simpler farm that works the same way gave only 8 shells in 54 minutes on a real server with speed mods, and nobody found out why. In a local copy with the same mods it was normal.
-
 ## Rate (26.3, measured locally)
 
 About 299 shells per hour: 12,272 shells in two runs of 21 and 20 hours (300 and 299 per hour), counted in the chests. That is 91% of the old version, which was measured in the same way. Single hours were between 188 and 369. The player stood still, no Looting involved.
@@ -71,7 +69,7 @@ Tested in a local copy of Minecraft 26.3 on Easy with a fake player and skipped 
 - Server restart, and the start with shulkers from boats under the farm.
 - Full chests, a night with monsters, getting in and out of the cell and the detectors in rain and thunder were tested with the old version or with an older, simpler farm, which has the same chambers, cell and trapdoors.
 
-The old version ran on a real server with speed mods on 30.12.2026 (61 shells in 10 minutes, 50 in the same local test). This version hasn't run on a real server yet.
+The old version ran on a real server with speed mods on 30.12.2026 (61 shells in 10 minutes, 50 in the same local test). This version ran there on 31.12.2026: 359 shells in the first 76 minutes, starting with 10 shulkers. Two local runs with the same mods gave 312 and 309 in 70 minutes and 370 and 325 in 80.
 
 Not tested: building by a real player, the trip through an End city (the boat through the portal was tested for the older design), Normal and Hard.
 
