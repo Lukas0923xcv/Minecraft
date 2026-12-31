@@ -66,10 +66,10 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
-| Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [File](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic), [guide](guides/villager-crop-farm.md) |
+| Villager crops | 7,700 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [File](villager-crop-farm_7700-potatoes-and-carrots-per-hour_medium.litematic), [guide](guides/villager-crop-farm.md) |
 | Wheat | about 270 wheat | medium | 21 x 5 x 22 | nearby | [File](wheat-farm_270-wheat-per-hour_medium.litematic), [guide](guides/wheat-farm.md) |
 | Melon and pumpkin | 900 melon slices (100 melons) and 175 pumpkins | medium | 11 x 6 x 11 | nearby | [File](melon-pumpkin-farm_900-melon-slices-and-175-pumpkins-per-hour_medium.litematic), [guide](guides/melon-pumpkin-farm.md) |
-| Sugar cane | 550 sugar cane, enough for 550 paper | medium | 49 x 16 x 14 | nearby | [File](sugar-cane-farm_550-paper-per-hour_medium.litematic), [guide](guides/sugar-cane-farm.md) |
+| Sugar cane | 525 sugar cane, enough for 525 paper | medium | 49 x 16 x 14 | nearby | [File](sugar-cane-farm_525-paper-per-hour_medium.litematic), [guide](guides/sugar-cane-farm.md) |
 | Cactus | 340 cacti | medium | 22 x 30 x 19 | nearby | [File](cactus-farm_340-cacti-per-hour_medium.litematic), [guide](guides/cactus-farm.md) |
 | Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 7 x 14 | nearby | [File](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm.md) |
 | Big bamboo | 2,800 bamboo planks | medium | 88 x 12 x 17 | nearby | [File](big-bamboo-farm_2800-bamboo-planks-per-hour_medium.litematic), [guide](guides/big-bamboo-farm.md) |
