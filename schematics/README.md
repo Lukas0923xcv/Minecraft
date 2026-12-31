@@ -27,8 +27,8 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Blaze | 860 blaze rods and 4,300 XP | medium | 9 x 15 x 9 | hits | [File](blaze-farm_860-blaze-rods-per-hour_medium.litematic), [guide](guides/blaze-farm.md) |
 | Witch | 1,700 to 2,450 redstone, needs a swamp hut | medium | 26 x 133 x 13 | waits | [File](witch-farm_1700-to-2450-redstone-per-hour_medium.litematic), [guide](guides/witch-farm.md) |
 | Big witch | 3,620 to 4,370 redstone, needs a swamp hut | medium | 17 x 138 x 17 | waits | [File](big-witch-farm_3600-to-4400-redstone-per-hour_medium.litematic), [guide](guides/big-witch-farm.md) |
-| Slime | 6,400 slime balls | medium | 20 x 34 x 27 | hits | [File](slime-farm_6400-slime-balls-per-hour_medium.litematic), [guide](guides/slime-farm.md) |
-| Automatic slime | 5,400 slime balls, as 600 slime blocks | hard | 23 x 19 x 17 | nearby | [File](automatic-slime-farm_5400-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
+| Slime | 8,600 slime balls | medium | 18 x 31 x 18 | hits | [File](slime-farm_8600-slime-balls-per-hour_medium.litematic), [guide](guides/slime-farm.md) |
+| Automatic slime | 5,950 slime balls, as 660 slime blocks | hard | 20 x 16 x 11 | nearby | [File](automatic-slime-farm_5950-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
 | Raid | 125 totems on Hard | medium | 15 x 113 x 7 | waits, drinks bottles | [File](raid-farm_125-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
 | Big raid | 760 emeralds and 120 totems on Hard | hard | 13 x 151 x 8 | hits | [File](big-raid-farm_760-emeralds-and-120-totems-per-hour_hard.litematic), [guide](guides/big-raid-farm.md) |
 | Simple guardian | 3,800 prismarine shards and 1,500 crystals, needs a monument | medium | 33 x 8 x 15 plus scaffolding | waits | [File](simple-guardian-farm_3800-prismarine-shards-per-hour_medium.litematic), [guide](guides/simple-guardian-farm.md) |
