@@ -11,6 +11,7 @@ Without the box loader:
 | | Number |
 |---|---|
 | Sugar cane per hour, measured on a local copy | 525 |
+| The same on a real server with speed mods, 9 Minecraft days | 520 |
 | Blocks to place, with cane and water | 1,359 |
 | Leaves (cut with shears) | 156 |
 | Planks | 2 |
@@ -42,7 +43,7 @@ Keep leaves on the water and at the two ends, as in the file. Slime drags most o
 
 ## Not tested
 
-Building it by hand, and this version on a real server. On a local copy it ran 5.5 hours of game time with three restarts and filled a box completely.
+Building it by hand. On a local copy it ran 5.5 hours of game time with three restarts and filled a box completely.
 
 ## If you built it before 31.12.2026
 

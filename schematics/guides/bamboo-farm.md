@@ -9,7 +9,7 @@ Changed on 31.12.2026: 73 powered rails instead of 360, and no long trenches. If
 
 ## Rate
 
-About 530 blocks of bamboo per hour (1,060 planks) is a safe number. In a test of 5 game days without the first one it made 609, and 616 with speed mods.
+About 530 blocks of bamboo per hour (1,060 planks) is a safe number. In a test of 5 game days without the first one it made 609, and 616 with speed mods. On a real server with speed mods, 31.12.2026, the file without loader made 580 per hour over 9 days.
 
 ## Materials (with loader)
 
@@ -42,7 +42,7 @@ Layers are those of the file with loader. Layer 3 is the top layer of the ground
 6. Plant the bamboo. Places that are empty in the file stay empty. Build the walls and the leaves.
 7. Build the machine: slime blocks and 2 planks, then the 2 sticky pistons, then both daylight detectors, and the 2 observers last. If the detectors come after the observers, the machine can start too early and break the leaves.
 8. First shulker box: stand on the ladder, sneak and click the dispenser at the back of the gap with an empty shulker box. Then place the jungle plank in front of it, still sneaking. Put empty shulker boxes into the upper double chest.
-9. Torches on the walls and a lightning rod about 8 blocks beside the farm.
+9. Torches on the walls and a lightning rod about 8 blocks beside the farm. Don't leave out the torches: in a test without them, rotten flesh got into the hoppers, and one day gave only 118 blocks and loose bamboo.
 
 ## Use
 
@@ -51,4 +51,4 @@ Layers are those of the file with loader. Layer 3 is the top layer of the ground
 
 ## Not tested
 
-Building it by hand, and this version on a real server.
+Building it by hand, and the shulker loader on a real server.

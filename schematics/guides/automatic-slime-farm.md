@@ -19,6 +19,8 @@
 
 Measured on a local copy over 76 minutes of game time. A longer run of 3.3 hours gave 5,350 slime balls per hour, and 20 minutes with 1,000 real chickens and speed mods gave 5,540.
 
+On a real server with speed mods, 31.12.2026, it made 610 slime blocks per hour (about 5,500 slime balls) in 37 minutes.
+
 ## Before you build
 
 The walls of the killing pit have to be two blocks thick and the inner layer must not be glass. Small slimes that appear inside the wall die there. With glass they got out.
@@ -54,7 +56,7 @@ The ingredients are 12 blocks up, so put scaffolding or a ladder next to them. A
 
 ## Not tested
 
-Building it by hand, changing from raising to running, and this version on a real server.
+Building it by hand, and changing from raising to running.
 
 ## If you built it before 31.12.2026
 
