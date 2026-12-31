@@ -2,21 +2,26 @@
 
 You stand in a small cell in the middle and do nothing. Two chambers with 3 shulkers each hang 10 blocks to the west and east. The shulkers see you through low windows and shoot, but the bullets stay in the chambers and hit the shulkers. A shulker that is hit teleports into the scaffolding layers above and often leaves a new one behind. After about 8 hits it dies and drops a shell in half of the cases. Hopper carts under the chambers collect the shells.
 
-Two chambers alone would die out within a few hours. So this farm keeps spare shulkers: six wait under trapdoors on the north and south side, where they can't see you and aren't hit. At dawn and dusk a daylight detector opens these trapdoors for a moment, the six teleport into the layers, and some of them land in empty chambers. The waiting places fill up again by themselves. They are more than 8 blocks from the chambers, because shulkers nearer than that stop new ones from appearing.
+Two of the three layer pairs cover the whole farm. The third is only a strip 5 blocks wide above your cell. Shulkers in the middle of the strip are too far from the chambers to go back, so about 35 of them collect there as a store. Below the strip, one shulker waits under a trapdoor on the north side and one on the south side. Each time the daylight detector changes its level (about 30 times a day), an observer opens the trapdoor for a moment. The waiting shulker teleports away, often to a chamber that needs one, and the next one from the store takes its place.
 
-Size 25 x 19 blocks, 17 high, 2,418 blocks, 2,250 of them flat layers of slabs and scaffolding. The redstone is one detector, one fence gate and one observer on each side, no dust. No clicking. Building effort: 3 of 5, an estimate.
+Size 27 x 17 blocks, 17 high, 1,934 blocks, 1,770 of them flat layers of slabs and scaffolding. The redstone is one detector and one observer on each side, no dust. No clicking. Building effort: 3 of 5, an estimate.
 
 | Farm | Blocks | Shells per hour | Restarts itself |
 |---|---|---|---|
-| Older, small design | 2,110 | 30 | no, levers by hand |
-| This one | 2,418 | 78 | yes |
-| [Big shulker shell farm](big-shulker-shell-farm.md) | 6,372 | 330 | yes |
+| Older, simple design | 1,694 | 60 | yes |
+| This one, since 31.12.2026 | 1,934 | 80 | yes |
+| This one, version of 29.12.2026 | 2,418 | 78 | yes |
+| [Big shulker shell farm](big-shulker-shell-farm.md) | 3,599 | 299 | yes |
+
+If you have already built the old version, leave it as it is.
+
+**Not yet tested on a real server.** The rates here come from a local copy of the game. An older, simpler farm that works the same way gave only 8 shells in 54 minutes on a real server with speed mods, and nobody found out why. In a local copy with the same mods it was normal.
 
 ## Rate (26.3, measured locally)
 
-About 78 shells per hour, enough for 39 shulker boxes: 7,059 shells in three runs of 30 hours each (83, 78 and 74 per hour), counted in the chests. Single hours were between 40 and 110. The player stood still.
+About 80 shells per hour: 3,182 shells in two runs of 20 hours each (78 and 81 per hour), counted in the chests. The old version gave 78, measured in the same way. Single hours were between 57 and 107. The player stood still.
 
-The chambers are empty about 29% of the time and wait for the next dawn or dusk, so 5 to 10 quiet minutes are normal. None of the three runs ended. On average 35 shulkers were in the farm, and the six waiting places were nearly always full.
+Neither run ended. The chambers are empty about 27% of the time and wait for the next opening. At night the detector doesn't change for about 8 minutes, so 10 to 15 quiet minutes are normal.
 
 ## Where to build
 
@@ -27,10 +32,10 @@ Over water, for example an ocean or a big lake, with one empty block between the
 Directions are as in the file. If you turn it, they turn with it.
 
 1. The 2 chambers. Climb a scaffolding tower beside each one and build from the bottom up: chest, 3 hoppers (the outer two point to the middle one), 3 rails in a row, a top slab at each end of the rails, floor of 3 planks, string on the planks, walls, planks as ceiling. Set the 3 carts on the rails before you close the floor. The slabs at the ends keep the carts in place.
-2. The cell in the middle: 2 trapdoors, the ladder between them, stairs and slabs around it. The 6 stairs at head height on the north and south side matter: they hide you from the waiting shulkers.
-3. The top slabs that stick out of the chambers, the 4 around the cell and the 4 single ones at the corners. They carry the lowest scaffolding layer.
-4. The waiting places, the same on the north and south side. From the middle outwards: trapdoor, plank with a trapdoor on its left and right, observer, fence gate, daylight detector. The face of the observer looks at the fence gate. Leave the detector in day mode. Put top slabs under the plank, the observer and the detector. The cells under the 3 trapdoors stay empty.
-5. The layers from the bottom up: scaffolding, one empty layer, slabs. Three times. Start each scaffolding layer on the slabs or planks that Litematica shows under it and work outwards, or it falls. Bottom slabs are placed on a scaffolding block that you take away afterwards.
+2. The cell in the middle: 2 trapdoors, the ladder between them, stairs and slabs around it. The stairs at head height on the north and south side matter: they hide you from the waiting shulkers.
+3. The top slabs that stick out of the chambers, the 4 around the cell and the 4 single ones near the corners. They carry the lowest scaffolding layer.
+4. The waiting places, the same on the north and south side. From the middle outwards: trapdoor, observer, daylight detector. The face of the observer looks at the detector. Leave the detector in day mode. Put top slabs under the observer and the detector. The cell under the trapdoor stays empty.
+5. The layers from the bottom up: scaffolding, one empty layer, slabs. The first two pairs are 27 x 15, the third only 5 x 15. Start each scaffolding layer on the slabs or planks that Litematica shows under it and work outwards, or it falls. Bottom slabs are placed on a scaffolding block that you take away afterwards.
 6. The string in the middle of the top scaffolding layer.
 7. A scaffolding tower from the water up to the lower trapdoor of the cell. It may stay.
 8. Take away all other towers.
@@ -42,17 +47,17 @@ Check the slabs (top or bottom half) and the stairs (all upside down) with Litem
 1. In an End city, place a boat directly beside a shulker. It is pulled in. An Invisibility potion helps, because shulkers shoot at you.
 2. Pull the boat with a lead to the End's exit portal and let it fall in. It arrives at the world spawn with the shulker inside. The Minecraft Wiki describes a happy ghast as the cheapest carrier: https://minecraft.wiki/w/Tutorial:Shulker_farming
 3. Bring the boat on the water under the farm, 5 to 8 blocks from the middle.
-4. Break the boat, then go into your cell. The shulker teleports up into the farm by itself, mostly within some seconds.
+4. When all boats are there, break them and go into your cell. The shulkers teleport up into the farm by themselves.
 
-Bring 2 shulkers. With two the farm started in 5 of 5 tests. With one it took off in 7 of 8, in the last one a single shulker was left after 40 minutes. The first shulkers often go to a waiting place, then nothing happens until the next dawn or dusk (up to 14 minutes). Stay in the cell for at least two full days (40 minutes) after the start.
+Bring 2 shulkers. In 8 test starts with 2 boats one died out and one still had only 5 or 6 shulkers after 40 minutes. The other 6 grew to more than 20. A third shulker makes the start safer. Stay in the cell for at least two full days (40 minutes) after the start.
 
 ## Using it
 
 Open both trapdoors. Climb the tower, jump up to the ladder and stop on it with the sneak key when your head is in the cell. Look almost straight down and close the lower trapdoor, then look at the upper one and close it too. You now stand on it. Both must be closed, or bullets hit you from below.
 
-Stay there. You need no food and no armor. In 90 hours the test player was hit once, for 3 damage (one and a half hearts), and had full health at every hourly check. If you want to leave, open both trapdoors and drop down.
+Stay there. You need no food and no armor, the test player was never hit in 40 hours. If you want to leave, open both trapdoors and drop down.
 
-Empty the 2 chests from below. One chest holds 1,728 shells, about 44 hours. When a chest is full, its hoppers and carts fill up too. After that shells are lost, but the farm keeps running.
+Empty the 2 chests from below. One chest holds 1,728 shells, more than 40 hours. When a chest is full, its hoppers and carts fill up too. After that shells are lost, but the farm keeps running.
 
 If nothing new arrives for a full day (20 minutes), wait one more. If it stays empty, bring a new shulker.
 
@@ -60,24 +65,24 @@ If nothing new arrives for a full day (20 minutes), wait one more. If it stays e
 
 Tested in a local copy of Minecraft 26.3 on Easy with a fake player and skipped time:
 
-- Three runs of 30 hours, see above.
-- Two runs of 8 hours on Hard with natural monsters, days and nights, and a player who never sleeps: 1,301 shells, about 81 per hour. No damage to the player, all 6 carts stayed, no phantoms. In one run a monster was seen once in a while within the farm's outline (kind not checked), the farm ran on.
-- Killing every shulker except the waiting ones, ten times: in nine cases at least two shulkers were shooting again after 80 to 920 seconds. In one case it took more than 40 minutes, but the farm recovered.
-- The trapdoors over a full day in sun and in thunder: they opened at dawn and dusk only, and the waiting shulkers never shot.
-- Placing every block one by one, supports before scaffolding: nothing fell.
-- Server restart, full chests for 40 minutes, 20 minutes of night with monsters around (none got in), the start with shulkers from boats under the farm at six spots, getting in and out of the cell.
+- Two runs of 20 hours, see above.
+- Killing every shulker except the store and the 2 waiting ones, twice: a chamber was taken again after 40 seconds and after 8 minutes, and the farm recovered both times. With only the 2 waiting ones left it recovered in 1 of 2 cases, so the store matters.
+- Placing every block one by one, supports before scaffolding: nothing fell, all blocks as in the file, and the farm ran afterwards.
+- The start with shulkers from boats.
+- Tested with an older, simpler farm, which has the same chambers, cell, strip and waiting places: 6 hours on Hard with natural monsters (no damage, all carts stayed), the trapdoors in sun and thunder, full chests, a server restart, getting in and out of the cell.
 
-A fast model of the shulker rules, which matched the measured rate (80 per hour), showed no end in 600 hours of this layout. That is a calculation, no promise.
+A fast model of the shulker rules, which gave 81 per hour, showed no end in 2,400 hours of this layout. That is a calculation, no promise.
 
-Not tested: building by a real player, the trip through an End city (the boat through the portal was tested for the older design), Normal, and servers with speed mods.
+The old version ran on a real server with speed mods on 30.12.2026 (18 shells in 10 minutes, 15 in the same local test). This version hasn't run on a real server yet.
+
+Not tested: building by a real player, the trip through an End city (the boat through the portal was tested for the older design), Normal.
 
 ## What failed first (in the model)
 
-- The [big shulker shell farm](big-shulker-shell-farm.md) with fewer chambers and its own restart (three shulkers behind a shut trapdoor for half a day): with 2,000 to 2,600 blocks of layers it ended after 1 to 40 hours.
-- Waiting places nearer than 9 blocks to the chambers: ended after 4 to 20 hours.
-- Opening the trapdoors at every change of the detector, about 28 times a day: about 98 shells per hour, but it ended after about 20 hours.
-- Two scaffolding layers instead of three: 1,620 blocks of layers gave 33 shells per hour.
-- Layers of 25 x 13 blocks: 300 blocks fewer, but 62 shells per hour.
+- The same two layers with a smaller strip: with 3 instead of 5 blocks width only about 55 per hour, without the strip the farm ends within an hour.
+- Layers 13 instead of 15 blocks deep: about 63 per hour.
+- Six waiting shulkers with this many openings, or a strip 9 wide: they drain the store, some runs ended.
+- Two layers of 25 x 15: about 75 per hour in the model and 120 blocks fewer. It would do as well, but with less margin.
 
 ## Materials
 
@@ -85,28 +90,27 @@ In the Litematica file:
 
 | Item | Number | Stacks |
 |---|---|---|
-| jungle slab | 1,204 | 18.8 |
-| scaffolding | 1,084 | 16.9 |
-| jungle stairs | 56 | 0.9 |
-| jungle planks | 38 | 0.6 |
-| jungle trapdoor | 8 | |
-| string | 7 | |
-| hopper | 6 | |
-| minecart with hopper | 6 | |
-| rail | 6 | |
-| chest | 2 | |
-| observer | 2 | |
-| jungle fence gate | 2 | |
-| daylight detector | 2 | |
-| ladder | 1 | |
+| jungle slab | 975 | 15.2 |
+| scaffolding | 850 | 13.3 |
+| jungle stairs | 52 | 0.8 |
+| jungle planks | 27 |  |
+| string | 7 |  |
+| minecart with hopper | 6 |  |
+| rail | 6 |  |
+| hopper | 6 |  |
+| jungle trapdoor | 4 |  |
+| observer | 2 |  |
+| chest | 2 |  |
+| daylight detector | 2 |  |
+| ladder | 1 |  |
 
-All wooden parts, with the chests for the hoppers, take about 210 jungle logs. The scaffolding takes about 1,090 bamboo and 181 string. The hoppers, carts and rails take about 96 iron ingots. The detectors and observers take 8 nether quartz, 6 glass, 4 redstone dust and 12 cobblestone.
+All wooden parts, with the chests for the hoppers, take about 170 jungle logs. The scaffolding takes about 850 bamboo and 142 string. The hoppers, carts and rails take about 96 iron ingots. The detectors and observers take 8 nether quartz, 6 glass, 4 redstone dust and 12 cobblestone.
 
 Not in the file:
 
 | Item | Number | For |
 |---|---|---|
-| shulker | 2 | the start |
+| shulker | 2 or 3 | the start |
 | boat | 1 per shulker | bringing it |
 | lead | 1 or 2 | pulling the boat |
 | scaffolding | about 128 | towers while building and the way in |

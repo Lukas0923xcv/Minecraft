@@ -13,7 +13,7 @@ There is no redstone and it runs by day and night. Size 37 x 37 blocks, 28 high,
 | Local, with speed mods | 4 hours | 5,641 | 1,410 |
 | Real server with speed mods, monsters around, 20 TPS | 10 minutes from the start | 213 | 1,278 |
 
-Single windows of 10 minutes gave 1,056 to 1,722 per hour. For comparison: the [big shulker shell farm](big-shulker-shell-farm.md) makes 330, the farm in https://youtu.be/15YdQ8AzfKc about 1,280.
+Single windows of 10 minutes gave 1,056 to 1,722 per hour. For comparison: the [big shulker shell farm](big-shulker-shell-farm.md) makes about 300, the farm in https://youtu.be/15YdQ8AzfKc about 1,280.
 
 The shooting shulkers never died out in these runs. On average 8 of the 32 places are filled.
 
