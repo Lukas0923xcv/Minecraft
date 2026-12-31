@@ -15,8 +15,6 @@ Size 27 x 17 blocks, 17 high, 1,934 blocks, 1,770 of them flat layers of slabs a
 
 If you have already built the old version, leave it as it is.
 
-**Not yet tested on a real server.** The rates here come from a local copy of the game. An older, simpler farm that works the same way gave only 8 shells in 54 minutes on a real server with speed mods, and nobody found out why. In a local copy with the same mods it was normal.
-
 ## Rate (26.3, measured locally)
 
 About 80 shells per hour: 3,182 shells in two runs of 20 hours each (78 and 81 per hour), counted in the chests. The old version gave 78, measured in the same way. Single hours were between 57 and 107. The player stood still.
@@ -73,7 +71,7 @@ Tested in a local copy of Minecraft 26.3 on Easy with a fake player and skipped 
 
 A fast model of the shulker rules, which gave 81 per hour, showed no end in 2,400 hours of this layout. That is a calculation, no promise.
 
-The old version ran on a real server with speed mods on 30.12.2026 (18 shells in 10 minutes, 15 in the same local test). This version hasn't run on a real server yet.
+The old version ran on a real server with speed mods on 30.12.2026 (18 shells in 10 minutes, 15 in the same local test). This version ran there on 31.12.2026: 84 shells in the first 71 minutes, starting with 6 shulkers. Two local runs with the same mods gave 70 and 95 in 70 minutes. It had two quiet spells of 5 and 8 minutes, when both chambers were empty and the daylight detector didn't change. That is normal. An older, simpler farm that works the same way gave only 8 shells in 54 minutes there on 30.12.2026, and nobody found out why.
 
 Not tested: building by a real player, the trip through an End city (the boat through the portal was tested for the older design), Normal.
 
