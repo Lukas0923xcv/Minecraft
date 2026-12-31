@@ -68,6 +68,8 @@ Tested on a local 26.3 server with Carpet, on Easy, with a fake player and skipp
 
 On a real server with speed mods, 30.12.2026, old version: 912 pearls after 10 minutes (chests full), the same as locally.
 
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 1,220 endermen and 912 pearls (storage full after 7 minutes) in 10 minutes, 1,206 and 912 in the same local test.
+
 Not tested: building it by hand, the shaft and tunnel, climbing the ladder, a real player clicking. For the endermite steps I replaced eating with commands. In most rate tests the endermite was placed by command.
 
 ## Materials

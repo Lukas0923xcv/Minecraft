@@ -42,7 +42,9 @@ Local 26.3 server, fake player, villagers put into the aisle by command, 31.12.2
 - Broken and replaced job blocks: 6 of 8 broken and back within 10 seconds, the villager took the job again. The other two (composter, blast furnace) didn't break within 10 seconds with an iron axe.
 - Night on Hard with husks with spears and zombies at the fence, 20 minutes each: in plains with one fence layer no damage in two runs (up to 81 and 92 husks). In a desert with one layer, two of four runs had hits, with two layers none in three runs (up to 108 husks).
 
-Not tested: a real player digging and leading the villagers, a real server, the lightning rod here.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: ten villagers put on the ground at once 5 to 7 blocks from the hall all walked into a pit of their own and had their job within a minute. They stayed there for 34 minutes, and all ten filled up an empty trade within a minute.
+
+Not tested: a real player digging and leading the villagers, the lightning rod here.
 
 # Hall with cells and a zombie
 

@@ -85,11 +85,13 @@ If you have enough bottles, you can leave the lever alone and hit every wave.
 
 ## Tested and not tested
 
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 15 raids in 34 minutes: 91 emeralds and 29 saddles, no ravager stuck. The same local test gave 78 and 28.
+
 The version of 31.12.2026, on a local 26.3 server with Carpet:
 - Hard: 7 raids with a fake player that drank real bottles, walked along the gap and clicked. None failed, no vex, full health. 6 more raids with the same tower and a faster clock.
 - With VMP on Easy: 284 raids with 558 ravagers. No ravager got stuck and 1 raid ended early.
 - The boat with two villagers into the lower room, with the lead put on by a click.
-- Not run on a real server, and Normal was not repeated.
+- Normal was not repeated.
 
 The version of 30.12.2026 (same ledge, same fall, same player's room):
 - Hard: 18 raids for the rate, none failed. 12 of them with monsters on the ground, 6 in constant night and 6 over whole days. One more run was miscounted because the test script took a wild witch for a raider, its rate isn't used.

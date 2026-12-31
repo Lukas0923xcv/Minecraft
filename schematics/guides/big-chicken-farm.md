@@ -54,7 +54,9 @@ Local copy of 26.3 with Fabric and Carpet, 31.12.2026.
 
 Older version (five hen cells): full chest, whole filling by a fake player, 300 hens, and 38 cooked chicken in the first 10 minutes on servers with speed mods.
 
-Not tested: this version on that server, a whole filling of this version from eggs, a build by a real player, several side by side.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 93 cooked chickens and 139 feathers in the first 33 minutes with 240 hens, 86 and 117 in the same local test. All 240 hens alive.
+
+Not tested: a whole filling of this version from eggs, a build by a real player, several side by side.
 
 ## Materials
 
