@@ -25,7 +25,9 @@ The lowest layer of the whole farm is in the ground. The rest stands on flat, so
 
 Work from scaffolding in the 2 wide gaps between the beams. From there you reach the beams on both sides and don't touch a cactus.
 
-Use fences for the beams, not planks. On planks the pieces lie beside the cacti and are lost. With plank beams only about half as many pieces arrived.
+Iron bars work as well as fences, with the same rate in a direct test (31.12.2026). 764 bars cost 287 iron instead of 319 logs, handy if you have the iron farm.
+
+Use fences or bars for the beams, not planks. On planks the pieces lie beside the cacti and are lost. With plank beams only about half as many pieces arrived.
 
 Fewer than 200 cacti: plant what you have and add the ones from the chest later. An empty place does no harm.
 
@@ -51,7 +53,9 @@ Local copy of 26.3 with Fabric and Carpet.
 - Player 105 blocks away: same rate.
 - 3 to 4 ms per tick for the whole test server.
 
-Not tested: servers with speed mods, a complete build by a real player, and more than 9 floors.
+On a real server with speed mods, 30.12.2026: 230 cactus in the first 51 minutes, 206 to 230 in the same local test.
+
+Not tested: a complete build by a real player, and more than 9 floors.
 
 ## Materials
 
