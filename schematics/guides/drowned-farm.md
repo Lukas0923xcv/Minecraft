@@ -4,6 +4,10 @@ A dark tank of falling water above a river. Drowned spawn in the water. Turtle e
 
 Size 20 x 18 blocks, 134 high. 4,104 blocks, almost all cobblestone. One player, who clicks. Building effort: 3 of 5. The shapes are simple, the height and the four walls take the time.
 
+If your river is at least 16 deep and the land is flat, build the [simple drowned farm](simple-drowned-farm.md) instead: 582 blocks and more drowned. This farm is for shallow rivers and hills.
+
+The double chest in the files was wrong until 31.12.2026 (it pasted as two single ones) and is fixed.
+
 ## Rate (26.3, measured locally, sword with Looting III)
 
 About 350 drowned per hour. Per hour that gives:
@@ -79,6 +83,8 @@ Tested on a local 26.3 server with Carpet, a fake player and skipped time, over 
 - The player stayed at full health in all runs. 2 to 4 ms per tick for the test server.
 
 Not tested: a real player building it, building while drowned are in the tank, the farm turned by 90 or 180 degrees (nothing in it depends on the direction), more than an hour without a break, a sword without Looting, and servers with speed mods.
+
+Tried on 31.12.2026 to save the walls: a free curtain of falling water with 803 blocks (1,054 with a roof), above a river 8 deep, 20 minutes with day and night. It gave 195 drowned per hour (231 with the roof), this farm gave 294 at the same place. By day almost nothing spawns without walls, because the light comes in from the sides. So the walls stay.
 
 What failed first: a villager as bait hardly moved the drowned. One egg at the bottom lost about half of them, because they vanish after 30 to 60 seconds without a player near. Eggs every 7 blocks fixed that. With the lowest layer at river level one place gave only 104 per hour at night.
 

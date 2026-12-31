@@ -2,26 +2,32 @@
 
 Witches spawn on three dark floors in the place of a swamp hut. Every 22 seconds water comes out of a column in the middle of each floor for 5 seconds and pushes them over the edge on all four sides. They fall into one ring trench, which takes them to a cell with 24 minecarts, where they are crushed. You stand 122 blocks above. No clicking.
 
-It gives about twice as much as the [witch farm](witch-farm.md). Size 17 x 138 x 17 blocks, 13 of them below the ground, 11 high without the scaffolding. 1,306 blocks (the [witch farm](witch-farm.md): 947), 122 of them scaffolding. One player. Building effort: 3 of 5. There is less redstone than in the [witch farm](witch-farm.md): 5 dust, 3 observers and one clock.
+It gives about 65% more than the [witch farm](witch-farm.md), its small version with two floors. Size 17 x 138 x 17 blocks, 13 of them below the ground, 11 high without the scaffolding. 1,290 blocks (the [witch farm](witch-farm.md): 954), 122 of them scaffolding. One player. Building effort: 3 of 5. Little redstone: 5 dust, 3 observers and one clock.
+
+Changed on 31.12.2026: only 3 of the 8 wall rows are stairs now, the other 5 are planks (120 stairs instead of 320), and the four corners of the roof are gone. The rate stayed at 95% or more.
 
 ## Rate (26.3, measured locally, in the chests)
 
 Redstone per hour, each number from one hour of skipped time with torches on the dry land. Differences of about 5% are chance.
 
-| Place | Day | Night | The [witch farm](witch-farm.md) there (day / night) |
+| Place | Version | Day | Night |
 |---|---|---|---|
-| Hut 1, water on one side, land on the other | 3,930 | 4,000 | 2,200 / 2,470 |
-| Hut 2, mostly water | 4,370 | 4,020 | 2,030 / 2,050 |
-| Hut 3 (turned file), more and higher land | 3,840 | 3,620 | 1,680 / 1,770 |
+| Hut 1, water on one side, land on the other | new | 3,970 | 4,390 |
+| Hut 1 | old, 200 stairs more | 4,180 (same day), 3,930 | 4,000 |
+| Hut 2, mostly water | old | 4,370 | 4,020 |
+| Hut 3 (turned file), more and higher land | new | 3,650 | not measured |
+| Hut 3 | old | 3,840 | 3,620 |
+
+The [witch farm](witch-farm.md), the small version with two floors, gives 2,300 to 2,550.
 
 Per 1,000 redstone you also get about 100 sticks and 50 each of glowstone dust, sugar, spider eyes, glass bottles and gunpowder. No XP.
 
-## Why it is faster than the [witch farm](witch-farm.md)
+## Why it is faster than the first witch farm
 
-- Witches count as raiders, and the game ages them three times as fast as other monsters. When you are more than 32 blocks away they start to vanish after 10 seconds, other monsters only after 30. The [witch farm](witch-farm.md) flushes every 23 seconds with a long way through the water, so more than half of its witches vanish. Here no witch has more than 5 blocks to the edge.
+- Witches count as raiders, and the game ages them three times as fast as other monsters. When you are more than 32 blocks away they start to vanish after 10 seconds, other monsters only after 30. The first witch farm flushed every 23 seconds with a long way through the water, so more than half of its witches vanished. Here no witch has more than 5 blocks to the edge.
 - Open fence gates at the edges hold the water but let witches through. The water spreads over the whole floor from the middle, and one spot per floor is enough.
 - Magma under the trench hurts the witches a little. That resets their age, so fewer vanish on the way. It gives about 10% more.
-- The roof is 2 blocks wider than the walls, and the walls are stairs instead of full blocks. Both give the game more places to start a spawn. Measured with a roof 5 blocks wider: 960 instead of 710 witches per hour. 2 blocks give most of that.
+- The roof is 2 blocks wider than the walls, and the walls have stairs at the height of the witches' feet instead of full blocks. Both give the game more places to start a spawn. The other wall rows make no difference, so they are planks. Measured with a roof 5 blocks wider: 960 instead of 710 witches per hour. 2 blocks give most of that.
 
 The limit is now the hut itself: its area has room for three floors only. By calculation at most about 1,100 witches per hour can spawn there, and this farm delivers 600 to 730 of them.
 
@@ -39,7 +45,7 @@ The hut's porch and long side show which one you have. The lowest floor of the f
 
 A good hut has mostly water around it. Dry land near it is where other monsters spawn at night, and they take the places of the witches. The table with the distances is in the how-to of the [witch farm](witch-farm.md).
 
-If you already have the [witch farm](witch-farm.md): only its minecarts, chests, clock parts, scaffolding and wood can be used again. The trench, the floors' edges, the walls and the water are different, so tear it down first.
+If you already built the [witch farm](witch-farm.md) from its new file (since 31.12.2026), it has the same trench, cell, floors and clock, one floor less and no wide roof. Take off the roof and the clock, add the third floor with its walls, then the roof and the clock again. The version of the [witch farm](witch-farm.md) before that is different, tear it down first.
 
 ## Building order
 
@@ -69,7 +75,7 @@ The water flows from the north-west corner both ways and drops one block at each
 5. Magma as the bottom of the trench, as the file shows. Sneak when you walk on it.
 6. The three floors with the column in the middle. In each floor, from bottom to top: a dispenser facing east, a dispenser facing west, an observer that looks up (its red dot points down). The three parts repeat three times, and the last observer lies in the roof.
 7. Fence gates around all three floors, level with your feet, over the trench. Then open every one of them. A closed gate blocks the way.
-8. Walls: stairs upside down, with the full side outwards. Stand inside, look at the wall and click the upper half. The four corners are planks. Then the roof of slabs, 2 blocks wider than the walls. No light may come in.
+8. Walls, 8 rows high. The rows at the height of the fence gates (the 1st, 4th and 7th from below) are stairs upside down, with the full side outwards: stand inside, look at the wall and click the upper half. The other five rows and the four corners are planks. Then the roof of slabs, 2 blocks wider than the walls, without the four corners. No light may come in.
 9. The clock on the roof. Check the directions of the comparators and the repeater in the file. Don't put items in yet.
 10. One water bucket into each of the 6 dispensers, and one bucket of water in the north-west corner of the trench. This single source feeds the whole ring.
 11. Only now put 28 items into the hopper next to the first comparator (the western one of the two). The water comes at once, and from then on it is on for about 5 seconds and off for about 17. In this order the water always has the right phase. If one dispenser does the opposite of the others, take its bucket out and put it back while the other dispensers hold theirs.
@@ -87,7 +93,7 @@ The four double chests are full after about 2 and a half hours. After that new i
 
 ## Tested and not tested
 
-Tested on a local 26.3 server with Carpet, with a fake player and skipped time: at three natural swamp huts in normal worlds by day and by night, one hour each, and in the flat world. The night runs used the finished files. Also a server restart, full chests and emptying them, placing the minecarts with the dispenser, and starting the clock in the order above. The player stayed at full health. 4 to 5 ms per tick for the whole test server.
+Tested on a local 26.3 server with Carpet, with a fake player and skipped time: at three natural swamp huts in normal worlds by day and by night, one hour each, and in the flat world. The new files ran at hut 1 by day and night and at hut 3 by day. In the old version also a server restart, full chests and emptying them, placing the minecarts with the dispenser, and starting the clock in the order above. The player stayed at full health. 4 to 5 ms per tick for the whole test server.
 
 In the day runs one more trench block was magma (the one where you stand in step 4), which makes no real difference. The walls and the wider roof were compared by calculation, only a wider roof was also measured.
 
@@ -99,9 +105,9 @@ What failed first: water from the middle without fence gates ran to the nearest 
 
 | Item | Count |
 |---|---|
-| Jungle stairs | 320 (5 stacks) |
-| Jungle slabs | 247 (3.9 stacks) |
-| Jungle planks | 236 (3.7 stacks), 63 of them are the floor in the ground |
+| Jungle planks | 436 (6.8 stacks), 63 of them are the floor in the ground |
+| Jungle slabs | 231 (3.6 stacks) |
+| Jungle stairs | 120 (1.9 stacks) |
 | Cobblestone | 187 (2.9 stacks), less where the ground is solid |
 | Scaffolding | 122 |
 | Jungle fence gates | 96 |
@@ -126,6 +132,6 @@ What failed first: water from the middle without fence gates ran to the nearest 
 | Any cheap item that stacks to 64 | 28, for the clock |
 | Lightning rod | 1 (not in the Litematica file) |
 
-All the wood is about 1,340 planks: 480 for the stairs, 124 for the slabs, 236 as planks, 384 for the fence gates and 112 for chests and hoppers. That is roughly 335 logs.
+All the wood is about 1,230 planks: 436 as planks, 180 for the stairs, 116 for the slabs, 384 for the fence gates and 112 for chests and hoppers. That is roughly 310 logs.
 
 The buckets, minecarts and hoppers take 181 iron.
