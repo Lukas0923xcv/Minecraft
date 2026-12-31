@@ -19,11 +19,11 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
-| Mob farm | 900 gunpowder, 770 arrows, 720 bones | medium | 21 x 74 x 21 | waits | [File](mob-farm_900-gunpowder-770-arrows-720-bones-per-hour_medium.litematic), [guide](guides/mob-farm.md) |
-| Simple mob farm | 1,560 gunpowder, 1,510 arrows, 1,550 bones, 780 string, needs an ocean | medium | 31 x 135 x 22 | waits | [File](simple-mob-farm_7000-mob-drops-per-hour_medium.litematic), [guide](guides/simple-mob-farm.md) |
-| Big mob farm | 2,720 gunpowder, 2,700 arrows, 2,700 bones, 1,070 string, needs an ocean | hard | 31 x 135 x 22 | waits | [File](big-mob-farm_11800-mob-drops-per-hour_hard.litematic), [guide](guides/big-mob-farm.md) |
+| Mob farm | 790 gunpowder, 740 arrows, 750 bones | medium | 24 x 71 x 25 | waits | [File](mob-farm_790-gunpowder-740-arrows-750-bones-per-hour_medium.litematic), [guide](guides/mob-farm.md) |
+| Simple mob farm | 1,660 gunpowder, 1,570 arrows, 1,600 bones, 740 string, needs an ocean | medium | 29 x 135 x 20 | waits | [File](simple-mob-farm_7100-mob-drops-per-hour_medium.litematic), [guide](guides/simple-mob-farm.md) |
+| Big mob farm | 2,500 gunpowder, 2,450 arrows, 2,460 bones, 1,060 string, needs an ocean | hard | 31 x 135 x 22 | waits | [File](big-mob-farm_10600-mob-drops-per-hour_hard.litematic), [guide](guides/big-mob-farm.md) |
 | Creeper | about 14,000 gunpowder (calculated), high above an ocean | medium | 24 x 140 x 19 | hits | [File](creeper-farm_14000-gunpowder-per-hour_medium.litematic), [guide](guides/creeper-farm.md) |
-| Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | hits | [File](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic), [guide](guides/enderman-farm.md) |
+| Enderman | 35,000 XP and 3,200 ender pearls | easy | 42 x 5 x 14 | hits | [File](enderman-farm_35000-xp-and-3200-pearls-per-hour_easy.litematic), [guide](guides/enderman-farm.md) |
 | Blaze | 860 blaze rods and 4,300 XP | medium | 9 x 15 x 9 | hits | [File](blaze-farm_860-blaze-rods-per-hour_medium.litematic), [guide](guides/blaze-farm.md) |
 | Witch | 2,300 to 2,550 redstone, needs a swamp hut | medium | 17 x 134 x 13 | waits | [File](witch-farm_2300-to-2550-redstone-per-hour_medium.litematic), [guide](guides/witch-farm.md) |
 | Big witch | 3,650 to 4,390 redstone, needs a swamp hut | medium | 17 x 138 x 17 | waits | [File](big-witch-farm_3600-to-4400-redstone-per-hour_medium.litematic), [guide](guides/big-witch-farm.md) |

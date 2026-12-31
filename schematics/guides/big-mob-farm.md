@@ -1,8 +1,10 @@
 # Big mob farm
 
-Ten equal dark floors just above an ocean. Every 17 seconds dispensers pour water over all floors for about 3 seconds. It pushes the mobs through a slit of open fence gates, 2 blocks wide, and they fall 32 to 59 blocks onto hoppers. You stand on a tall scaffolding above the farm and do nothing. No clicking and no mobs to bring.
+Eight equal dark floors just above an ocean. Every 17 seconds dispensers pour water over all floors for about 3 seconds. It pushes the mobs through a slit of open fence gates, 2 blocks wide, and they fall 32 to 53 blocks onto hoppers. You stand on a tall scaffolding above the farm and do nothing. No clicking and no mobs to bring.
 
-Size 31 x 135 x 22 blocks, 6,343 blocks, 4,656 of them cobblestone. One player, who only has to be there. Building effort: 4 of 5. The floors are all the same and the redstone is small, but there are many blocks, 60 dispensers, and you work high up.
+Size 31 x 135 x 22 blocks, 4,783 blocks, 3,240 of them cobblestone. One player, who only has to be there. Building effort: 4 of 5. The floors are all the same and the redstone is small, but there are many blocks, 48 dispensers, and you work high up.
+
+Changed on 31.12.2026: 8 floors instead of 10, and no wall blocks beside the floors. That saves 1,560 blocks, 12 dispensers and 12 observers and keeps 91% of the rate. If you have built the version with 10 floors, leave it.
 
 The roof sticks out 4 blocks on all sides. These eaves are what makes the farm fast: the game starts each try to spawn a group in a random column, at a random height up to the highest block there, and then walks a few blocks sideways. Without a roof over the sea beside the farm, tries that start there can never reach the floors.
 
@@ -10,17 +12,17 @@ The roof sticks out 4 blocks on all sides. These eaves are what makes the farm f
 
 | Item | Big farm, per hour | The [mob farm](mob-farm.md), per hour |
 |---|---|---|
-| gunpowder | about 2,720 | 900 |
-| arrows | about 2,700 | 770 |
-| bones | about 2,700 (8,100 bone meal) | 720 |
-| rotten flesh | about 2,600 | 820 |
-| string | about 1,070 | none |
+| gunpowder | about 2,500 | 790 |
+| arrows | about 2,450 | 740 |
+| bones | about 2,460 (7,380 bone meal) | 750 |
+| rotten flesh | about 2,130 | 720 |
+| string | about 1,060 | none |
 
-That is the mean of two ocean worlds over a full day and night each, about 11,790 items per hour against 3,150. Bows, armour and other single items come on top, up to about 240 per hour. They take many slots, so the ten double chests hold about 1.6 hours (calculated). No XP.
+That is the mean of two ocean worlds over a full day and night each, about 10,600 items per hour. The version with 10 floors gave 11,590 in the same test on the same day. Bows, armour and other single items come on top, up to about 240 per hour. They take many slots, so the ten double chests hold about 1.8 hours (calculated). No XP.
 
-The version before this one had no eaves and gave 8,790 and 9,080 in the same two oceans. The first version also hung 30 blocks higher and gave 7,940 and 8,060. The game picks a random height between the bottom of the world and the roof for each try to spawn a mob, so a lower roof gives more mobs. If you have built it at the old height, leave it there and only add the eaves (below). That was not measured at the old height.
+The version without eaves gave 8,790 and 9,080 in the same two oceans. The first version also hung 30 blocks higher and gave 7,940 and 8,060. The game picks a random height between the bottom of the world and the roof for each try to spawn a mob, so a lower roof gives more mobs. If you have built it at the old height, leave it there and only add the eaves (below). That was not measured at the old height.
 
-If about 700 bones and arrows per hour are enough for you, build the [mob farm](mob-farm.md). It has 2,397 blocks, no water and no redstone. A second small mob farm would not help, because one player gets only one monster limit of 70.
+If about 700 bones and arrows per hour are enough for you, build the [mob farm](mob-farm.md). It has 1,815 blocks, no water and no redstone. A second small mob farm would not help, because one player gets only one monster limit of 70.
 
 ## Where to build
 
@@ -36,9 +38,10 @@ Keep these three rules in mind. All fence gates stay closed until the end, so yo
 2. Storage: five levels of two double chests, two hoppers pointing down between the levels.
 3. Chest room around the chests, up to the hopper floor: cobblestone walls on all four sides, also directly behind the chests, 4 cobblestone under the chests, bottom slabs at Y 62 as floor, slabs on top of the walls and a wooden door on the west side. At night drowned come to the chests. Without the room they killed the player there, and their tridents fly through every gap, also between two chests. The slabs on the walls are needed too: without them zombies spawned up there and hit the player on the scaffolding. Keep the door closed. Between the hopper floor and the room stands a glass wall, 6 wide and 2 high, partly on top of the highest chests. It must be glass or another block that lets chests open. Some zombies on Hard have up to 100 health and survive the fall. Without the glass they walked over the chests and hit the player.
 4. Hopper floor, 4 x 21. The two middle rows point along the row to the chests, the outer rows point to the middle rows. Sneak and click on the hopper it should point to.
-5. First floor, 32 blocks above the hoppers. [`big-mob-farm-one-floor`](../parts/big-mob-farm-one-floor.litematic) has one floor alone, you need 10, directly on top of each other. Each floor has:
+5. First floor, 32 blocks above the hoppers. [`big-mob-farm-one-floor`](../parts/big-mob-farm-one-floor.litematic) has one floor alone, you need 8, directly on top of each other. Each floor has:
    - the floor, with two rows of fence gates in the middle
-   - the outer wall, 3 high, with 6 dispensers that face inwards, one block above the floor
+   - the outer wall, 2 high, above the floor's edge line, with 6 dispensers that face inwards in its lower row
+   - beside the floor itself there is no wall block, only 2 at each end of the slit. The gap doesn't let light in. Start each wall row at a redstone column or at the slit's end and go sideways from there
    - behind each dispenser an observer whose face looks away from the farm
    - behind the observers a column of cobblestone walls between two cobblestone columns.
 6. The columns of cobblestone walls must go through from the lowest floor to the roof without a gap, and nothing else may touch them at the sides. A block beside a column stops its signal there.
@@ -47,7 +50,7 @@ Keep these three rules in mind. All fence gates stay closed until the end, so yo
 9. The 6 trapdoors: click on the side of the top wall block of each column, on the side towards the farm. They stay closed.
 10. The clock on the roof: check the directions of the comparators and pistons in the file. The two single pieces of dust next to the pistons must be crosses, not dots.
    Then lay the 6 slabs one layer higher, over the pistons, the redstone block and the two outer blocks, as in the file. Leave the hoppers open. Without these slabs skeletons spawn on the clock at night and shoot you off the scaffolding.
-11. Upper scaffolding, 60 high, with the small shelter at the top. The shelter keeps phantoms away.
+11. Upper scaffolding, 66 high, with the small shelter at the top. The shelter keeps phantoms away.
 12. Go through all floors: put one water bucket into each dispenser and open all fence gates. Stand on the floor beside the gates, not on them. Take the torches out and close the door from outside.
 13. Put 22 equal items that stack only to 16 (eggs, snowballs or signs) into the hopper of the clock beside the redstone block, first 16, then 6 right after. The redstone block starts to move back and forth. Items that stack to 64 don't work in this clock.
 14. Look from the last open door: the water must be on for about 3 seconds and off for about 13. Then close this door too.
@@ -78,7 +81,14 @@ With the new clock the big farm gives another 10% or so. It is optional. Move th
 
 ## Tested and not tested
 
-Tested on a local 26.3 server with Carpet, with an idle fake player and skipped time, on Hard if nothing else is said. The present farm, 31.12.2026:
+Tested on a local 26.3 server with Carpet, with an idle fake player and skipped time, on Hard if nothing else is said. The present farm with 8 floors, 31.12.2026:
+- Two ocean worlds, 24 minutes each, day and night: 10,560 and 10,637 items per hour of the five kinds. Beside it the version with 10 floors: 11,105 and 12,067.
+- The final file, 8 minutes from dusk on: 10,597. After a server restart 10,830 in 4 minutes. Storage full for 6 minutes, then emptied: 9,660 in the 4 minutes after it. 5 minutes at the chests: no damage. No block was damaged and no scaffolding fell.
+- 5 zombies with 100 health on the hopper floor, player beside it at night for 3 minutes: no damage. At the chests with 8 more drowned, 4 minutes at night: no damage.
+- The climb with real key presses at night, 3 minutes of waiting and the way down: 42 seconds, no damage.
+- The redstone with every block set singly from bottom to top, 3 floors: all dispensers in step.
+
+The version with 10 floors and eaves, 31.12.2026:
 - Two ocean worlds, 24 minutes each, day and night: 11,630 and 11,955 items per hour of the five kinds. These runs, and the ones after a restart and with full storage, were made before the glass was added.
 - The final file with the glass, 8 minutes from dusk on: 12,525.
 - After a server restart 11,325 in 4 minutes. Storage full for 6 minutes, then emptied: 11,010 in the 4 minutes after it.
@@ -104,7 +114,7 @@ Tested at the old height, 30 blocks higher:
 - 5 minutes at the chests in survival with the farm running, by day: no damage. No block was damaged by creepers.
 - 4 to 9 ms per tick for the test server.
 
-Not tested: building by a real player, more than 24 minutes without a break, and the new version on servers with speed mods or on Easy and Normal.
+Not tested: building by a real player, more than 24 minutes without a break, and the versions with eaves on servers with speed mods or on Easy and Normal.
 
 The version without eaves with the mods of a real server on 30.12.2026, on Easy with simulation distance 6 as there:
 - On the server itself, at normal speed, 9 min 45 s: 6,745 items per hour, 2.5 ms per tick. The world there is flat desert without an ocean, so this number is only comparable with a flat desert. A local copy of the same place gave 5,970 with the mods and 6,075 without.
@@ -112,6 +122,9 @@ The version without eaves with the mods of a real server on 30.12.2026, on Easy 
 The mods don't slow the farm down. The differences are within the normal spread.
 
 What failed first:
+- 7 floors: 9,890 and 9,960 per hour (86%).
+- Upside-down stairs instead of full blocks at foot level in the walls: about 7% more with few floors. They only keep light out when the full side points inwards, so they have to be placed from outside. Not worth it.
+- Only 2 hopper rows under the slit: up to a quarter of the items was lost in one of two oceans.
 - Only a faster flush without eaves: about 8,100 to 8,700, no better than before. Few mobs vanish before a flush here (4 to 9%), and water on the floors stops new ones.
 - A flush every 12 seconds with eaves: about 11,700 in 8 minutes, no better than every 17.
 - Upside-down stairs instead of full blocks in the walls: by calculation 14% more, measured nothing, because the monster limit of 70 is nearly reached.
@@ -121,42 +134,42 @@ What failed first:
 
 ## Materials
 
-In the file [`big-mob-farm_11800-mob-drops-per-hour_hard`](../big-mob-farm_11800-mob-drops-per-hour_hard.litematic):
+In the file [`big-mob-farm_10600-mob-drops-per-hour_hard`](../big-mob-farm_10600-mob-drops-per-hour_hard.litematic):
 
 | Item | Number | Stacks |
 |---|---|---|
-| cobblestone | 4656 | 72.8 |
-| jungle fence gate | 420 | 6.6 |
+| cobblestone | 3240 | 50.6 |
+| jungle fence gate | 336 | 5.2 |
 | cobblestone slab | 620 | 9.7 |
-| cobblestone wall | 192 | 3 |
+| cobblestone wall | 156 | 2.4 |
 | scaffolding | 131 | 2.0 |
 | hopper | 94 | 1.5 |
-| dispenser | 60 |  |
-| observer | 60 |  |
-| redstone dust | 52 |  |
-| chest | 20 |  |
-| glass | 24 |  |
-| jungle trapdoor | 6 |  |
-| jungle door | 1 |  |
-| comparator | 2 |  |
-| sticky piston | 2 |  |
-| repeater | 1 |  |
-| redstone block | 1 |  |
+| dispenser | 48 | |
+| observer | 48 | |
+| redstone dust | 52 | |
+| chest | 20 | |
+| glass | 24 | |
+| jungle trapdoor | 6 | |
+| jungle door | 1 | |
+| comparator | 2 | |
+| sticky piston | 2 | |
+| repeater | 1 | |
+| redstone block | 1 | |
 
-One floor alone, you need 10: 444 cobblestone, 42 fence gates, 18 cobblestone walls, 6 dispensers, 6 observers.
+One floor alone, you need 8: 378 cobblestone, 42 fence gates, 18 cobblestone walls, 6 dispensers, 6 observers.
 
 Not in the file:
 
 | Item | Number | For |
 |---|---|---|
-| water bucket | 60 | one in each dispenser |
+| water bucket | 48 | one in each dispenser |
 | eggs, snowballs or signs | 22 | clock, all of one kind |
 | scaffolding | the depth of the water | from the sea floor up to the file's lowest layer |
 | torch | about 40 | light while you build, removed at the end |
 
 What the larger items need:
-- Cobblestone in total about 5,950 (93 stacks): blocks, slabs, walls, dispensers and observers. The [stone farm](cobblestone-stone-farm.md) makes that in about 40 minutes.
-- Fence gates: 1,680 planks (420 logs). Hoppers and chests: 912 planks (228 logs). Any wood works, every fence gate has the same shape.
-- Iron: 470 ingots for the hoppers, 180 for the buckets, 2 for the pistons.
-- Dispensers: 60 bows (180 string, 180 sticks) and 60 redstone dust.
-- Observers: 60 quartz and 120 redstone dust.
+- Cobblestone in total about 4,330 (68 stacks): blocks, slabs, walls, dispensers and observers. The [stone farm](cobblestone-stone-farm.md) makes that in about 30 minutes.
+- Fence gates: 1,344 planks (336 logs). Hoppers and chests: 912 planks (228 logs). Any wood works, every fence gate has the same shape.
+- Iron: 470 ingots for the hoppers, 144 for the buckets, 2 for the pistons.
+- Dispensers: 48 bows (144 string, 144 sticks) and 48 redstone dust.
+- Observers: 48 quartz and 96 redstone dust.
