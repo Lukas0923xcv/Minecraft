@@ -2,18 +2,29 @@
 
 The easy version of the [big guardian farm](big-guardian-farm.md). Guardians spawn in the natural sea above an ocean monument. Soul sand under the water makes two rows of bubble columns that throw them out of the sea, and they land on soul campfires with hoppers below. You stand 123 blocks above the sea. No clicking, no redstone, nothing to drain, and the monument stays full of water.
 
-Size 33 x 15 blocks, plus the scaffolding. 410 blocks and 128 for the waiting spot. Only the 60 soul sand lie deep in the water, everything else is at the surface or above it. One player. Building effort: 3 of 5, mostly because of the monument (elder guardians, being shot at).
+Size 29 x 15 blocks, plus the scaffolding. 362 blocks and 128 for the waiting spot. Only the 52 soul sand lie deep in the water, everything else is at the surface or above it. One player. Building effort: 3 of 5, mostly because of the monument (elder guardians, being shot at).
+
+Changed on 31.12.2026: 26 long instead of 30, with 48 fewer blocks and 4 fewer buckets. At two monuments that gave 94% and 102% of the longer one. The double chests in the files were also wrong (they pasted as single ones) and are fixed.
 
 | Farm | Shards per hour | Blocks without scaffolding | Leaves placed under water |
 |---|---|---|---|
-| This one | about 3,800 | 410 | 0 |
+| This one | about 3,700 | 362 | 0 |
 | This one, small | about 2,800 | 290 | 0 |
 | An older, small farm | 1,770 to 2,140 | about 630 | 618 |
-| The [big guardian farm](big-guardian-farm.md), short | 6,840 | about 1,230 | 1,157 |
+| The [big guardian farm](big-guardian-farm.md), short | about 6,200 | about 1,010 | 941 |
 
 Build the [big guardian farm](big-guardian-farm.md) only if you need more than about 4,000 shards per hour.
 
 ## Rate (26.3, measured locally, in the chests)
+
+New length against the old one, at the same place, 16 minutes each:
+
+| Where and when | 26 long | 30 long | 22 long |
+|---|---|---|---|
+| Monument 1, day | 3,670 | 3,890 | 3,110 |
+| Monument 2, night | 6,110 | 6,000 | not measured |
+
+The next table is from the old length of 30, except the small version.
 
 | Where and when | Shards per hour | Crystals per hour | Raw cod per hour |
 |---|---|---|---|
@@ -29,8 +40,8 @@ Single runs of 3 to 4 minutes ranged from 3,060 to 5,940. The one night run gave
 
 ## Files
 
-- [`simple-guardian-farm_3800-prismarine-shards-per-hour_medium`](../simple-guardian-farm_3800-prismarine-shards-per-hour_medium.litematic): the farm with the scaffolding.
-- [`simple-guardian-farm-water`](../parts/simple-guardian-farm-water.litematic): the 36 spots where you empty a water bucket.
+- [`simple-guardian-farm_3700-prismarine-shards-per-hour_medium`](../simple-guardian-farm_3700-prismarine-shards-per-hour_medium.litematic): the farm with the scaffolding.
+- [`simple-guardian-farm-water`](../parts/simple-guardian-farm-water.litematic): the 32 spots where you empty a water bucket.
 - [`simple-guardian-farm-small`](../parts/simple-guardian-farm-small.litematic) and [`simple-guardian-farm-small-water`](../parts/simple-guardian-farm-small-water.litematic): the same, 20 long.
 
 ## Where to build
@@ -98,11 +109,13 @@ The chests hold about 3 hours (calculated). They are at the surface at both ends
 
 ## Tested and not tested
 
-Tested on a local 26.3 server with Carpet, a fake player and skipped time, above four natural monuments in two worlds: day and night, a server restart, full chests and emptying them, the farm turned by 90 degrees, 21 minutes without a break. The farm was placed by commands. The water was placed only at the 36 bucket spots and spread by itself. All campfires still burned after every run, and the waiting player stayed at full health. About 5 to 13 ms per tick for the whole test server. A fake player also placed one of each critical part by hand: a water bucket against the planks, a soul campfire on a hopper, soul sand under water next to a bubble column, and it opened a chest below the leaves.
+Tested on a local 26.3 server with Carpet, a fake player and skipped time, above four natural monuments in two worlds with the old length of 30: day and night, a server restart, full chests and emptying them, the farm turned by 90 degrees, 21 minutes without a break. The farm was placed by commands. The new length ran by day and night, after a restart and after full chests (3,900 in 8 minutes). The water was placed only at the bucket spots and spread by itself. All campfires still burned after every run, and the waiting player stayed at full health. About 5 to 13 ms per tick for the whole test server. A fake player also placed one of each critical part by hand: a water bucket against the planks, a soul campfire on a hopper, soul sand under water next to a bubble column, and it opened a chest below the leaves.
 
 Building under attack: a fake player placed 8 blocks of the farm's length by hand on Hard with about 40 guardians around: 16 soul sand, 24 hoppers, 24 campfires and 8 buckets of water. Invisible it took no damage and every click worked. Without potion and armor it took 189 points of damage, died twice (it was healed between the steps), and was pushed away so that 5 clicks had to be repeated. The walls and the first part of the farm were placed by command.
 
-Not tested: a real player building all of it, killing the elder guardians, thunderstorms, more than 21 minutes without a break, and servers with speed mods.
+Not tested: a real player building all of it, killing the elder guardians, thunderstorms, and more than 21 minutes without a break.
+
+Tested with the mods of a real server on 30.12.2026, on a local copy at monument 1, on Easy with simulation distance 6, 20 minutes of skipped time each: 3,672 shards per hour with the mods, 3,549 without. On the server itself it can't be tested, because its flat world has no ocean monument.
 
 ## What was tried
 
@@ -122,18 +135,18 @@ Shards per hour at monument 1. The first five ran 21 minutes each:
 
 ## Materials
 
-| Item | Main farm (30 long) | Small version (20 long) |
+| Item | Main farm (26 long) | Small version (20 long) |
 |---|---|---|
 | Scaffolding | 120 | 120 |
-| Hoppers | 90 | 60 |
-| Soul campfires | 90 | 60 |
-| Jungle leaves (cut with shears) | 87 | 67 |
-| Jungle planks | 71 | 51 |
-| Soul sand | 60 | 40 |
+| Hoppers | 78 | 60 |
+| Soul campfires | 78 | 60 |
+| Jungle leaves (cut with shears) | 79 | 67 |
+| Jungle planks | 63 | 51 |
+| Soul sand | 52 | 40 |
 | Chests | 12 | 12 |
 | Glass | 8 | 8 |
-| Water buckets | 2, filled again from the sea (36 placements) | 2 (26 placements) |
+| Water buckets | 2, filled again from the sea (32 placements) | 2 (26 placements) |
 
-90 hoppers need 450 iron. 90 soul campfires need 90 soul sand or soul soil, 270 logs and 270 sticks. Take about 10 blocks of dirt for temporary supports, you get them back.
+78 hoppers need 390 iron. 78 soul campfires need 78 soul sand or soul soil, 234 logs and 234 sticks. Take about 10 blocks of dirt for temporary supports, you get them back.
 
 For the work in the water: armor, food, a few potions of water breathing, and a shovel or hoe for kelp and seagrass.
