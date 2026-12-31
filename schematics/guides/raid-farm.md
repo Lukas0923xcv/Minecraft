@@ -2,7 +2,7 @@
 
 You stand in a small glass cell 108 blocks up and drink an ominous bottle. Every wave of the raid appears on a platform of 2 blocks next to you. Two pistons push the raiders off, they fall and die on hoppers at the ground. No clicking, no fighting. You drink one bottle per raid, about every 3 minutes.
 
-Size 14 x 113 x 7 blocks (113 high), 296 blocks, 109 of them scaffolding. One player, 2 villagers. Building effort: 3 of 5. Little to place, but the work at the top is high up.
+Size 14 x 114 x 7 blocks (114 high), 304 blocks, 109 of them scaffolding. One player, 2 villagers. Building effort: 3 of 5. Little to place, but the work at the top is high up.
 
 ## Rate (26.3, measured locally, in the chests)
 
@@ -30,8 +30,9 @@ The farm gives some back, but on Hard only about 5 per 10 raids, on Normal about
 - A glass wall on the east side under and beside the pistons, so fewer raiders drift past the hoppers. That made a smaller floor possible: 48 hoppers instead of 63.
 - The shaft is narrower, the villager room is 2 high and made of glass.
 - The clock has 1 observer and 1 repeater, no torch, and stands on glass.
+- Added in the afternoon: a glass wall on top of the two pistons, 3 high, with the glass beside it raised to the same height (10 glass instead of 2 slabs). Without it a ravager stepped onto the pistons in most raids on a server with the mod VMP (Very Many Players), stayed there and blocked the raid. If you built from the file of that morning (296 blocks), replace the two slabs on the pistons with glass and add these blocks. Without VMP it never happened.
 
-A farm built from the older file can stay as it is.
+A farm built from the file of 29.12.2026 can stay as it is.
 
 ## Where to build
 
@@ -64,11 +65,14 @@ Leave the two platform blocks without anything on top. Use glass and bottom slab
 
 ## Tested and not tested
 
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 16 raids in 34 minutes with 29 saddles, no ravager stuck. The same local test gave 16 raids and 26 saddles. Easy gives no totems.
+
 The version of 31.12.2026, on a local 26.3 server with Carpet, with a fake player that drank real bottles, and skipped time:
 - Hard: 34 raids with all 8 waves, none failed: 244 totems, 141 per hour. The old version gave 145 per hour in 29 raids on the same day, 1 of them failed. The saddles and the redstone were the same as before within a few percent.
-- With VMP on Easy: 160 raids with 308 ravagers. None got stuck, 2 raids ended early.
+- An earlier test with VMP (160 Easy raids, none stuck) missed the ravager fault. In a later test of the whole farm a ravager stayed on the pistons after 36 of 52 raids with the server's mods and after 11 of 15 with only VMP. Without mods: 0 of 19.
+- With the glass on the pistons (the present file): about 160 Easy and Hard raids, with VMP alone, with all the server's mods and without, no ravager stuck. 7 raids on Hard gave 36 to 41 totems, without the new glass 44, with the same redstone and saddles.
 - The boat with two villagers on a lead, up the scaffolding and into the lower room. The player put the lead on by a click.
-- Not run on a real server, and Normal was not repeated.
+- Normal was not repeated.
 
 The version of 29.12.2026:
 - Hard: 22 raids with all 8 waves, no failure, one run of 15 raids over more than two Minecraft days. Normal: 5 raids.
@@ -77,7 +81,7 @@ The version of 29.12.2026:
 - Hills 9 and 10 blocks above the hopper layer.
 - The player stayed at full health. Under 1 ms per tick for the test server in most runs.
 
-The mod VMP lets ravagers escape from the platform of the [big raid farm](big-raid-farm.md) if it is built without its 4 extra glass blocks. This farm doesn't have the fault: 28 raids with VMP on Easy and Hard with 83 ravagers, none got stuck.
+The mod VMP lets ravagers escape from the platform of the [big raid farm](big-raid-farm.md) if it is built without its 4 extra glass blocks. The version of 29.12.2026 of this farm didn't have the fault: 28 raids with VMP on Easy and Hard with 83 ravagers, none got stuck.
 
 On a real server with speed mods, 30.12.2026: 5 raids in 10 minutes, the same as locally, no ravager stuck (Easy, so no totems).
 
@@ -93,17 +97,17 @@ In the Litematica file:
 
 | Item | Number | Stacks |
 |---|---|---|
+| glass | 119 | 1.9 |
 | scaffolding | 109 | 1.7 |
-| glass | 109 | 1.7 |
 | hopper | 48 | 0.8 |
 | chest | 12 |  |
 | redstone | 5 |  |
 | jungle planks | 4 |  |
-| jungle slab | 3 |  |
 | fletching table | 2 |  |
 | piston | 2 |  |
 | observer | 1 |  |
 | repeater | 1 |  |
+| jungle slab | 1 |  |
 
 The hoppers take 240 iron ingots and 48 chests (96 logs). The scaffolding takes 114 bamboo and 19 string.
 

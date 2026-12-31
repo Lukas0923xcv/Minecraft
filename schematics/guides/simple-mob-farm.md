@@ -111,7 +111,9 @@ The version without eaves, 29.12.2026:
 
 The version without eaves on a real server with speed mods, 30.12.2026: 556 items in 10 minutes above a flat desert, 506 in the same local test.
 
-Not tested: building by a real player, more than 24 minutes without a break, the new version on servers with speed mods. Phantoms put beside the shelter by command at night killed the player without armour. The shelter only keeps them from coming.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 885 items in the first 10 minutes, 775 in the same local test with the server's mods, about 5,500 per hour once running. Over a desert it gives less than over an ocean.
+
+Not tested: building by a real player, more than 24 minutes without a break. Phantoms put beside the shelter by command at night killed the player without armour. The shelter only keeps them from coming.
 
 What failed first:
 - 4 floors with a roof 6 blocks wider: 6,155 and 6,127 per hour (83%). 5 floors with a roof 2 blocks wider: 6,540 and 6,447 (88%).

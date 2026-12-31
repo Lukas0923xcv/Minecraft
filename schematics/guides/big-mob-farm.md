@@ -114,7 +114,9 @@ Tested at the old height, 30 blocks higher:
 - 5 minutes at the chests in survival with the farm running, by day: no damage. No block was damaged by creepers.
 - 4 to 9 ms per tick for the test server.
 
-Not tested: building by a real player, more than 24 minutes without a break, and the versions with eaves on servers with speed mods or on Easy and Normal.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 1,232 items in the first 10 minutes, 1,221 in the same local test with the server's mods, about 7,800 per hour once running. Over a desert it gives less than over an ocean.
+
+Not tested: building by a real player, more than 24 minutes without a break and the versions with eaves on Normal.
 
 The version without eaves with the mods of a real server on 30.12.2026, on Easy with simulation distance 6 as there:
 - On the server itself, at normal speed, 9 min 45 s: 6,745 items per hour, 2.5 ms per tick. The world there is flat desert without an ocean, so this number is only comparable with a flat desert. A local copy of the same place gave 5,970 with the mods and 6,075 without.

@@ -82,7 +82,9 @@ The older version (same fields, composters and middle):
 
 On a real server with speed mods, 30.12.2026: with the higher wall 197 wheat from two farms in the first 45 minutes, 198 in the same local test, no villager lost.
 
-Not tested: a build by a real player, a raid, this version over more than 6 game days or on a real server, and seeds filling all other slots over many hours in a farm that starts empty. Farmers that started with full slots worked for 9 days.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 134 wheat from one farm in the first 33 minutes with the nights left out, 135 in the same local test, no villager lost.
+
+Not tested: a build by a real player, a raid, this version over more than 6 game days, and seeds filling all other slots over many hours in a farm that starts empty. Farmers that started with full slots worked for 9 days.
 
 ## Materials
 

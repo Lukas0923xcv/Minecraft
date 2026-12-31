@@ -69,7 +69,9 @@ Local copy of 26.3 with Fabric and Carpet, 31.12.2026, all 24 hives full of bees
 - Bees by hand, bees through a portal, full chest and restart were tested with the older versions of this farm and the [big honey farm](big-honey-farm.md).
 - About 1 ms per tick for the whole test server.
 
-Not tested: servers with speed mods, nights and rain with this version, a complete build by a real player, and two farms side by side.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 162 honeycombs and 31 honey bottles in the first 33 minutes, always day, 165 and 34 in the same local test.
+
+Not tested: nights and rain with this version, a complete build by a real player, and two farms side by side.
 
 ## Materials
 

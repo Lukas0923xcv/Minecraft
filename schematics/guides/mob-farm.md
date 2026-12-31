@@ -68,7 +68,9 @@ The version with 3 floors:
 
 On a real server with speed mods, 30.12.2026, version with 3 floors: 87 bones and 86 arrows in 10 minutes above a flat desert, 64 and 73 in the same local test.
 
-Not tested: building it by hand, the climb, phantoms, Easy and Normal.
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 250 items in the first 11 minutes, 273 in the same local test with the server's mods. Over a desert it gives less than over an ocean.
+
+Not tested: building it by hand, the climb, phantoms and Normal.
 
 ## Materials
 

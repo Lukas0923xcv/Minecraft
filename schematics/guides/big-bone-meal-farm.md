@@ -75,6 +75,8 @@ Tested on a local 26.3 server with Carpet, on Normal, with an idle fake player, 
 
 On a real server with speed mods, 30.12.2026: 331 bones and 361 arrows in 10 minutes, 362 and 348 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version, flat desert, Easy: 304 bones and 342 arrows in the first 10 minutes, 334 and 320 in the same local test.
+
 Tried on 31.12.2026 and dropped: a faster clock gave no more bones, and 6 floors with a slab roof 8 or 11 blocks wider gave 1,370 to 1,730 per hour, so they save too little.
 
 Not tested: building it by hand as a player, fights while building.

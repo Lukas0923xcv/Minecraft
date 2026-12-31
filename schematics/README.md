@@ -29,7 +29,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Big witch | 3,650 to 4,390 redstone, needs a swamp hut | medium | 17 x 138 x 17 | waits | [File](big-witch-farm_3600-to-4400-redstone-per-hour_medium.litematic), [guide](guides/big-witch-farm.md) |
 | Slime | 8,600 slime balls | medium | 18 x 31 x 18 | hits | [File](slime-farm_8600-slime-balls-per-hour_medium.litematic), [guide](guides/slime-farm.md) |
 | Automatic slime | 5,950 slime balls, as 660 slime blocks | hard | 20 x 16 x 11 | nearby | [File](automatic-slime-farm_5950-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
-| Raid | 140 totems on Hard | medium | 14 x 113 x 7 | waits, drinks bottles | [File](raid-farm_140-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
+| Raid | 140 totems on Hard | medium | 14 x 114 x 7 | waits, drinks bottles | [File](raid-farm_140-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
 | Big raid | 760 emeralds and 120 totems on Hard | hard | 12 x 127 x 8 | hits | [File](big-raid-farm_760-emeralds-and-120-totems-per-hour_hard.litematic), [guide](guides/big-raid-farm.md) |
 | Simple guardian | 3,700 prismarine shards and 1,500 crystals, needs a monument | medium | 29 x 8 x 15 plus scaffolding | waits | [File](simple-guardian-farm_3700-prismarine-shards-per-hour_medium.litematic), [guide](guides/simple-guardian-farm.md) |
 | Big guardian | 7,900 to 8,600 prismarine shards, needs a monument | hard | 32 x 11 x 15 plus scaffolding | waits | [File](big-guardian-farm_7900-to-8600-prismarine-shards-per-hour_hard.litematic), [guide](guides/big-guardian-farm.md) |
