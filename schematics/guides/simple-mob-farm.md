@@ -2,26 +2,28 @@
 
 Five equal dark floors just above an ocean. Every 17 seconds dispensers pour water over all floors for about 3 seconds. It pushes the mobs through a slit of open fence gates, 2 blocks wide, and they fall 32 to 44 blocks onto hoppers. You stand on a tall scaffolding above the farm and do nothing. No clicking and no mobs to bring.
 
-The floors, the roof and the clock are those of the [big mob farm](big-mob-farm.md). There are half as many floors. The game picks a random height between the bottom of the world and the roof for each try to spawn a mob, so a lower roof gives more mobs per floor.
+The floors and the clock are those of the [big mob farm](big-mob-farm.md). There are 5 floors instead of 8, and the roof is one block narrower. The game picks a random height between the bottom of the world and the roof for each try to spawn a mob, so a lower roof gives more mobs per floor.
 
-Size 31 x 135 x 22 blocks, of which the upper 78 are only a scaffolding. 3,729 blocks, 2,408 of them cobblestone. One player, who only has to be there. Building effort: 3 of 5.
+Size 29 x 135 x 20 blocks, of which the upper 78 are only a scaffolding. 3,297 blocks, 2,078 of them cobblestone. One player, who only has to be there. Building effort: 3 of 5.
 
-The roof sticks out 4 blocks on all sides. These eaves are what makes the farm fast: the game starts each try to spawn a group in a random column, at a random height up to the highest block there, and then walks a few blocks sideways. Without a roof over the sea beside the farm, tries that start there can never reach the floors.
+Changed on 31.12.2026: no wall blocks beside the floors, and the roof sticks out 3 blocks instead of 4. That saves 432 blocks and keeps 97% of the rate. If you have built the version before, leave it.
+
+The roof sticks out 3 blocks on all sides. These eaves are what makes the farm fast: the game starts each try to spawn a group in a random column, at a random height up to the highest block there, and then walks a few blocks sideways. Without a roof over the sea beside the farm, tries that start there can never reach the floors.
 
 ## Rate (26.3, measured locally, in the chests)
 
 | Item | This farm, per hour | The [mob farm](mob-farm.md) | The [big mob farm](big-mob-farm.md) |
 |---|---|---|---|
-| gunpowder | about 1,560 | 900 | 2,720 |
-| rotten flesh | about 1,640 | 820 | 2,600 |
-| bones | about 1,550 (4,650 bone meal) | 720 | 2,700 |
-| arrows | about 1,510 | 770 | 2,700 |
-| string | about 780 | none | 1,070 |
-| all five | about 7,050 | 3,150 | 11,790 |
-| blocks | 3,729 | 2,397 | 6,343 |
-| dispensers | 30 | none | 60 |
+| gunpowder | about 1,660 | 790 | 2,500 |
+| rotten flesh | about 1,580 | 720 | 2,130 |
+| bones | about 1,600 (4,800 bone meal) | 750 | 2,460 |
+| arrows | about 1,570 | 740 | 2,450 |
+| string | about 740 | none | 1,060 |
+| all five | about 7,150 | 2,990 | 10,600 |
+| blocks | 3,297 | 1,815 | 4,783 |
+| dispensers | 30 | none | 48 |
 
-That is the mean of two ocean worlds over a full day and night each. Bows, armour and other single items come on top, about 190 per hour. The version before this one had no eaves and gave 4,940. The eight double chests hold about 2 hours (calculated). No XP.
+That is the mean of two ocean worlds over a full day and night each. Bows, armour and other single items come on top, about 190 per hour. The version before, with 3,729 blocks, gave 7,410 in the same test on the same day. The first one had no eaves and gave 4,940. The eight double chests hold about 2 hours (calculated). No XP.
 
 ## Where to build
 
@@ -39,12 +41,13 @@ Keep these three rules in mind. All fence gates stay closed until the end, so yo
 4. Hopper floor, 4 x 21. The two middle rows point along the row to the chests, the outer rows point to the middle rows. Sneak and click on the hopper it should point to.
 5. First floor, 32 blocks above the hoppers. [`simple-mob-farm-one-floor`](../parts/simple-mob-farm-one-floor.litematic) has one floor alone, you need 5, directly on top of each other. Each floor has:
    - the floor, with two rows of fence gates in the middle
-   - the outer wall, 3 high, with 6 dispensers that face inwards, one block above the floor
+   - the outer wall, 2 high, above the floor's edge line, with 6 dispensers that face inwards in its lower row
+   - beside the floor itself there is no wall block, only 2 at each end of the slit. The gap doesn't let light in. Start each wall row at a redstone column or at the slit's end and go sideways from there
    - behind each dispenser an observer whose face looks away from the farm
    - behind the observers a column of cobblestone walls between two cobblestone columns.
 6. The columns of cobblestone walls must go through from the lowest floor to the roof without a gap, and nothing else may touch them at the sides. A block beside a column stops its signal there.
 7. On every floor leave 4 blocks of the outer wall open beside the scaffolding (2 wide, 2 high, above the floor). That is your door for the later steps.
-8. Roof, [`simple-mob-farm-roof`](../parts/simple-mob-farm-roof.litematic): bottom slabs, with full blocks only under the redstone. It sticks out 4 blocks over the walls on all sides. Lay these slabs one after the other from the roof, sneaking at the edge. Leave no gap in them, every open column costs a little. Under the 6 pieces of dust next to the trapdoors is glass. It must be glass, otherwise the top floor falls out of step.
+8. Roof, [`simple-mob-farm-roof`](../parts/simple-mob-farm-roof.litematic): bottom slabs, with full blocks only under the redstone. It sticks out 3 blocks over the walls on all sides. Lay these slabs one after the other from the roof, sneaking at the edge. Leave no gap in them, every open column costs a little. Under the 6 pieces of dust next to the trapdoors is glass. It must be glass, otherwise the top floor falls out of step.
 9. The 6 trapdoors: click on the side of the top wall block of each column, on the side towards the farm. They stay closed.
 10. The clock on the roof: check the directions of the comparators and pistons in the file. The two single pieces of dust next to the pistons must be crosses, not dots. Then lay the 6 slabs one layer higher, over the pistons, the redstone block and the two outer blocks, as in the file. Leave the hoppers open. Without these slabs skeletons spawn on the clock at night and shoot you off the scaffolding.
 11. Upper scaffolding, 77 high, with the small shelter at the top. The shelter keeps phantoms away.
@@ -64,23 +67,28 @@ To empty the chests, climb down the lower scaffolding into the chest room. From 
 
 ## More floors
 
-Each more floor is 516 blocks with 6 dispensers. Put it on top of the others, below the roof, and make the upper scaffolding 3 shorter, so that your feet stay at Y 194. With ten floors the farm is the [big mob farm](big-mob-farm.md) (about 11,800 items per hour). That one has five levels of chests, with the hopper floor at Y 71.
+Each more floor is 450 blocks with 6 dispensers. Put it on top of the others, below the roof, and make the upper scaffolding 3 shorter, so that your feet stay at Y 194. With eight floors and a roof that sticks out 4 blocks the farm is the [big mob farm](big-mob-farm.md) (about 10,600 items per hour). That one has five levels of chests, with the hopper floor at Y 71.
 
 ## If you have already built the older version
 
 The old roof ends at the walls, the clock holds 30 items and there is no glass at the hopper floor. You don't have to rebuild anything.
 
-1. Lay 341 more bottom slabs around the roof, 4 blocks out from the walls on all sides, at the same height as the roof. Cover the space beside the redstone columns too, as in the new roof file.
+1. Lay 341 more bottom slabs around the roof, 4 blocks out from the walls on all sides, at the same height as the roof. Cover the space beside the redstone columns too, as on the new roof.
 2. Take 2 of the 30 items out of the clock. The water is then on for 4 seconds and off for 17.
 3. Put the 12 glass blocks between hopper floor and chest room (step 3 above). Two of them replace slabs.
 
 Measured with the slabs and 28 items in the old clock: about 7,130 items per hour instead of 4,940, one ocean, 24 minutes each.
 
-Leave the clock where it is. The new clock in the file gave no more here (7,050 against 7,130, within the spread). It only pays with ten floors.
+Leave the clock where it is. The new clock in the file gave no more here (7,050 against 7,130, within the spread). It only pays with more floors.
 
 ## Tested and not tested
 
 Tested on a local 26.3 server with Carpet, with an idle fake player and skipped time, on Hard if nothing else is said. The present farm, 31.12.2026:
+- Two ocean worlds, 24 minutes each, day and night: 7,040 and 7,272 items per hour of the five kinds. Beside it the version before: 7,155 and 7,657.
+- The final file, 8 minutes from dusk on: 6,975. After a server restart 7,890 in 4 minutes. Storage full for 6 minutes, then emptied: 7,680 in the 4 minutes after it. 5 minutes at the chests: no damage. No block was damaged and no scaffolding fell.
+- The floor, the chest room and the clock are those of the [big mob farm](big-mob-farm.md), where they were tested at night on the same day. The climb was tested there too.
+
+The version with 3,729 blocks, 31.12.2026:
 - Two ocean worlds, 24 minutes each, day and night: 7,040 and 7,050 items per hour of the five kinds. These runs, and the ones after a restart and with full storage, were made before the glass was added.
 - The final file with the glass, 8 minutes on Normal from dusk on: 6,650.
 - After a server restart 7,995 in 4 minutes. Storage full for 6 minutes, then emptied: 6,420 in the 4 minutes after it.
@@ -106,17 +114,18 @@ The version without eaves on a real server with speed mods, 30.12.2026: 556 item
 Not tested: building by a real player, more than 24 minutes without a break, the new version on servers with speed mods. Phantoms put beside the shelter by command at night killed the player without armour. The shelter only keeps them from coming.
 
 What failed first:
+- 4 floors with a roof 6 blocks wider: 6,155 and 6,127 per hour (83%). 5 floors with a roof 2 blocks wider: 6,540 and 6,447 (88%).
 - One water source for all floors, in the roof, with the water running down from floor to floor. It works with 14 dispensers and hardly any redstone, but it needs 3,883 blocks for about the same rate.
 - In one test the lower scaffolding fell down, because it hung in the water without a block under it.
 
 ## Materials
 
-In the file [`simple-mob-farm_7000-mob-drops-per-hour_medium`](../simple-mob-farm_7000-mob-drops-per-hour_medium.litematic):
+In the file [`simple-mob-farm_7100-mob-drops-per-hour_medium`](../simple-mob-farm_7100-mob-drops-per-hour_medium.litematic):
 
 | Item | Number | Stacks |
 |---|---|---|
-| cobblestone | 2408 | 37.6 |
-| cobblestone slab | 620 | 9.7 |
+| cobblestone | 2078 | 32.5 |
+| cobblestone slab | 518 | 8.1 |
 | jungle fence gate | 210 | 3.3 |
 | scaffolding | 131 | 2.0 |
 | cobblestone wall | 102 | 1.6 |
@@ -133,7 +142,7 @@ In the file [`simple-mob-farm_7000-mob-drops-per-hour_medium`](../simple-mob-far
 | repeater | 1 | |
 | redstone block | 1 | |
 
-One floor alone, you need 5: 444 cobblestone, 42 fence gates, 18 cobblestone walls, 6 dispensers, 6 observers.
+One floor alone, you need 5: 378 cobblestone, 42 fence gates, 18 cobblestone walls, 6 dispensers, 6 observers.
 
 Not in the file:
 
@@ -145,7 +154,7 @@ Not in the file:
 | torch | about 20 | light while you build, removed at the end |
 
 What the larger items need:
-- Cobblestone in total about 3,210 (50 stacks): blocks, slabs, walls, dispensers and observers.
+- Cobblestone in total about 2,830 (44 stacks): blocks, slabs, walls, dispensers and observers.
 - Fence gates: 840 planks (210 logs). Hoppers and chests: 864 planks (216 logs). Any wood works, every fence gate has the same shape.
 - Iron: 460 ingots for the hoppers, 90 for the buckets, 2 for the pistons.
 - Dispensers: 30 bows (90 string, 90 sticks) and 30 redstone dust.

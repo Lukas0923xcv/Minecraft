@@ -44,7 +44,7 @@ After the first trees, leaves and a few logs fill the air up to 6 blocks around 
 
 About 2,850 oak logs per hour, which is 11,400 planks. Two runs of 24 minutes gave 2,862 and 2,880, a block by block build 2,760 in 5 minutes. About 90% go to the double chest, the rest to the barrel under the entrance. The double chest is full after a bit more than an hour.
 
-It uses about 4,000 bone meal per hour, so 1.4 per log. That is a lot: the [bone meal farm](bone-meal-farm.md) gives 1,519 per hour. With that alone you can run this farm about 23 minutes per hour. The bones from the [mob farm](mob-farm.md) (720 per hour) give 2,160 more. Refill the barrels about every 1.5 hours.
+It uses about 4,000 bone meal per hour, so 1.4 per log. That is a lot: the [bone meal farm](bone-meal-farm.md) gives 1,519 per hour. With that alone you can run this farm about 23 minutes per hour. The bones from the [mob farm](mob-farm.md) (750 per hour) give 2,250 more. Refill the barrels about every 1.5 hours.
 
 Compared with an axe by hand: a netherite axe with Efficiency V takes 7 ticks per log, so at most 10,300 logs per hour without a single step. I didn't measure real chopping. Someone who works actively on big 2 x 2 jungle trees can probably beat this farm. The farm is worth building for wood while you are away from the keyboard. For jungle wood, chop big jungle trees by hand.
 
