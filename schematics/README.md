@@ -1,6 +1,6 @@
 # Farm schematics
 
-55 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
+56 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
 
 To download one, click "File" and then the download button at the top right ("Download raw file"). Put it into the `schematics` folder of your Minecraft folder and load it with the [Litematica](https://modrinth.com/mod/litematica) mod.
 
@@ -69,8 +69,8 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
 | Villager crops | 7,900 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [File](villager-crop-farm_7900-potatoes-and-carrots-per-hour_medium.litematic), [guide](guides/villager-crop-farm.md) |
-| Wheat | 230 to 250 wheat | medium | 21 x 4 x 22 | nearby | [File](wheat-farm_240-wheat-per-hour_medium.litematic), [guide](guides/wheat-farm.md) |
-| Melon and pumpkin | 900 melon slices (100 melons) and 195 pumpkins | medium | 11 x 5 x 11 | nearby | [File](melon-pumpkin-farm_900-melon-slices-and-195-pumpkins-per-hour_medium.litematic), [guide](guides/melon-pumpkin-farm.md) |
+| Wheat | about 270 wheat | medium | 21 x 5 x 22 | nearby | [File](wheat-farm_270-wheat-per-hour_medium.litematic), [guide](guides/wheat-farm.md) |
+| Melon and pumpkin | 900 melon slices (100 melons) and 175 pumpkins | medium | 11 x 6 x 11 | nearby | [File](melon-pumpkin-farm_900-melon-slices-and-175-pumpkins-per-hour_medium.litematic), [guide](guides/melon-pumpkin-farm.md) |
 | Sugar cane | 550 sugar cane, enough for 550 paper | medium | 49 x 16 x 14 | nearby | [File](sugar-cane-farm_550-paper-per-hour_medium.litematic), [guide](guides/sugar-cane-farm.md) |
 | Cactus | 340 cacti | medium | 22 x 30 x 19 | nearby | [File](cactus-farm_340-cacti-per-hour_medium.litematic), [guide](guides/cactus-farm.md) |
 | Bamboo | 530 blocks of bamboo (1,060 planks), in shulker boxes | medium | 46 x 9 x 14 | nearby | [File](bamboo-farm_530-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm.md) |
@@ -80,6 +80,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Tall flowers | 3,000 dyes from 1,500 bone meal | easy | 11 x 4 x 3 | nearby | [File](tall-flower-farm_3000-dyes-per-hour_easy.litematic), [guide](guides/flower-farms.md) |
 | Flower field | 1,400 flowers | medium | 8 x 3 x 12 | nearby | [File](flower-field_1400-flowers-per-hour_medium.litematic), [guide](guides/flower-farms.md) |
 | Bone meal | 1,500 bone meal from crops | easy | 1 x 5 x 2 | nearby | [File](bone-meal-farm_1500-bone-meal-per-hour_easy.litematic), [guide](guides/bone-meal-farm.md) |
+| Simple bone meal | 3,300 bone meal (1,100 bones), needs a skeleton spawner | medium | 13 x 13 x 13 | hits 10 seconds every 5 minutes | [File](simple-bone-meal-farm_3300-bone-meal-per-hour_medium.litematic), [guide](guides/simple-bone-meal-farm.md) |
 | Big bone meal | 5,400 bone meal (1,800 bones) and 1,800 arrows | medium | 42 x 122 x 21 | waits | [File](big-bone-meal-farm_5400-bone-meal-per-hour_medium.litematic), [guide](guides/big-bone-meal-farm.md) |
 
 ## Wood, stone and building blocks
@@ -102,5 +103,5 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
-| Villager breeder | 5 villagers, or 12 with extra carrots | medium | 12 x 5 x 14 | nearby | [File](villager-breeder_5-to-12-villagers-per-hour_medium.litematic), [guide](guides/villager-breeder.md) |
+| Villager breeder | 5 villagers, or 12 with extra carrots | medium | 11 x 6 x 14 | nearby | [File](villager-breeder_5-to-12-villagers-per-hour_medium.litematic), [guide](guides/villager-breeder.md) |
 | Villager trading hall | 10 villagers to trade with | medium | 30 x 6 x 8 | trades | [File](villager-trading-hall_10-villagers_medium.litematic), [guide](guides/villager-trading-hall.md) |
