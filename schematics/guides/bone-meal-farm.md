@@ -50,6 +50,8 @@ The 820 per hour was measured with the east chests full and without the control.
 
 On a real server with speed mods, 30.12.2026: 276 bone meal in 10 minutes, 267 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 765 bone meal per hour under a crop farm.
+
 Not tested: building it by hand.
 
 ## Materials

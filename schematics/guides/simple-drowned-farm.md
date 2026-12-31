@@ -94,7 +94,9 @@ Tested on a local 26.3 server with Carpet, a fake player and skipped time, in 6 
 - The player stayed at full health in the runs.
 - The deeper section in world 3: 320 per hour by day instead of 160, and 860 at night instead of 780 (6 minutes each).
 
-Not tested: a real player building it, building while drowned attack, placing the eggs from a ladder by hand, the farm turned by 90 or 180 degrees, a sword without Looting, and servers with speed mods.
+On a real server with speed mods, 31.12.2026, this version: 319 drowned per hour.
+
+Not tested: a real player building it, building while drowned attack, placing the eggs from a ladder by hand, the farm turned by 90 or 180 degrees and a sword without Looting.
 
 What failed first: the lift straight beside the egg with open corners gave almost no kills, because the drowned stopped at the corners of the shaft. The player 112 or more blocks above the river lost the drowned near the bottom, because everything over 128 blocks away disappears. With only the lower egg about half of the kills or fewer were left. One test at a place just outside the river, with sand over the soul sand, gave nothing.
 

@@ -72,6 +72,8 @@ Restart, full chest and night were tested with the player 0.3 blocks lower in th
 
 On a real server with speed mods, 30.12.2026: 369 logs in 10 minutes, 368 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 2,740 logs per hour.
+
 Not tested: a real player's mouse. The fake player follows the rules of the real client for both buttons, but lag is not covered. Also not tested: a complete build by a real player, and hours without a break.
 
 ## Materials

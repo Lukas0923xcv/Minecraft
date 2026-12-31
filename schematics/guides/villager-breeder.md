@@ -87,7 +87,9 @@ The older version (same rooms, one layer higher):
 
 On a real server with speed mods, 30.12.2026: three breeders with 2 adults each gave 5, 4 and 6 new villagers in 58 minutes, exactly as in the same local test, no deaths in 3 nights.
 
-Not tested: a build by a real player, other hall positions, a raid, and this version on a real server.
+On a real server with speed mods, 31.12.2026, this version: 6 new villagers in one hour.
+
+Not tested: a build by a real player, other hall positions and a raid.
 
 ## Materials
 

@@ -64,9 +64,11 @@ This version, 31.12.2026:
 - Filling: 25 cows in a fence pen in front of the gates, 12 were in after 8 rounds and 16 after 12. The gates were switched by command.
 - Angry husks with spears in front of the gates and along both sides, the player in the lane: nobody was hurt in 4 rounds of 30 seconds. A first version with a lower outer wall let them climb in, that is why the slabs are there. A mob that drops onto the roof from a hill beside the farm still gets into the lane.
 
-The older version above the ground also gave the 28 cow numbers. It ran on servers with speed mods (with its speed mods) on 30.12.2026: 37 leather and 102 beef in the first 48 minutes, 42 and 98 in the same local test.
+The older version above the ground also gave the 28 cow numbers. It ran on a real server with speed mods on 30.12.2026: 37 leather and 102 beef in the first 48 minutes, 42 and 98 in the same local test.
 
-Not tested: this version on that server, placing the 6 planks by hand with cows in the rows, a real player's mouse and two farms side by side.
+On a real server with speed mods, 31.12.2026, this version: 92 leather and 140 beef per hour. At night a skeleton shot the player in the open lane, so stay there only by day or wear armor.
+
+Not tested: placing the 6 planks by hand with cows in the rows, a real player's mouse and two farms side by side.
 
 ## Materials
 

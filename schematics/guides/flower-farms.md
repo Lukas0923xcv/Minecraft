@@ -93,6 +93,8 @@ The points below are from the first versions:
 
 On a real server with speed mods, 30.12.2026: tall flowers, 2,254 flowers from one load, the same as locally. Flower field on plains ground: 631 flowers in 27 minutes, 613 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 5,740 tall flowers per hour, one per bone meal, and 1,410 flowers per hour from the flower field.
+
 Not tested: a complete build by a real player, dirt turning to grass in place, two fields side by side, and the field in other biomes. For forest, meadow, cherry grove and flower forest I only checked which flowers bone meal makes.
 
 ## Materials

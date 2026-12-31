@@ -66,6 +66,8 @@ The points below are from the first version:
 
 On a real server with speed mods, 30.12.2026: 5,955 cobblestone in 10 minutes, the same as locally.
 
+On a real server with speed mods, 31.12.2026, this version: 8,400 cobblestone per hour, 12,000 with Haste II.
+
 Not tested: a real player with a normal client (the rate can differ a little), a complete build by a real player, and repairing the pickaxe with Mending.
 
 ## Materials

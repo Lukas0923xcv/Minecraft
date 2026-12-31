@@ -98,6 +98,8 @@ The points below are from the version above the ground.
 
 On a real server with speed mods, 30.12.2026: 68 leather and 82 beef in 10 minutes, 58 and 67 in the same local test.
 
+On a real server with speed mods, 31.12.2026, this version: 450 leather and 570 beef per hour with 36 cows. After the night only 28 cows were left, the reason is unknown. At night skeletons shot the player in the open lane, so stay there only by day or wear armor.
+
 Not tested: placing the 6 planks by hand with cows in the rows, a real player's mouse and keyboard, two farms side by side, more than 45 minutes of use in one go, hoppers between it and the [wheat farm](wheat-farm.md) (carry the wheat by hand).
 
 ## Materials

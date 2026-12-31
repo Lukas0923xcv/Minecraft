@@ -6,6 +6,12 @@ Changed on 31.12.2026: one minecart on rails replaces 78 of the 81 hoppers. That
 
 Size: 11 long, 11 wide, 6 high, the lowest layer is in the ground: 16 single holes. The rest stands on flat ground. It needs open sky, because the stems get their light through the glass. No torches needed.
 
+## Close the track first
+
+**Spiders can stop this farm.** The track lies in a gap 1 block high that is open to the sides. If a spider walks in, it can stop the minecart, and then nothing is collected until you remove the spider and set the cart on the end of the track again. It happened on a real server and in three local runs.
+
+The file doesn't have the fix yet. When everything runs, close the gap on all four sides: a ring of 38 full blocks in layer 2, directly below the ring of planks. Take 36 planks or cobblestone and 2 glass, and put the glass above the double chest so that it still opens. To reach the chest, dig away the ground in front of it, on the south side. With the ring the farm ran for three Minecraft days with nights and nothing got in. The digging is my suggestion and wasn't part of that test.
+
 ## Building order
 
 Layer numbers are those of the Litematica file. Layer 1 is the top layer of the ground, layer 2 stands on it. The chest is on the south side. Row 1 is the northern row. You work from north to south, walking backwards.
@@ -59,6 +65,8 @@ The old version with the hopper floor, same soil, pistons and roof:
 - About 2 ms per tick for the whole test server.
 
 On a real server with speed mods, 30.12.2026: 183 slices and 52 pumpkins in 10 minutes, 107 and 38 in the same local test (growth is random).
+
+On a real server with speed mods, 31.12.2026, this version: 730 melon slices and 180 pumpkins per hour, until a spider stopped the minecart at night (see the warning at the top).
 
 Not tested: a complete build by a real player, bone meal on the stems, and selling to farmers.
 
