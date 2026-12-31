@@ -22,7 +22,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Mob farm | 900 gunpowder, 770 arrows, 720 bones | medium | 21 x 74 x 21 | waits | [File](mob-farm_900-gunpowder-770-arrows-720-bones-per-hour_medium.litematic), [guide](guides/mob-farm.md) |
 | Simple mob farm | 1,560 gunpowder, 1,510 arrows, 1,550 bones, 780 string, needs an ocean | medium | 31 x 135 x 22 | waits | [File](simple-mob-farm_7000-mob-drops-per-hour_medium.litematic), [guide](guides/simple-mob-farm.md) |
 | Big mob farm | 2,720 gunpowder, 2,700 arrows, 2,700 bones, 1,070 string, needs an ocean | hard | 31 x 135 x 22 | waits | [File](big-mob-farm_11800-mob-drops-per-hour_hard.litematic), [guide](guides/big-mob-farm.md) |
-| Creeper | 15,000 gunpowder | medium | 24 x 149 x 19 | hits | [File](creeper-farm_15000-gunpowder-per-hour_medium.litematic), [guide](guides/creeper-farm.md) |
+| Creeper | about 14,000 gunpowder (calculated), high above an ocean | medium | 24 x 140 x 19 | hits | [File](creeper-farm_14000-gunpowder-per-hour_medium.litematic), [guide](guides/creeper-farm.md) |
 | Enderman | 34,000 XP and 3,200 ender pearls | easy | 46 x 5 x 20 | hits | [File](enderman-farm_34000-xp-and-3200-pearls-per-hour_easy.litematic), [guide](guides/enderman-farm.md) |
 | Blaze | 860 blaze rods and 4,300 XP | medium | 9 x 15 x 9 | hits | [File](blaze-farm_860-blaze-rods-per-hour_medium.litematic), [guide](guides/blaze-farm.md) |
 | Witch | 1,700 to 2,450 redstone, needs a swamp hut | medium | 26 x 133 x 13 | waits | [File](witch-farm_1700-to-2450-redstone-per-hour_medium.litematic), [guide](guides/witch-farm.md) |
@@ -94,7 +94,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 
 | Farm | Makes per hour | Difficulty | Size | Player | Download |
 |---|---|---|---|---|---|
-| Super smelter | smelts 23,000 items | medium | 51 x 8 x 8 | nearby | [File](super-smelter_23000-items-per-hour_medium.litematic), [guide](guides/super-smelter.md) |
+| Super smelter | smelts 21,600 items | medium | 49 x 8 x 8 | nearby | [File](super-smelter_21600-items-per-hour_medium.litematic), [guide](guides/super-smelter.md) |
 | Lava | 34 to 72 lava buckets | easy | 8 x 5 x 9 | collects it | [File](lava-farm_34-to-72-lava-buckets-per-hour_easy.litematic), [guide](guides/lava-farm.md) |
 
 ## Villagers
