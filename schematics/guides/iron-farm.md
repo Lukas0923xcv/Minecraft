@@ -47,4 +47,4 @@ Water: 156 source blocks. In the long rows you can place every second one, the o
 | Version 1, three Minecraft days | 2,797 |
 | Version 2, four runs of two days | 2,802, 2,847, 2,877, 2,968 |
 
-Version 1 made 2,676 per hour on a real server with speed mods. Version 2 was not tested there, and nobody has built it by hand yet.
+On a real server with speed mods version 1 made 2,676 per hour and version 2 made 2,730, measured over 10 Minecraft days. Nobody has built version 2 by hand yet.

@@ -11,6 +11,7 @@ Each floor has 4 farmers and 1 villager without a job, 50 villagers in all. You 
 | | 10 floors |
 |---|---|
 | Crops per hour, 10 floors, measured on a local copy | 7,740 |
+| The same on a real server with speed mods, 9 Minecraft days | 7,500 |
 | Iron for hoppers, minecarts and rails | 488 |
 | Hopper minecarts | 20 |
 | Hoppers | 56 |
@@ -42,7 +43,7 @@ If the ground is level with a floor, put 76 cobblestone on top of that floor's o
 
 ## Not tested
 
-Building it by hand, and this version on a real server.
+Building it by hand.
 
 ## If you built it before 31.12.2026
 

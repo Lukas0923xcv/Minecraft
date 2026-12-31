@@ -57,7 +57,7 @@ Mobs spawn up to 128 blocks away from the player. At sea level that includes the
 | y 130 | 15,420 | 14,232 and 14,184 (two worlds) |
 | y 166 | 13,332 | 12,000 |
 
-These numbers are from version 2. Version 3 was not tested on an ocean, expect about 5% less.
+These numbers are from version 2. Version 3 was not tested above an ocean, expect about 5% less.
 
 The flat test world gave 17,100 to 19,600. On land without lighting anything up it was 500 at ground level (y 114) and 1,100 at y 166.
 
@@ -141,4 +141,6 @@ The trapdoors can be any wood, the cobblestone any full block that lets no light
 
 That is 95% of the kills. 28 floors gave 88%, so 30 is the lowest I tested that stays above 90%.
 
-Not tested: version 3 above an ocean or on servers with speed mods, and a build by hand. The storage is the same as in version 2. There it swapped 1,774 boxes in a test without losing one.
+On a real server with speed mods, 31.12.2026, version 3 made 18,300 gunpowder per hour in 12 minutes, also on a flat world. An ocean gives less, see above.
+
+Not tested: version 3 above an ocean, and a build by hand. The storage is the same as in version 2. There it swapped 1,774 boxes in a test without losing one.
