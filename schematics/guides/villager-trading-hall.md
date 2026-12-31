@@ -52,7 +52,7 @@ From the villager breeder: lead its rail to the lowest rail of the ramp. Take ou
 
 ## Lightning
 
-Put a lightning rod on the ground about 8 blocks away, under open sky: a strike near a villager turns it into a witch (known game rule). The rod itself was tested for the [chicken farm](chicken-farm.md) and the [big bamboo farm](big-bamboo-farm.md), not here.
+Put a lightning rod on the ground about 8 blocks away, under open sky: a strike near a villager turns it into a witch (known game rule). The rod itself was tested for an older chicken farm and the [big bamboo farm](big-bamboo-farm.md), not here.
 
 ## Use
 

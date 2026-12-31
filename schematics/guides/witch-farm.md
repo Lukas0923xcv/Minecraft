@@ -62,7 +62,7 @@ Directions are for [`witch-farm_1700-to-2450-redstone-per-hour_medium`](../witch
 
 Leave the scaffolding where the file has it. A tower 24 blocks to the side, over the water, gave nothing at all: the crushing cell was then more than 128 blocks away from the player, and the witches vanished there.
 
-Put a lightning rod on the ground about 8 blocks from the farm, under open sky. Lightning destroys minecarts, and it can hit you on the tower. The cart cell lies deep, so the risk is small. The rod itself was tested for the [chicken farm](chicken-farm.md) and the [big bamboo farm](big-bamboo-farm.md), not here.
+Put a lightning rod on the ground about 8 blocks from the farm, under open sky. Lightning destroys minecarts, and it can hit you on the tower. The cart cell lies deep, so the risk is small. The rod itself was tested for an older chicken farm and the [big bamboo farm](big-bamboo-farm.md), not here.
 
 ## Using it
 

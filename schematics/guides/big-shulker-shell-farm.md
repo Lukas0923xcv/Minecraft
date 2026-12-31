@@ -20,7 +20,7 @@ The older, small design gives about 30 per hour and died out in two of three run
 
 Over water, for example an ocean or a big lake, with one empty block between the water and the chests. Shulkers can sit on solid ground within 8 blocks, and then they are lost to the farm. Keep land, trees and other builds at least 10 blocks away on all sides. The difficulty must not be Peaceful. The two daylight detectors at the edges need open sky above them, so don't roof the farm. It must be in the Overworld.
 
-Put a lightning rod on a pillar 10 to 20 blocks beside the farm, under open sky, because lightning destroys minecarts. The rod itself was tested for the [chicken farm](chicken-farm.md) and the [big bamboo farm](big-bamboo-farm.md), not here.
+Put a lightning rod on a pillar 10 to 20 blocks beside the farm, under open sky, because lightning destroys minecarts. The rod itself was tested for an older chicken farm and the [big bamboo farm](big-bamboo-farm.md), not here.
 
 ## Building order
 

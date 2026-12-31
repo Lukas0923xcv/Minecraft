@@ -1,106 +1,102 @@
 # Honey and honeycomb farm: how to build it
 
-A closed glass garden with flowers lies between two rows of hives. The 9 hives in the north are sheared by dispensers and give honeycombs. The 5 hives in the south fill glass bottles, and 4 honey bottles make 1 honey block. Hoppers bring everything to two double chests. No player is needed, but the area must be loaded.
+Changed on 31.12.2026: a new, smaller design with 127 blocks instead of 288 and about the same rate. It is the [big honey farm](big-honey-farm.md) at a length of 6. Instead of 9 observers, 5 comparators and 18 hoppers it has 1 observer, 1 comparator, 2 hoppers and a hopper minecart. It needs 24 hives instead of 14.
 
-Size: 11 long (east to west), 10 wide, 4 high, 288 blocks. It stands on flat ground, nothing to dig.
+A lane 6 long and 1 wide runs between two walls of beehives, two hives high. Behind every hive is a dispenser. The north wall is sheared and gives honeycombs, the south wall fills glass bottles, and 4 honey bottles make 1 honey block. A hopper minecart runs under a floor of cherry leaves and collects everything through it into one double chest. No player is needed, but the area must be loaded.
 
-## Building order
+Size: 10 long (east to west), 7 wide, 6 high, and 5 holes in the ground 1 deep.
 
-South side first, because its dispensers are placed from below.
-
-1. South side (the 5 comparator lines): the planks and the 5 pieces of glass inside the lines. Leave the row of the hives and hoppers empty.
-2. South dispensers, they face down: stand on the ground where the hopper will be, look steeply up at the plank behind the dispenser's place and click it.
-3. Comparators: stand in the same spot, look south and place each one. Its two torches point away from the hive. Don't click it again. Then the dust.
-4. Both chests, then the two rows of hoppers. Start at the chests and sneak, each new hopper goes against the one it feeds.
-5. The dirt, and the row of planks on the ground along the north side.
-6. North dispensers: stand in the garden, look north and click the top of the planks. They face you.
-7. All hives: stand in the garden and place them on the hoppers while sneaking. The openings face the garden.
-8. Observers: stand on the next hive, look steeply down and place each one on its hive. The face looks at the hive.
-9. The two rows of planks above that and the line of dust.
-10. Flowers, then the glass. Leave two blocks of glass open at one end until the bees are in.
-11. A button above every flower, 27 in all: stand in the garden, look up and click the underside of the glass roof. The buttons keep monsters from spawning inside, in the Nether too. Torches don't do that there.
-
-## Filling it
-
-- North dispensers: at least 1 pair of shears each. One pair lasts about 20 hours of full work. More pairs in the same dispenser are used too.
-- South dispensers: glass bottles in all 9 slots, at least 16 in each. They must be glass bottles only.
-- Bees: bring them in a hive or nest taken with Silk Touch and place it as one of the hives. Look past the flower in front of it, or the click hits the flower. Or lead wild bees: walk into the garden through the open glass with a flower in your hand, they follow you in.
-- In the Nether the bees fly out as soon as you place the nest. So walk in, close the glass behind you, and only then place it.
-- Close the glass and breed them: click two bees with a flower, again after 5 minutes. They spread to the free hives by themselves, 3 bees per hive.
-- Leave at night, when all bees are in their hives. Open the two blocks of glass, go out and close them.
-
-## Bringing bees to the Nether
-
-1. Wait for the night, when all bees are in their nest. Look around for one that is still out, it would stay behind.
-2. Break the nest or hive with a Silk Touch tool. The bees stay in the item.
-3. Walk through the portal and to the farm. Close the glass behind you, then place the nest as one of the hives.
-4. Breed them as above. Bees never rest in the Nether, so some always fly when you leave. Leave quickly.
-
-## Lightning
-
-In the Overworld, put a lightning rod on the ground about 8 blocks away, under open sky. A strike can kill bees, also through the glass. The rod itself was tested for the [chicken farm](chicken-farm.md) and the [big bamboo farm](big-bamboo-farm.md), not here.
-
-## Using it
-
-Refill the south dispensers before any slot is down to one bottle. With 64 per slot that is after about 30 hours of full work, with 16 per slot after about 5. When a slot runs empty, a honey bottle stays in the dispenser and that hive can stop. To restart it: take the honey bottles out, fill all slots, then break the last dust next to that dispenser and place it again.
-
-Crafting honey blocks gives the glass bottles back.
-
-A few items miss the hopper, roughly 1 in 12. They lie in the garden or beside the chests and vanish after 5 minutes. The rates below count only what is in the chests.
+Build it in the Nether if you want the full rate in a normal world. Bees never rest there. In the Overworld they stay at home at night and in rain.
 
 ## Rate
 
 | Where | Honeycombs per hour | Honey bottles per hour |
 |---|---|---|
-| Overworld, always day, no rain | 300 | 60 (15 honey blocks) |
-| Overworld with normal nights, no rain | 138 | 25 (6 honey blocks) |
-| Nether, any time | 320 | 64 (16 honey blocks) |
+| Nether, any time | 328 (old version, measured earlier: 320) | 68 (17 honey blocks) |
+| Overworld, always day, no rain | 328 (old version in the same test: 352) | 65 (old version: 65) |
 
-Bees stay in their hives at night and while it rains. In rain the farm gave nothing at all, also in a desert. So it is worth building in the Nether if you want the full rate in a normal world.
+With normal nights the old version gave a bit less than half of that, and nothing in rain.
 
-For more, build it again and leave a free row in between.
+## Building order
+
+The lowest layer of the file lies in the ground.
+
+1. Dig 5 holes at the lowest layer: 2 for the hoppers, 2 for the double chest, 1 for the redstone block in the middle. Place them. Both hoppers point into the chest. Leave the space above the chest open, that is where you open it.
+2. The powered rails, with one cobblestone at each end.
+3. Put the hopper minecart on the rail at one end, beside the end block. It starts by itself and must run back and forth. In the middle of the track it doesn't start.
+4. The leaves on top of the rails: click the top of a rail with cherry leaves, taken with shears from a cherry tree. Flowering azalea leaves work the same. Other leaves don't, bees ignore them. You stand on them for the next steps. The lane is the inside.
+5. Dispensers, from the lane. Put one temporary block behind the hives' place to start the lower row, then click the side of the last dispenser. The upper ones go on top of the lower ones. Look at the wall straight on, all must face you. Sneak while you click.
+6. The dispensers can be filled now or later from outside (next section).
+7. Hives, from the lane, sneaking, against the dispensers. The openings face you.
+8. Observer: stand on the ground outside the west end, look up at the upper hive of the end and click its side. The face looks at the hive.
+9. The other blocks at the ends, the glass above the hives and over the lane, and the dust on the upper dispensers. Leave two blocks of glass open at the west end, at the height of the hives, until the bees are in.
+10. At the south east corner. Comparator: stand on the glass above the last hive, look east and down, and click the block beside the hive. Its two torches point away from the hive. Don't click it again. Repeater: stand on the block south of it and look north. Don't click it again. Then the dust.
+
+## Filling it
+
+- North wall: at least 1 pair of shears in each dispenser.
+- South wall: glass bottles, best the same number in all 9 slots. Exception: the upper dispenser at the east end, next to the comparator, gets shears. It must never run empty, because its hive gives the signal for the whole wall.
+
+## Bees
+
+1. Bring bees in a hive or nest taken with Silk Touch, at night when all are home. It can go through a portal, the bees stay in the item.
+   - Put all hives of the lower rows in first. A free place in a lower row is a hole to the outside, and bees leave through it.
+   - Leave one or two places free in the upper row of the south wall for the nests.
+   - Walk in, close the glass behind you, then place the nest there. In the Nether the bees fly out at once.
+   - Or lead wild bees in with a flower in your hand.
+2. Breed the bees: click two of them with a flower, again after 5 minutes. They find the free hives by themselves, 3 per hive. 72 bees fill the farm.
+3. Bring at least some bees into the upper hives at the ends. When all hives are full this is done by itself.
+4. Going out: in the Overworld go at night, all bees are home then. In the Nether some always fly. When the glass was open for 3 seconds, 2 to 14 bees got out. So leave quickly and breed a few more than you need, or wait until few are near that end.
+
+## Using it
+
+- Empty bottles come back into the chest too, about 45 per hour. The south wall fires all at once, and hives that aren't full only throw their bottle out. Put them back into the dispensers.
+- An empty dispenser jams nothing. Fill it again when you like.
+- Crafting honey blocks gives the glass bottles back.
+- A full chest breaks nothing. It goes on when the chest has space.
+
+In the Overworld, put a lightning rod on the ground about 8 blocks away. Lightning can kill bees and destroy the minecart.
+
+For more, build it again with a free row in between.
 
 ## Tested
 
-Local copy of 26.3 with Fabric and Carpet, all 14 hives full.
+Local copy of 26.3 with Fabric and Carpet, 31.12.2026, all 24 hives full of bees at the start.
 
-- Rate: always day 1 hour of game time, normal days 3 days, Nether 30 minutes with the buttons, on Hard with about 100 mobs around. Always day was run again with the buttons for 30 minutes and gave the same as before.
-- Built block by block with normal block updates: every block came out as in the file, and it ran.
-- A fake player placed one of each awkward part (both dispensers, comparator, both hives, observer) from the spots named above, all came out right.
-- Monsters in the garden, with every mob removed each second so that there was always room for new ones: the old version with 2 torches got 9 and 5 in two Nether runs of 10 minutes, the version with buttons none. In the Overworld at night none with buttons in 10 minutes, 5 with nothing.
-- Bees through a portal, with a fake player: two nests with 3 bees each taken with Silk Touch at night, carried through a portal and placed in the farm in the Nether. All 6 were still there and became 11 in three rounds of clicking.
-- 6 bees, set to breed by command, grew to about 38 in one hour and moved into 13 of the 14 hives.
-- Bees by hand, with a fake player: 4 of 4 wild bees followed a flower from about 10 blocks outside into the garden. Two hives with 3 bees each were placed, and 6 bees became 16 in five rounds of clicking with flowers. None was lost, also not when the player left through the glass at night.
-- Night on Hard with 77 monsters around it: no bee lost, none inside. After a server restart all 42 bees were there and it went on.
-- Chests full, then emptied: it went on.
-- South dispensers with only 2 bottles per slot: they jam as described above, and the restart works.
-- About 2 ms per tick for the whole test server.
+- Rates: 45 minutes of game time in constant day beside the old version, 37 minutes in the Nether on Hard with about 115 mobs around. Before that a start phase of 7 minutes.
+- Monsters in the Nether, all others removed each second so that there was always room for new ones: none in the lane in 700 seconds, 5 in a lane with dirt and flowers beside it.
+- The 14 long version of the same farm was built with normal block updates and came out as in the file.
+- Bees by hand, bees through a portal, full chest and restart were tested with the older versions of this farm and the [big honey farm](big-honey-farm.md).
+- About 1 ms per tick for the whole test server.
 
-Not tested: servers with speed mods, a complete build by a real player, and two farms side by side.
-
-Changed on 30.12.2026: 27 buttons are new, the 2 torches became flowers. If you built the older version, add a button under the glass above each flower.
+Not tested: servers with speed mods, nights and rain with this version, a complete build by a real player, and two farms side by side.
 
 ## Materials
 
+127 blocks.
+
 | Item | Count | Note |
 |---|---|---|
-| Jungle planks | 57 | |
-| Glass | 52 | |
-| Redstone dust | 34 | |
-| Dirt | 27 | |
-| Dandelions | 27 | Any small flower works except wither roses and eyeblossoms |
-| Jungle buttons | 27 | Any button works |
-| Hopper | 18 | 90 iron, 18 chests |
-| Beehive | 14 | 42 honeycombs and 84 planks. Bee nests taken with Silk Touch work too |
-| Dispenser | 14 | |
-| Observer | 9 | |
-| Comparator | 5 | |
-| Chest | 4 | |
+| Beehive | 24 | 72 honeycombs and 144 planks. Bee nests taken with Silk Touch work too |
+| Dispenser | 24 | 24 bows, 168 cobblestone, 24 redstone dust |
+| Glass | 24 | |
+| Redstone dust | 21 | |
+| Cobblestone | 14 | Any full block works |
+| Powered rail | 6 | |
+| Cherry leaves | 6 | Taken with shears. Flowering azalea leaves work too, other leaves don't |
+| Hopper | 2 | |
+| Chest | 2 | |
+| Observer | 1 | |
+| Comparator | 1 | |
+| Repeater | 1 | |
+| Redstone block | 1 | |
 
-For running it: 9 shears (18 iron), better 27. 45 stacks of glass bottles fill the honey side completely, 720 bottles (16 per slot) are enough to start.
+Not in the Litematica file: 1 hopper minecart, and in the Overworld 1 lightning rod.
 
-For the bees: 42 bees fill all hives. 2 are enough to begin, then you need flowers to breed them.
+For running it:
+- 13 shears, one for each dispenser of the north wall and one for the upper dispenser at the east end of the south wall.
+- Glass bottles for the other 11 dispensers. 16 in every slot is 1,584 bottles. You can start with far fewer.
 
-Not enough honeycombs yet? Build the farm with fewer hives and close the gaps with planks. Start with the north side, its combs make the next hives.
+Bees: 72 fill all hives. 4 to 6 are enough to begin, plus flowers to breed them.
 
-Also 1 lightning rod (3 copper ingots), it is not in the Litematica file.
+Not enough honeycombs for 24 hives? Start with fewer and close the gaps with any block. The upper hive at the west end of the north wall and the upper hive at the east end of the south wall must be there and must have bees.
