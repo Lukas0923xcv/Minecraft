@@ -1,6 +1,6 @@
 # Gold farm
 
-Zombified piglins, for two players. One stands in the Nether half, the other hits in the overworld half. The two files belong together.
+Zombified piglins, for two players. One stands in the Nether half, the other hits in the overworld half. The two files belong together. The [cheaper gold farm](cheaper-gold-farm.md) makes about nine tenths of it with much less digging.
 
 - It only works in the corner of the world border. Lowest corner of the overworld half: 29999931 56 29999873. Of the Nether half: 3750064 0 3750064. The area in the Nether has to be nether wastes.
 - About 104,000 bedrock blocks and 0.8 to 1.4 million other blocks have to go in the Nether, and about 1,200 portals have to be lit.
