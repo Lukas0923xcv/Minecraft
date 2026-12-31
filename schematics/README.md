@@ -75,8 +75,8 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Big bamboo | 2,800 bamboo planks | medium | 88 x 12 x 17 | nearby | [File](big-bamboo-farm_2800-bamboo-planks-per-hour_medium.litematic), [guide](guides/big-bamboo-farm.md) |
 | Bamboo with bone meal | 4,200 bamboo in 7 minutes from 2,880 bone meal | easy | 8 x 7 x 3 | refills it | [File](bamboo-farm-with-bone-meal_4200-bamboo-in-7-minutes_easy.litematic), [guide](guides/bamboo-farm-with-bone-meal.md) |
 | Bamboo with shulkers of bone meal | 1,000 blocks of bamboo (2,000 planks), in shulker boxes | medium | 7 x 12 x 7 | nearby | [File](bamboo-farm-with-bone-meal-shulkers_1000-bamboo-blocks-per-hour_medium.litematic), [guide](guides/bamboo-farm-with-bone-meal-shulkers.md) |
-| Tall flowers | 3,000 dyes from 1,500 bone meal | easy | 11 x 4 x 3 | nearby | [File](tall-flower-farm_3000-dyes-per-hour_easy.litematic), [guide](guides/flower-farms.md) |
-| Flower field | 1,400 flowers | medium | 8 x 3 x 12 | nearby | [File](flower-field_1400-flowers-per-hour_medium.litematic), [guide](guides/flower-farms.md) |
+| Tall flowers | 3,000 dyes from 1,500 bone meal | easy | 4 x 5 x 5 | nearby | [File](tall-flower-farm_3000-dyes-per-hour_easy.litematic), [guide](guides/flower-farms.md) |
+| Flower field | 1,500 flowers | medium | 7 x 3 x 12 | nearby | [File](flower-field_1500-flowers-per-hour_medium.litematic), [guide](guides/flower-farms.md) |
 | Bone meal | 1,500 bone meal from crops | easy | 1 x 5 x 2 | nearby | [File](bone-meal-farm_1500-bone-meal-per-hour_easy.litematic), [guide](guides/bone-meal-farm.md) |
 | Simple bone meal | 3,300 bone meal (1,100 bones), needs a skeleton spawner | medium | 13 x 13 x 13 | hits 10 seconds every 5 minutes | [File](simple-bone-meal-farm_3300-bone-meal-per-hour_medium.litematic), [guide](guides/simple-bone-meal-farm.md) |
 | Big bone meal | 5,400 bone meal (1,800 bones) and 1,800 arrows | medium | 42 x 122 x 21 | waits | [File](big-bone-meal-farm_5400-bone-meal-per-hour_medium.litematic), [guide](guides/big-bone-meal-farm.md) |
@@ -87,7 +87,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 |---|---|---|---|---|---|
 | Oak | 2,850 oak logs from about 4,000 bone meal | medium | 27 x 9 x 9 | holds both mouse buttons | [File](oak-farm_2850-logs-per-hour_medium.litematic), [guide](guides/oak-farm.md) |
 | Nether trees | 2,400 crimson or warped stems from 2,400 bone meal | medium | 19 x 9 x 10 | holds both mouse buttons | [File](nether-tree-farm_2400-stems-per-hour_medium.litematic), [guide](guides/nether-tree-farm.md) |
-| Cobblestone and stone | 8,900 blocks, 12,200 with Haste II | easy | 8 x 4 x 4 | mines | [File](cobblestone-stone-farm_8900-blocks-per-hour_easy.litematic), [guide](guides/cobblestone-stone-farm.md) |
+| Cobblestone and stone | 8,900 blocks, 12,200 with Haste II | easy | 8 x 3 x 3 | mines | [File](cobblestone-stone-farm_8900-blocks-per-hour_easy.litematic), [guide](guides/cobblestone-stone-farm.md) |
 | Concrete | 8,000 concrete from powder | easy | 8 x 4 x 3 | holds both mouse buttons | [File](concrete-maker_8000-concrete-per-hour_easy.litematic), [guide](guides/concrete-maker.md) |
 
 ## Smelting and fuel

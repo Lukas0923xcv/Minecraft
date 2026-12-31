@@ -2,22 +2,26 @@
 
 You stand in a small cell and hold the left mouse button. In front of you are 5 spots in a line. Lava falls onto water in each spot and makes stone. Hoppers below bring the stone to 5 barrels. There is no redstone.
 
-Size: 8 long, 4 wide, 4 high, 66 blocks. It stands on flat ground, nothing to dig.
+Size: 8 long, 3 wide, 3 high, 46 blocks. It stands on flat ground, nothing to dig.
+
+Simpler since 31.12.2026: the water sits inside 5 stairs, which replaces 15 blocks of floor, wall and cover. If you already built the older version (66 blocks), it can stay as it is.
 
 ## Building order
 
 Layer numbers are those of the Litematica file, layer 1 stands on the ground. The cell is at the west end, the barrels are on the north side.
 
-1. Layer 1: place the 5 barrels, then the 5 hoppers against their south side. Sneak while you place the hoppers. Then the cobblestone.
-2. Layer 2: place the cobblestone. The outer row on the south side starts at the east end, each block against the one before.
+1. Layer 1: place the 5 barrels, then the 5 hoppers against their south side. Sneak while you place the hoppers. Then the 2 cobblestone beside the cell.
+2. Layer 2: the cobblestone on the barrels, beside the cell and the 2 at the east end.
 3. Put the sign on the north wall of the cell, at head height. It keeps the water out of the cell, so do this before the water.
-4. Leave out the 2 blocks at the far west end, one in layer 1 and one in layer 2. They are the entrance.
-5. Pour water into the first, third and fifth block of the water row (the row south of the 5 spots). The two blocks between fill up by themselves.
-6. Layer 3: place the cobblestone. Start at the east end for the row above the water. It leaves a trough of 5 blocks above the 5 spots.
-7. Stand on the north wall of the trough. Pour 5 lava buckets into it, one per block, each against the inner side of the south wall. Stone forms below. Don't fall in.
-8. Layer 4: cover the lava with the last 5 blocks.
+4. Layer 2, south side: put 5 helper blocks on the ground south of the hoppers. Stand north of them, look south and click their tops with the stairs. The high side must be in the south, the open side towards the hoppers. Take the helper blocks away.
+5. Leave out the 2 blocks at the far west end, one in layer 1 and one in layer 2. They are the entrance.
+6. Click each of the 5 stairs with a water bucket. The water stays in the stairs and runs only to the north, into the 5 spots.
+7. Layer 3: place the cobblestone. It leaves a trough of 5 blocks above the 5 spots.
+8. Stand on the north wall of the trough. Pour 5 lava buckets into it, one per block, each against the inner side of the south wall. Stone forms below. Don't fall in.
 
 The 5 spots are empty in the file, because stone forms there by itself.
+
+The lava is open at the top. Keep wood, leaves and wool 4 blocks away beside it and 6 above. If you want it closed, put 5 blocks on top.
 
 ## How to use it
 
@@ -49,6 +53,10 @@ For smooth stone or more stone from cobblestone, use the super smelter. It takes
 
 Local copy of 26.3 with Fabric and Carpet, a fake player as miner.
 
+The present version, 31.12.2026, side by side with the old one for 10 minutes: 8,886 per hour (old 8,874), with Haste II 12,150 (old 12,120), plain diamond pickaxe 4,872. Built block by block with normal updates, the fake player poured all 10 buckets: same as the file, and it ran. No damage in 45 seconds each from 35 husks with spears, baby husks with spears, skeletons and plain husks on every free place around the cell, on Hard. Barrels full for 4 minutes, then emptied, and a server restart: it went on.
+
+The points below are from the first version:
+
 - Rates as above. In the rate tests nothing stayed on the ground, and with Silk Touch no cobblestone was mixed in.
 - Built in the order above with normal block updates. The fake player poured the 3 water and 5 lava buckets. The result was the same as in the file, and it ran.
 - Barrels and hoppers full for 5 minutes, then emptied, then a server restart: it went on.
@@ -56,17 +64,20 @@ Local copy of 26.3 with Fabric and Carpet, a fake player as miner.
 - Changed on 29.12.2026: 4 zombies that can break doors, made angry at the player again and again on Hard, broke the door within 15 seconds and killed the player. So the entrance is now 2 blocks. With them there was no damage from husks and baby husks with spears and from skeletons, put on every free place around the cell. The fake player walked in and closed it from inside, and the farm ran 5 minutes.
 - 8 positions and angles of the player: no wall was mined.
 
-Not tested: servers with speed mods, a real player with a normal client (the rate can differ a little), a complete build by a real player, and repairing the pickaxe with Mending.
+On a real server with speed mods, 30.12.2026: 5,955 cobblestone in 10 minutes, the same as locally.
+
+Not tested: a real player with a normal client (the rate can differ a little), a complete build by a real player, and repairing the pickaxe with Mending.
 
 ## Materials
 
 | Item | Count | Note |
 |---|---|---|
-| Cobblestone | 45 | Any solid block that doesn't burn works. No planks, lava can set them on fire |
+| Cobblestone | 25 | Any solid block that doesn't burn works. No planks, lava can set them on fire. Take 5 more as helper blocks |
+| Cobblestone stairs | 5 | Any stone stairs. They hold the water |
 | Hopper | 5 | 25 iron, 5 chests |
 | Barrel | 5 | |
 | Lava bucket | 5 | |
-| Water bucket | 3 | The file counts 5, because 2 more sources form by themselves |
+| Water bucket | 5 | Or 1 bucket and a water hole nearby |
 | Jungle sign | 1 | |
 
 To use it: a diamond or netherite pickaxe with Efficiency V and Unbreaking III. With Silk Touch you get stone, without it cobblestone. Mending helps, see the how-to. A beacon with Haste II is optional.
