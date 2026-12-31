@@ -36,7 +36,7 @@ Layer 2 is the top layer of the ground, layer 1 the one below it.
 
 ## Joining the [trading hall](villager-trading-hall.md)
 
-Tested with this position: the hall's lowest corner is 11 blocks east and 12 blocks south of the breeder's lowest corner, both not rotated. The hall stands on the ground.
+This is for the hall with cells, not for the simple one in the ground. Tested with this position: the hall's lowest corner is 11 blocks east and 12 blocks south of the breeder's lowest corner, both not rotated. The hall stands on the ground.
 
 1. Take away the button. Make the last two rails of the trench powered rails. The very last one must go up to the south.
 2. On the ground behind it lay one flat rail to the south, and one more that turns east.

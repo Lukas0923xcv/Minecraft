@@ -2,12 +2,14 @@
 
 Magma cubes spawn on a floor on the Nether roof above basalt deltas. They hop towards an iron golem behind a wall and fall into a pit. A layer of powder snow hangs one block above the bottom of the pit. Big and middle cubes are taller than one block, stand in the snow and freeze. The small ones fit under it, and three frogs eat them there. Each small cube gives one froglight, in the colour of the frog.
 
-Size 22 x 122 x 17 blocks (the farm itself is 12 high, the rest is scaffolding), 1,004 blocks. No redstone, no clicking. One player, who only has to be there. Building effort: 2 to 3 of 5, most of it is getting the three frogs there.
+Size 22 x 122 x 17 blocks (the farm itself is 12 high, the rest is scaffolding), 868 blocks. No redstone, no clicking. One player, who only has to be there. Building effort: 2 to 3 of 5, most of it is getting the three frogs there.
 
 | File | What it is |
 |---|---|
 | [`froglight-farm_870-to-1055-froglights-per-hour_medium`](../froglight-farm_870-to-1055-froglights-per-hour_medium.litematic) | the whole farm with one floor |
 | [`froglight-farm-extra-floor`](../parts/froglight-farm-extra-floor.litematic) | an optional second floor, 435 blocks |
+
+Changed on 31.12.2026: every second row of the slab roof is left out, 136 slabs fewer. The rate stayed the same. A farm that is already built needs no change.
 
 ## Rate (26.3, measured locally, in the chests, Normal)
 
@@ -15,6 +17,8 @@ Size 22 x 122 x 17 blocks (the farm itself is 12 high, the rest is scaffolding),
 |---|---|---|---|
 | 1 | 870 to 1,055 | 90 to 115 | 1 hour each in three basalt deltas |
 | 2 | about 1,500 | about 155 | 1 hour in one place, 20 minutes in two others gave 1,530 and 1,810 |
+
+With the lighter roof: 973 froglights and 108 magma cream in one hour, 1,158 and 1,059 per hour in 20 minutes in two other places. The table was measured with the closed roof.
 
 The three colours come in about equal numbers. On Easy one floor gave about 975 in 20 minutes. One hour with one floor is about 15 stacks, enough for most builds, so start with one.
 
@@ -55,7 +59,7 @@ Layer numbers are those of the Litematica file, layer 1 is Y 128. North, south, 
 7. Put the spare slab on the bedrock two blocks north of the stonecutter and stand on it. Through the gap above the stonecutter you see the boats. Hit each boat once with a fully charged stone sword. The frogs stay in, the gap is too low for them. The boats land in the chest. Take the slab away.
 8. Layer 8: the floor, 15 x 15 with the 3 x 3 pit at its west side. Then its walls, layers 9 to 11. West of the pit is the golem's room, 2 x 3 inside. The wall between it and the pit is only 2 high there, the third layer stays open so that the cubes see the golem.
 9. The golem: in the room, two iron blocks on top of each other, one on each side of the upper one, the carved pumpkin on top as the last block.
-10. Slab roof in layer 12, bottom slabs only. It keeps ghasts out.
+10. Slab roof in layer 12, bottom slabs only, in rows from north to south with one block open between them. The first row lies on the wall between the pit and the golem's room. The golem's room gets a closed roof. The gaps are too narrow for ghasts. Don't make them wider: with 2 open blocks two of three runs gave a third less.
 11. The scaffolding, 122 high, east of the farm.
 
 For two floors, put the extra floor 4 layers above the first one, exactly over it, and the slab roof on top of that. The second floor needs its own golem.
@@ -72,6 +76,8 @@ Don't open the pit's walls and don't stand in the snow, the small cubes hurt you
 
 ## Tested and not tested
 
+The roof with gaps, 31.12.2026: one hour and three runs of 20 minutes in three basalt deltas. No ghast came in, golem and frogs kept full health. Everything below was tested with the closed roof.
+
 Tested on a local 26.3 server with Carpet, with an idle fake player, natural spawning and skipped time:
 - One hour in three basalt deltas (three worlds) with one floor, one hour in one of them with two floors. Golem without damage, frogs in place and alive after the hour.
 - Every block set singly with normal block updates, golem built from iron blocks and pumpkin: no difference to the file, and it ran.
@@ -85,16 +91,18 @@ Tested on a local 26.3 server with Carpet, with an idle fake player, natural spa
 - Breeding with real clicks: 2 slime balls, spawn after 10 seconds, 4 tadpoles after 10 minutes, all 4 scooped up with buckets. Released in swamp, jungle and snowy plains, they became orange, white and green frogs after 20 minutes. The jungle one got one slime ball and was 2 minutes earlier. The pools stood in a flat world with the biomes set by command.
 - Leads, put on with a real click: 12 blocks of walking 4 of 4, through the portal with the player 4 blocks behind it 6 of 6. With the player waiting in the portal 0 of 4. Into the cell: the frog stopped in the opening in 4 of 4 tries.
 
-Not tested: building it by hand as a player, fights while building, and servers with speed mods.
+On a real server with speed mods, 30.12.2026: 161 froglights in 10 minutes, 168 to 173 in the same local test. While three other Nether farms ran it was only 94, they share the mob cap.
+
+Not tested: building it by hand as a player, fights while building.
 
 ## Materials
 
-[`froglight-farm_870-to-1055-froglights-per-hour_medium`](../froglight-farm_870-to-1055-froglights-per-hour_medium.litematic), 1,004 blocks:
+[`froglight-farm_870-to-1055-froglights-per-hour_medium`](../froglight-farm_870-to-1055-froglights-per-hour_medium.litematic), 868 blocks:
 
 | Item | Number | Stacks |
 |---|---|---|
 | cobblestone (any full block that isn't slippery) | 547 | 8.5 |
-| cobblestone slab (any stone slab) | 304 | 4.8 |
+| cobblestone slab (any stone slab) | 168 | 2.6 |
 | scaffolding | 122 | 1.9 |
 | hopper | 10 | |
 | white carpet | 9 | |

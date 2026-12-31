@@ -1,4 +1,50 @@
-# Trading hall: how to build it
+# Trading halls: how to build them
+
+| File | What it is |
+|---|---|
+| [`simple-villager-trading-hall_10-villagers_easy`](../simple-villager-trading-hall_10-villagers_easy.litematic) | 10 pits in the ground, 74 blocks, 50 to dig. New on 31.12.2026, the first choice |
+| [`villager-trading-hall_10-villagers_medium`](../villager-trading-hall_10-villagers_medium.litematic) | 10 cells above the ground, 299 blocks. Only needed if you want to cure zombie villagers for lower prices |
+
+## Simple hall
+
+Two rows of 5 pits in flat ground with a fence around them. A villager without a job walks to a job block, drops into the pit and can't get out. You stand at the edge and trade. No minecart, no ramp, no redstone.
+
+Size 17 x 13 blocks, 4 high with the pits. The ground must be flat and firm (dirt, stone or sandstone, no sand or gravel).
+
+### Building
+
+1. Dig 10 pits, each 1 wide, 2 long and 2 deep. Between two pits of a row stays 1 block of ground, between the rows 3 blocks for the aisle.
+2. In each pit, dig the half away from the aisle 1 deeper and put the job block in there. Its top is then level with the floor of the other half. Litematica marks the pits only by the job blocks, layer 1 of the file. Layers 2 and 3 are the pits, layer 4 is the fence.
+3. Fence with its gate, and 8 torches.
+4. In a desert build the fence 2 high, with a second gate on top of the first. With one layer a husk got in now and then and stabbed a villager.
+5. A lightning rod about 8 blocks away. A strike near a villager turns it into a witch.
+
+The pit has to be exactly 2 deep. Villagers don't jump into 3, and with the job block higher up they take the job from outside and stay there.
+
+### Bringing in villagers
+
+Lead grown villagers without a job through the gate, any way you like, and shut the gate. Ten that were let out in the aisle at once were each in a pit of their own after 10 seconds. If you bring them one at a time, two may end up in one pit now and then. Then dig a step at the end of the pit, let one climb out and close it again.
+
+Do it by day, at night villagers look for beds. Put no beds near the hall.
+
+### Trading
+
+Stand at the end of a pit on the aisle and right-click the villager. For other offers, before the first trade: stand at the outer end of the pit, hold the right tool, and the same job block in the other hand. Break the block while the villager stands in the front half, and put it back at once. If the villager steps into the hole first, wait until it comes out. Use a pickaxe for blast furnace, stonecutter, brewing stand and grindstone, an axe for the rest.
+
+Each villager refills its sold out offers 2 times per Minecraft day. The emeralds per hour are the same as in the other hall, see below.
+
+### Tested
+
+Local 26.3 server, fake player, villagers put into the aisle by command, 31.12.2026:
+- Filling: 10 at once, all in their own pit within 10 seconds. One by one: 10 of 10 in one run. In another all were in after 3.5 to 5.5 seconds each, but two shared a pit.
+- Refills: 10 of 10 villagers, 2 per day on each of 3 days. Nobody left a pit, no golems.
+- The trade window opened for all 10 from the edge.
+- Broken and replaced job blocks: 6 of 8 broken and back within 10 seconds, the villager took the job again. The other two (composter, blast furnace) didn't break within 10 seconds with an iron axe.
+- Night on Hard with husks with spears and zombies at the fence, 20 minutes each: in plains with one fence layer no damage in two runs (up to 81 and 92 husks). In a desert with one layer, two of four runs had hits, with two layers none in three runs (up to 108 husks).
+
+Not tested: a real player digging and leading the villagers, a real server, the lightning rod here.
+
+# Hall with cells and a zombie
 
 A row of 10 villagers, one per cell, with the job block in front. A minecart brings the villagers one at a time. When you open the gate, the villager walks along a corridor above the cells and drops into the open one by itself. There is no redstone circuit. A zombie at the entrance can bite each villager, so you can cure it for lower prices. That part is optional.
 
@@ -93,6 +139,26 @@ Local copy of 26.3 with Fabric and Carpet, with a fake player.
 Not tested: Normal and Easy difficulty, more than 3 cures, and servers with speed mods. In the tests a script placed the blocks and put each villager into its minecart.
 
 ## Materials
+
+[`simple-villager-trading-hall_10-villagers_easy`](../simple-villager-trading-hall_10-villagers_easy.litematic) (10 pits, 74 blocks, the first choice):
+
+| Item | Number |
+|---|---|
+| jungle fence | 55 |
+| torch | 8 |
+| lectern | 3 |
+| fletching table | 1 |
+| composter | 1 |
+| grindstone | 1 |
+| smithing table | 1 |
+| stonecutter | 1 |
+| brewing stand | 1 |
+| blast furnace | 1 |
+| jungle fence gate | 1 |
+
+The job blocks are an example. In a desert also 55 fences and 1 fence gate for a second layer. 1 lightning rod is not in the file.
+
+### The hall with cells and a zombie
 
 [`villager-trading-hall_10-villagers_medium`](../villager-trading-hall_10-villagers_medium.litematic) (10 cells):
 
