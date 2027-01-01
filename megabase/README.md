@@ -34,7 +34,7 @@ Shulker boxes are unloaded by hand. There is a wall of boxes for spare ones, but
 
 ## Water lifts
 
-There are four, from the storage hall to the garden. White light over the door means up, purple light means down. The signs in the doorways hold the water back. Every block of a lift column must be a water source (place kelp from the bottom to the top, then break it). Hold sneak at the bottom of a down lift, because it ends on magma.
+There are four, from the storage hall to the garden. White light over the door means up, purple light means down. The signs in the doorways hold the water back. Every block of a lift column must be a water source (place kelp from the bottom to the top, then break it). The eight small item lifts in the storage blocks need the same. Hold sneak at the bottom of a down lift, because it ends on magma.
 
 ## Waterfalls and portals
 
