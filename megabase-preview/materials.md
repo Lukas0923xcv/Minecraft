@@ -1,101 +1,96 @@
 # Dark hexagon megabase: material list
 
-Version 5. Counted on the design model, with the inside of the thick columns and towers left hollow (walls two blocks thick).
+Version 6, without deepslate and concrete. Counted on the design model, with walls one block thick wherever the inside is never seen.
 Redstone for the sorting system and the lifts is not in it yet, so more hoppers, comparators, repeaters and redstone will be added. One box means a shulker box with 27 stacks.
 
-Total: 1,127,808 blocks and items.
-With walls one block thick where nobody sees the difference it would be about 762,000.
+Total: 761,581 blocks and items.
+With walls two blocks thick it would be about 1,128,000.
 
 | Block | Amount | As stacks or boxes |
 |---|---:|---:|
-| Polished deepslate | 264,054 | 152.8 boxes |
-| Deepslate tiles | 260,816 | 150.9 boxes |
-| Polished basalt | 135,888 | 78.6 boxes |
-| Basalt | 78,796 | 45.6 boxes |
-| Smooth basalt | 78,156 | 45.2 boxes |
-| Blackstone | 57,766 | 33.4 boxes |
-| Sea lantern | 52,906 | 30.6 boxes |
-| Light blue stained glass | 52,082 | 30.1 boxes |
-| Deepslate bricks | 43,858 | 25.4 boxes |
-| Cherry leaves | 20,892 | 12.1 boxes |
-| Dark oak planks | 14,678 | 8.5 boxes |
-| Moss block | 9,726 | 5.6 boxes |
+| Polished blackstone bricks | 213,062 | 123.3 boxes |
+| Smooth basalt | 179,102 | 103.6 boxes |
+| Polished basalt | 66,912 | 38.7 boxes |
+| Light blue stained glass | 57,670 | 33.4 boxes |
+| Polished blackstone | 52,462 | 30.4 boxes |
+| Sea lantern | 48,656 | 28.2 boxes |
+| Basalt | 36,858 | 21.3 boxes |
+| Blackstone | 24,850 | 14.4 boxes |
+| Cherry leaves | 13,292 | 7.7 boxes |
+| Dark oak planks | 12,438 | 7.2 boxes |
+| Moss block | 8,594 | 5.0 boxes |
 | Gray stained glass | 5,842 | 3.4 boxes |
-| Dark prismarine | 5,462 | 3.2 boxes |
-| Dark oak slab | 3,726 | 2.2 boxes |
-| Polished blackstone bricks | 3,182 | 1.8 boxes |
-| Crying obsidian | 2,724 | 1.6 boxes |
-| Pearlescent froglight | 2,532 | 1.5 boxes |
-| Gray concrete | 2,402 | 1.4 boxes |
-| Dark oak log | 2,366 | 1.4 boxes |
-| Black concrete | 2,332 | 1.3 boxes |
-| Smooth stone | 2,102 | 1.2 boxes |
-| Hay bale | 2,084 | 1.2 boxes |
+| Dark prismarine | 5,250 | 3.0 boxes |
+| Dark oak slab | 3,692 | 2.1 boxes |
+| Crying obsidian | 2,322 | 1.3 boxes |
+| Dark oak log | 2,198 | 1.3 boxes |
+| Pearlescent froglight | 2,182 | 1.3 boxes |
+| Hay bale | 2,016 | 1.2 boxes |
 | Bookshelf | 1,952 | 1.1 boxes |
-| Chiseled polished blackstone | 1,572 | 24 stacks + 36 |
-| Amethyst block | 1,266 | 19 stacks + 50 |
-| Dirt (for farmland) | 1,152 | 18 stacks |
-| Chest | 1,012 | 15 stacks + 52 |
-| Barrel | 908 | 14 stacks + 12 |
-| Warped wart block | 824 | 12 stacks + 56 |
-| Purpur block | 742 | 11 stacks + 38 |
-| Flowering azalea leaves | 702 | 10 stacks + 62 |
+| Smooth stone | 1,854 | 1.1 boxes |
+| Block of coal | 1,758 | 1.0 boxes |
+| Chiseled polished blackstone | 1,464 | 22 stacks + 56 |
+| Amethyst block | 1,044 | 16 stacks + 20 |
+| Chest | 1,008 | 15 stacks + 48 |
+| Barrel | 764 | 11 stacks + 60 |
 | Hopper | 664 | 10 stacks + 24 |
 | Glow item frame | 648 | 10 stacks + 8 |
 | Cave vines (glow berries) | 636 | 9 stacks + 60 |
+| Purpur block | 592 | 9 stacks + 16 |
+| Warped wart block | 588 | 9 stacks + 12 |
 | Blue carpet | 580 | 9 stacks + 4 |
-| Warped nylium | 480 | 7 stacks + 32 |
+| Flowering azalea leaves | 474 | 7 stacks + 26 |
 | Beetroot seeds | 460 | 7 stacks + 12 |
+| Quartz block | 452 | 7 stacks + 4 |
 | Iron bars | 438 | 6 stacks + 54 |
 | Potato | 432 | 6 stacks + 48 |
 | Fern | 424 | 6 stacks + 40 |
-| Chain | 390 | 6 stacks + 6 |
-| Quartz block | 384 | 6 stacks |
+| Chain | 386 | 6 stacks + 2 |
 | Chiseled bookshelf | 376 | 5 stacks + 56 |
-| Lapis block | 342 | 5 stacks + 22 |
 | Lantern | 334 | 5 stacks + 14 |
-| Oxidized cut copper | 328 | 5 stacks + 8 |
 | Dark prismarine slab | 326 | 5 stacks + 6 |
 | Light blue carpet | 324 | 5 stacks + 4 |
 | Glass | 322 | 5 stacks + 2 |
-| Cherry log | 300 | 4 stacks + 44 |
-| Deepslate tiles slab | 288 | 4 stacks + 32 |
+| Oxidized cut copper | 312 | 4 stacks + 56 |
+| Lapis block | 290 | 4 stacks + 34 |
+| Polished blackstone bricks slab | 288 | 4 stacks + 32 |
+| Warped nylium | 276 | 4 stacks + 20 |
+| Cherry log | 254 | 3 stacks + 62 |
 | Flowering azalea | 250 | 3 stacks + 58 |
 | Wheat seeds | 240 | 3 stacks + 48 |
 | Cornflower | 234 | 3 stacks + 42 |
 | Allium | 218 | 3 stacks + 26 |
 | Soul lantern | 210 | 3 stacks + 18 |
-| Gray carpet | 192 | 3 stacks |
+| Gray carpet | 184 | 2 stacks + 56 |
 | Item frame with map | 184 | 2 stacks + 56 |
 | End rod | 172 | 2 stacks + 44 |
 | Candle | 162 | 2 stacks + 34 |
-| Soul soil | 160 | 2 stacks + 32 |
 | Warped roots | 148 | 2 stacks + 20 |
-| White concrete | 128 | 2 stacks |
 | Redstone lamp | 126 | 1 stack + 62 |
 | Observer | 124 | 1 stack + 60 |
-| Obsidian | 120 | 1 stack + 56 |
 | Polished blackstone bricks stairs | 120 | 1 stack + 56 |
 | White carpet | 116 | 1 stack + 52 |
 | Dark oak stairs | 108 | 1 stack + 44 |
-| Block of iron | 107 | 1 stack + 43 |
-| Stripped dark oak log | 106 | 1 stack + 42 |
+| Dirt (for farmland) | 104 | 1 stack + 40 |
+| Obsidian | 94 | 1 stack + 30 |
 | Amethyst cluster | 87 | 1 stack + 23 |
+| Block of iron | 82 | 1 stack + 18 |
 | Dark oak trapdoor | 76 | 1 stack + 12 |
-| Diamond block | 72 | 1 stack + 8 |
-| Warped stem | 72 | 1 stack + 8 |
 | Twisting vines | 72 | 1 stack + 8 |
 | Spruce stairs | 68 | 1 stack + 4 |
+| Stripped dark oak log | 66 | 1 stack + 2 |
 | Flower pot | 64 | 1 stack |
 | Purple shulker box | 62 | 62 |
 | Light blue shulker box | 60 | 60 |
-| Block of coal | 56 | 56 |
+| Warped stem | 60 | 60 |
 | Chess piece (walls, your choice) | 56 | 56 |
 | Lectern | 48 | 48 |
 | Cyan shulker box | 48 | 48 |
-| Chiseled quartz block | 46 | 46 |
+| Diamond block | 48 | 48 |
 | Blue shulker box | 44 | 44 |
 | Dispenser | 44 | 44 |
+| Chiseled quartz block | 42 | 42 |
+| Soul soil | 40 | 40 |
 | Warped fungus | 40 | 40 |
 | Spruce planks | 36 | 36 |
 | Armor stand | 36 | 36 |
@@ -104,17 +99,16 @@ With walls one block thick where nobody sees the difference it would be about 76
 | White shulker box | 32 | 32 |
 | Black shulker box | 32 | 32 |
 | Crafter | 28 | 28 |
-| Light gray concrete | 24 | 24 |
-| Polished deepslate stairs | 24 | 24 |
-| Anvil | 22 | 22 |
+| Polished blackstone stairs | 24 | 24 |
 | Beehive | 20 | 20 |
 | Brewing stand | 20 | 20 |
 | Light blue bed | 20 | 20 |
 | Carrot | 20 | 20 |
 | Banner | 20 | 20 |
+| Anvil | 18 | 18 |
 | Smooth stone slab | 18 | 18 |
-| Polished deepslate slab | 14 | 14 |
 | Brain coral block | 14 | 14 |
+| Polished blackstone slab | 14 | 14 |
 | Cartography table | 12 | 12 |
 | Crafting table | 12 | 12 |
 | Campfire | 12 | 12 |
