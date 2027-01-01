@@ -3,7 +3,7 @@
 Version 6, without deepslate and concrete. Counted on the design model, with walls one block thick wherever the inside is never seen.
 Redstone for the sorting system and the lifts is not in it yet, so more hoppers, comparators, repeaters and redstone will be added. One box means a shulker box with 27 stacks.
 
-Total: 761,581 blocks and items.
+Total: 761,630 blocks and items.
 With walls two blocks thick it would be about 1,128,000.
 
 | Block | Amount | As stacks or boxes |
@@ -71,11 +71,12 @@ With walls two blocks thick it would be about 1,128,000.
 | Polished blackstone bricks stairs | 120 | 1 stack + 56 |
 | White carpet | 116 | 1 stack + 52 |
 | Dark oak stairs | 108 | 1 stack + 44 |
+| Block of iron | 107 | 1 stack + 43 |
 | Dirt (for farmland) | 104 | 1 stack + 40 |
 | Obsidian | 94 | 1 stack + 30 |
 | Amethyst cluster | 87 | 1 stack + 23 |
-| Block of iron | 82 | 1 stack + 18 |
 | Dark oak trapdoor | 76 | 1 stack + 12 |
+| Diamond block | 72 | 1 stack + 8 |
 | Twisting vines | 72 | 1 stack + 8 |
 | Spruce stairs | 68 | 1 stack + 4 |
 | Stripped dark oak log | 66 | 1 stack + 2 |
@@ -86,7 +87,6 @@ With walls two blocks thick it would be about 1,128,000.
 | Chess piece (walls, your choice) | 56 | 56 |
 | Lectern | 48 | 48 |
 | Cyan shulker box | 48 | 48 |
-| Diamond block | 48 | 48 |
 | Blue shulker box | 44 | 44 |
 | Dispenser | 44 | 44 |
 | Chiseled quartz block | 42 | 42 |
