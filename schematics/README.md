@@ -104,3 +104,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Villager breeder | 5 villagers, or 12 with extra carrots | medium | 11 x 6 x 14 | nearby | [File](villager-breeder_5-to-12-villagers-per-hour_medium.litematic), [guide](guides/villager-breeder.md) |
 | Simple trading hall | 10 villagers to trade with | easy | 17 x 4 x 13 | trades | [File](simple-villager-trading-hall_10-villagers_easy.litematic), [guide](guides/villager-trading-hall.md) |
 | Trading hall with cells | 10 villagers to trade with, can cure zombie villagers for lower prices | medium | 30 x 6 x 8 | trades | [File](villager-trading-hall_10-villagers_medium.litematic), [guide](guides/villager-trading-hall.md) |
+
+## Other builds
+
+- [Viaduct with a red train and a base in the tunnel](viaduct/README.md)
