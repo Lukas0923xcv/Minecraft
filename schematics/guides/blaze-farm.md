@@ -63,8 +63,11 @@ Tested on a local 26.3 server with Carpet, with a fake player and skipped time:
 - The two layers of step 1.
 - A hole of one block: blazes got stuck around it (about 310 per hour). The same hole without lava: 72 per hour.
 - 1 to 5 ms per tick for the test server.
+- 31.12.2026, looking for savings: a pit one layer less deep saves 28 blocks and 49 blocks of digging, but gave 387 instead of 422 blazes per hour (92%), and the light at the spawner is then exactly at the limit. Two layers less: 74%. A roof one layer lower: 76%. So the design stays.
 
-Not tested: building it by hand, above all steps 1, 6 and 8, a real player's aim, a sword without Looting, Hard, and servers with speed mods.
+On a real server with speed mods, 30.12.2026: 167 blaze rods in 10 minutes, 155 in the same local test.
+
+Not tested: building it by hand, above all steps 1, 6 and 8, a real player's aim, a sword without Looting, Hard.
 
 ## Materials
 

@@ -62,7 +62,9 @@ Local copy of 26.3 with Fabric and Carpet.
 - Thunderstorm without a break for 6 half days, far longer than a real one: without a rod 4 of the 9 minecarts were gone and bamboo piled up on the ground. With the rod all 9 stayed, and the farm made about 2,600 per hour. No block was damaged in the run without a rod (bamboo and machine not compared).
 - About 4 to 9 ms per tick for the whole test server while time was skipped, two others running beside it.
 
-Not tested: a build by a real player, a hopper line from this farm into the smelter, and any server with speed mods. The machine doesn't move while the time is frozen.
+On a real server with speed mods, 30.12.2026: 437 planks in 10 minutes, 434 in the same local test.
+
+Not tested: a build by a real player, a hopper line from this farm into the smelter. The machine doesn't move while the time is frozen.
 
 ## Materials
 

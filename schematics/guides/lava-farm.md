@@ -52,7 +52,9 @@ Local copy of 26.3 with Fabric and Carpet.
 - 30 minutes at night on Hard with zombies, skeletons, spiders and creepers around it: no block changed, no mob under the roof at the end.
 - Planks near the farm for 30 minutes: safe with 2 and 4 free blocks beside it, and 3 and 5 free blocks above the lava. Planks with 1 free block beside or above it burned and set planks higher up on fire. The distances above have some reserve.
 
-Not tested: servers with speed mods, a real player with a normal client, a complete build by a real player, and the trade with the armorer.
+On a real server with speed mods, 30.12.2026: 35 of 36 cauldrons full after 45 minutes, 30 in the same local test.
+
+Not tested: a real player with a normal client, a complete build by a real player, and the trade with the armorer.
 
 ## Materials
 
