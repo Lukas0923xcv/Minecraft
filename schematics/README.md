@@ -1,6 +1,6 @@
 # Farm schematics
 
-55 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
+61 farms as Litematica files for Minecraft Java 26.3. The file name says what the farm makes, how much per hour and how hard it is to build.
 
 To download one, click "File" and then the download button at the top right ("Download raw file"). Put it into the `schematics` folder of your Minecraft folder and load it with the [Litematica](https://modrinth.com/mod/litematica) mod.
 
@@ -23,14 +23,19 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 | Simple mob farm | 1,660 gunpowder, 1,570 arrows, 1,600 bones, 740 string, needs an ocean | medium | 29 x 135 x 20 | waits | [File](simple-mob-farm_7100-mob-drops-per-hour_medium.litematic), [guide](guides/simple-mob-farm.md) |
 | Big mob farm | 2,500 gunpowder, 2,450 arrows, 2,460 bones, 1,060 string, needs an ocean | hard | 31 x 135 x 22 | waits | [File](big-mob-farm_10600-mob-drops-per-hour_hard.litematic), [guide](guides/big-mob-farm.md) |
 | Creeper | about 14,000 gunpowder (calculated), high above an ocean | medium | 24 x 140 x 19 | hits | [File](creeper-farm_14000-gunpowder-per-hour_medium.litematic), [guide](guides/creeper-farm.md) |
+| Gunpowder | 16,000 gunpowder, 2,850 without hitting, high above an ocean | very hard | 26 x 124 x 42 | hits | [File](gunpowder-farm_16000-gunpowder-per-hour_very-hard.litematic), [guide](guides/gunpowder-farm.md) |
+| Gunpowder with portals | 10,000 gunpowder, 21,000 with a second player who hits, above an ocean | very hard | 68 x 119 x 22 and 11 x 27 x 13 | waits | [Overworld](gunpowder-portal-farm_10000-gunpowder-per-hour_very-hard_part-1-overworld.litematic), [Nether](gunpowder-portal-farm_10000-gunpowder-per-hour_very-hard_part-2-nether.litematic), [guide](guides/gunpowder-portal-farm.md) |
 | Enderman | 35,000 XP and 3,200 ender pearls | easy | 42 x 5 x 14 | hits | [File](enderman-farm_35000-xp-and-3200-pearls-per-hour_easy.litematic), [guide](guides/enderman-farm.md) |
 | Blaze | 860 blaze rods and 4,300 XP | medium | 9 x 15 x 9 | hits | [File](blaze-farm_860-blaze-rods-per-hour_medium.litematic), [guide](guides/blaze-farm.md) |
 | Witch | 2,300 to 2,550 redstone, needs a swamp hut | medium | 17 x 134 x 13 | waits | [File](witch-farm_2300-to-2550-redstone-per-hour_medium.litematic), [guide](guides/witch-farm.md) |
 | Big witch | 3,650 to 4,390 redstone, needs a swamp hut | medium | 17 x 138 x 17 | waits | [File](big-witch-farm_3600-to-4400-redstone-per-hour_medium.litematic), [guide](guides/big-witch-farm.md) |
+| Witch with filters | 2,700 to 3,100 redstone, sorted, needs a swamp hut | medium | 19 x 135 x 16 | waits | [File](witch-farm-with-filters_2700-to-3100-redstone-per-hour_medium.litematic), [guide](guides/witch-farm-with-filters.md) |
+| Big witch with filters | 3,700 to 4,100 redstone, sorted, needs a swamp hut | medium | 19 x 135 x 18 | waits | [File](big-witch-farm-with-filters_3700-to-4100-redstone-per-hour_medium.litematic), [guide](guides/witch-farm-with-filters.md) |
 | Slime | 8,600 slime balls | medium | 18 x 31 x 18 | hits | [File](slime-farm_8600-slime-balls-per-hour_medium.litematic), [guide](guides/slime-farm.md) |
 | Automatic slime | 5,950 slime balls, as 660 slime blocks | hard | 20 x 16 x 11 | nearby | [File](automatic-slime-farm_5950-slime-balls-per-hour_hard.litematic), [guide](guides/automatic-slime-farm.md) |
 | Raid | 140 totems on Hard | medium | 14 x 114 x 7 | waits, drinks bottles | [File](raid-farm_140-totems-per-hour_medium.litematic), [guide](guides/raid-farm.md) |
 | Big raid | 760 emeralds and 120 totems on Hard | hard | 12 x 127 x 8 | hits | [File](big-raid-farm_760-emeralds-and-120-totems-per-hour_hard.litematic), [guide](guides/big-raid-farm.md) |
+| Raid with sorted loot | 1,220 emeralds, 840 redstone and 130 totems on Hard, uses ominous bottles | medium | 11 x 42 x 12 | hits | [File](bottle-raid-farm_1200-emeralds-and-130-totems-per-hour_medium.litematic), [guide](guides/bottle-raid-farm.md) |
 | Simple guardian | 3,700 prismarine shards and 1,500 crystals, needs a monument | medium | 29 x 8 x 15 plus scaffolding | waits | [File](simple-guardian-farm_3700-prismarine-shards-per-hour_medium.litematic), [guide](guides/simple-guardian-farm.md) |
 | Big guardian | 7,900 to 8,600 prismarine shards, needs a monument | hard | 32 x 11 x 15 plus scaffolding | waits | [File](big-guardian-farm_7900-to-8600-prismarine-shards-per-hour_hard.litematic), [guide](guides/big-guardian-farm.md) |
 | Simple drowned | about 14 nautilus shells and 3.3 tridents (calculated), for deep rivers in flat land | medium | 9 x 119 x 4 | hits | [File](simple-drowned-farm_14-nautilus-shells-and-3-tridents-per-hour_medium.litematic), [guide](guides/simple-drowned-farm.md) |
@@ -68,6 +73,7 @@ In the "Player" column, "nearby" means that somebody has to be close enough to k
 |---|---|---|---|---|---|
 | Villager crops | 7,700 crops, half potatoes, half carrots | medium | 21 x 44 x 21 | nearby | [File](villager-crop-farm_7700-potatoes-and-carrots-per-hour_medium.litematic), [guide](guides/villager-crop-farm.md) |
 | Wheat | about 270 wheat | medium | 21 x 5 x 22 | nearby | [File](wheat-farm_270-wheat-per-hour_medium.litematic), [guide](guides/wheat-farm.md) |
+| Wheat with bone meal | 2,000 wheat from about 4,800 bone meal | easy | 8 x 4 x 4 | holds the right mouse button | [File](bone-meal-wheat-farm_2000-wheat-per-hour_easy.litematic), [guide](guides/bone-meal-wheat-farm.md) |
 | Melon and pumpkin | 900 melon slices (100 melons) and 175 pumpkins | medium | 11 x 6 x 11 | nearby | [File](melon-pumpkin-farm_900-melon-slices-and-175-pumpkins-per-hour_medium.litematic), [guide](guides/melon-pumpkin-farm.md) |
 | Sugar cane | 525 sugar cane, enough for 525 paper | medium | 49 x 16 x 14 | nearby | [File](sugar-cane-farm_525-paper-per-hour_medium.litematic), [guide](guides/sugar-cane-farm.md) |
 | Cactus | 340 cacti | medium | 22 x 30 x 19 | nearby | [File](cactus-farm_340-cacti-per-hour_medium.litematic), [guide](guides/cactus-farm.md) |

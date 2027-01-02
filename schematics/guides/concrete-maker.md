@@ -61,7 +61,9 @@ Local copy of 26.3 with Fabric and Carpet, a fake player as the worker.
 - A worker twice as fast as the normal one: the dropper still kept up.
 - Below 3 ms per tick for the whole test server.
 
-Not tested: a real player's mouse. The fake player follows the rules of the real client for both buttons, but lag is not covered. By those rules a real player could be a little faster, up to 9,000 per hour. Also not tested: servers with speed mods, a complete build by a real player, and colours other than white.
+On a real server with speed mods, 30.12.2026: 1,623 concrete in 10 minutes, the same as locally.
+
+Not tested: a real player's mouse. The fake player follows the rules of the real client for both buttons, but lag is not covered. By those rules a real player could be a little faster, up to 9,000 per hour. Also not tested: a complete build by a real player, and colours other than white.
 
 ## Materials
 
